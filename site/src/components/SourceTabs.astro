@@ -21,6 +21,10 @@ const { sources, current } = Astro.props;
   const tab = document.querySelector<HTMLElement>('nav[aria-label="Sources"] [aria-current]');
   const strip = tab?.parentElement;
   if (tab && strip) strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - 16;
+  // Once scrolled to the end, the fade goes.
+  const fade = () => strip?.classList.toggle("end", strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+  strip?.addEventListener("scroll", fade, { passive: true });
+  fade();
 </script>
 
 <style>
@@ -29,7 +33,9 @@ const { sources, current } = Astro.props;
   a:hover { color: var(--ink); }
   a[aria-current] { border-color: var(--gold); color: var(--text); }
   @media (max-width: 760px) {
-    nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    /* The fade at the right edge shows there are more tabs to scroll to. */
+    nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+    nav.end { mask-image: none; }
     a { margin-bottom: 0; }
   }
 </style>

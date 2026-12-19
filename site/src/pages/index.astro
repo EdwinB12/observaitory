@@ -32,7 +32,14 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   <Notice slot="notice" />
 
   <div class="read title">
-    <p class="meta">{dataKind === "example" ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}</p>
+    <p class="meta">
+      {dataKind === "example" ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}
+      {data.fetchedAt && (
+        <span class="fetched">
+          {" "}· fetched {new Date(data.fetchedAt).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC, updated daily
+        </span>
+      )}
+    </p>
     <h1>Observing <span class="keep">AI-assisted</span> science</h1>
     <p class="sub">Daily statistics on what AI-assisted research platforms publish, matched to the problems they address.</p>
   </div>
@@ -156,6 +163,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   .controls button:hover { color: var(--ink); }
   .controls button[aria-pressed="true"] { border-color: var(--rule); background: var(--wash); color: var(--ink); }
   #growth { min-height: 410px; }
+  #growth :global(.key) { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); }
+  #growth :global(.key li) { display: flex; align-items: center; gap: 6px; }
+  #growth :global(.key i) { width: 14px; height: 3px; border-radius: 2px; }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
   #events[hidden] { display: none; }
   /* The titles are on the chart: keep the list for screen readers, and show it on keyboard focus. */

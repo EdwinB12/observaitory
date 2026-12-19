@@ -157,3 +157,12 @@ def test_a_source_page_has_its_events_and_the_one_before() -> None:
     kept = events_for(events, date(2026, 1, 1), date(2026, 1, 3))
     assert [e["date"] for e in kept] == ["2025-12-20", "2026-01-02"]
     assert events_for(events[3:], date(2026, 1, 1), date(2026, 1, 3)) == []
+
+
+def test_the_front_page_says_when_the_data_was_fetched(tmp_path: Path) -> None:
+    (tmp_path / "sources.yaml").write_text(SOURCES)
+    sources = load_sources(tmp_path / "sources.yaml")
+    states = {"example": [record("a", published_at=utc(1))]}
+    data = overview(sources, states, date(2026, 1, 3), fetched_at=utc(4))
+    assert data is not None and data["fetchedAt"] == utc(4).isoformat()
+    assert "fetchedAt" not in (overview(sources, states, date(2026, 1, 3)) or {})

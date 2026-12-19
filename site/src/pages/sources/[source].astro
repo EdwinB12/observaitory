@@ -192,5 +192,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; }
     .facts dd { font-size: 1.6rem; }
     .areas div { grid-template-columns: 8rem 1fr; }
+    /* Stacked, the figure no longer matches the one beside it: only as tall as its bars. */
+    .areas { min-height: 0; }
   }
 </style>

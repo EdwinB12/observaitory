@@ -2,14 +2,15 @@
 import Brand from "./Brand.astro";
 import Logo from "./Logo.astro";
 
-// Pages from spec.md §8.1. Those without an href are not built yet.
-const pages: { label: string; href?: string }[] = [
+// Pages from spec.md §8.1. Those without an href are not built yet, so they stay out of the menu.
+const allPages: { label: string; href?: string }[] = [
   { label: "Overview", href: "/" },
   { label: "Search" },
   { label: "Sources", href: "/sources/" },
   { label: "Method" },
   { label: "Data" },
 ];
+const pages = allPages.filter((page): page is { label: string; href: string } => page.href !== undefined);
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
 ---
@@ -21,13 +22,9 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
       <Brand />
     </a>
     <nav aria-label="Pages">
-      {pages.map(({ label, href }) =>
-        href ? (
-          <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
-        ) : (
-          <span>{label}</span>
-        ),
-      )}
+      {pages.map(({ label, href }) => (
+        <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
+      ))}
     </nav>
   </div>
 </header>

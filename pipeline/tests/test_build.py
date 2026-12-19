@@ -33,7 +33,7 @@ other:
 """
 
 
-def test_withdrawn_result_counts_until_it_is_withdrawn() -> None:
+def test_contributions_count_until_withdrawn_and_include_follow_ups() -> None:
     records = [
         record("a", published_at=utc(1)),
         record("b", published_at=utc(2), status="withdrawn", withdrawn_at=utc(4)),
@@ -41,9 +41,10 @@ def test_withdrawn_result_counts_until_it_is_withdrawn() -> None:
         record("d", published_at=utc(3), batch_size=400),
     ]
     days = [date(2026, 1, n) for n in range(1, 6)]
-    assert daily_totals(records, days) == [1, 2, 3, 2, 2]
+    # The follow-up c counts too (spec §5.1).
+    assert daily_totals(records, days) == [1, 2, 4, 3, 3]
     # Starting later does not lose what came before.
-    assert daily_totals(records, days[2:]) == [3, 2, 2]
+    assert daily_totals(records, days[2:]) == [4, 3, 3]
 
 
 def test_days_are_utc_days() -> None:
@@ -92,7 +93,7 @@ def test_source_page(tmp_path: Path) -> None:
     counts = {date(2026, 1, 1): 2, date(2026, 1, 3): 5, date(2026, 1, 4): 9}
     page = source_page(source, records, counts, date(2026, 1, 3), utc(4))
     assert page is not None
-    assert page["cumulative"] == [1, 3, 2]
+    assert page["cumulative"] == [1, 4, 4]
     assert page["newResults"] == [1, 2, 0]
     assert page["newFollowUps"] == [0, 1, 1]
     assert page["withdrawn"] == 1

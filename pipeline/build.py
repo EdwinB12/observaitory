@@ -32,14 +32,17 @@ def _day(time: datetime) -> date:
     return time.astimezone(UTC).date()
 
 
-def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
-    """Return the number of results at the end of each day.
+COUNTED = ("result", "follow_up")
 
-    A result counts from its publication until it is withdrawn or removed. Follow-ups do not count.
+
+def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
+    """Return the number of contributions at the end of each day (spec §5.1).
+
+    Results and follow-ups both count, from their publication until they are withdrawn or removed.
     """
     change: Counter[date] = Counter()
     for record in records:
-        if record.kind != "result":
+        if record.kind not in COUNTED:
             continue
         change[_published(record)] += 1
         if record.withdrawn_at:
@@ -110,7 +113,7 @@ def overview(
     """Return the data of the front page, or None if nothing was published by `end`.
 
     `fetched_at` is the latest run of any source, shown as the data's freshness."""
-    published = [_published(r) for rs in states.values() for r in rs if r.kind == "result"]
+    published = [_published(r) for rs in states.values() for r in rs if r.kind in COUNTED]
     if not published or min(published) > end:
         return None
     days = _days(min(published), end)
@@ -158,7 +161,7 @@ def source_page(
     events: Iterable[Mapping[str, str]] = (),
 ) -> dict[str, Any] | None:
     """Return the data of one source's page, or None if nothing was published by `end`."""
-    published = [_published(r) for r in records if r.kind == "result"]
+    published = [_published(r) for r in records if r.kind in COUNTED]
     if not published or min(published) > end:
         return None
     days = _days(min(published), end)
@@ -188,7 +191,7 @@ def source_page(
         "newResults": [new["result"][day] for day in days],
         "newFollowUps": [new["follow_up"][day] for day in days],
         # Withdrawn by their authors or removed from the source.
-        "withdrawn": sum(day <= end for day in published) - len(results),
+        "withdrawn": sum(day <= end for day in published) - len(results) - len(follow_ups),
         "followUps": len(follow_ups),
         "contributors": [
             {"date": day.isoformat(), "count": contributors[day]}
@@ -197,7 +200,9 @@ def source_page(
         ],
         "subfields": [
             {"name": name, "count": count}
-            for name, count in Counter(r.subfield for r in results if r.subfield).most_common()
+            for name, count in Counter(
+                r.subfield for r in results + follow_ups if r.subfield
+            ).most_common()
         ],
         "latest": [
             {

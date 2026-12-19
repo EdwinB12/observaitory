@@ -1,7 +1,7 @@
 """Turns a run's summary into the body of its data PR, and says if it needs review.
 
 `python -m pipeline.report SUMMARY BODY` writes BODY and prints `review=true` or
-`review=false`, which `update.yml` reads. A source whose number of findings dropped by
+`review=false`, which `update.yml` reads. A source whose number of contributions dropped by
 more than 10% holds the PR for the maintainer (spec §10).
 """
 
@@ -15,7 +15,7 @@ DROP = 0.10
 
 
 def dropped(entry: Mapping[str, Any]) -> bool:
-    """Whether the number of findings fell by more than 10% in this run."""
+    """Whether the number of contributions fell by more than 10% in this run."""
     before, after = entry["before"], entry["after"]
     return before > 0 and (before - after) / before > DROP
 
@@ -25,11 +25,11 @@ def needs_review(summary: Mapping[str, Mapping[str, Any]]) -> bool:
 
 
 def body(summary: Mapping[str, Mapping[str, Any]]) -> str:
-    """A table of every source's status and number of findings, for the PR description."""
+    """A table of every source's status and number of contributions, for the PR description."""
     lines = [
         "Written by `update.yml`.",
         "",
-        "| Source | Status | Findings before | After | Change | Records changed |",
+        "| Source | Status | Contributions before | After | Change | Records changed |",
         "|---|---|--:|--:|--:|--:|",
     ]
     for entry in summary.values():

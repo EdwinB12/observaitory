@@ -286,7 +286,7 @@ Rules:
 ### 10.1 Trying it locally
 The whole pipeline and the site run on the maintainer's computer, with real data, before anything is published.
 - `uv run python -m pipeline.run --source <key> --local` writes to `local-data/`, which git ignores, never to `data/`, so it cannot enter the official record.
-- In `site/`, `npm run dev` shows the labelled example data and `npm run dev:local` shows the records in `local-data/`, labelled as a local test.
+- In `site/`, `npm run dev` and `npm run build` show the official data in `data/aggregates/`, unlabelled; until the first snapshot exists they fall back to the example data. `npm run dev:example` shows the labelled example data, and `npm run dev:local` the records in `local-data/`, labelled as a local test.
 
 ## 11. Ethics, legal and attribution
 

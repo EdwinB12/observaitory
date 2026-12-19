@@ -22,6 +22,7 @@ from pipeline.sources import (
     palomar,
     proofxiv,
     skydex,
+    whataifound,
 )
 from pipeline.sources.base import Adapter
 from pipeline.store import (
@@ -44,6 +45,7 @@ ADAPTERS: dict[str, Adapter] = {
     "palomar": palomar,
     "proofxiv": proofxiv,
     "skydex": skydex,
+    "whataifound": whataifound,
 }
 
 

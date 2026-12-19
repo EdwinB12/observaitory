@@ -80,7 +80,13 @@ models:
     GPT-6 Luna: {match: 'gpt[-\s._]?6[-\s._]?l+una'}
     GPT-6 Pro: {match: '(chat)?gpt[-\s._]?6[-\s._]?pro'}
     GPT-6: {match: 'gpt[-\s._]?6'}
+    GPT-5.6 Sol Pro: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol[-\s._]?pro'}
     GPT-5.6 Sol: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol'}
+    GPT-5.6 Pro: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?pro'}
+    GPT-5.6: {match: 'gpt[-\s._]?5[-\s._]6'}
+    GPT-5.2 Pro: {match: 'gpt[-\s._]?5[-\s._]2[-\s._]?pro'}
+    GPT-5.2: {match: 'gpt[-\s._]?5[-\s._]2'}
+    GPT-5: {match: 'gpt[-\s._]?5'}
     GPT-5 Codex: {match: 'gpt[-\s._]?5[-\s._]codex'}
     OpenAI internal model (unreleased): {match: 'openai internal model \(unreleased\)'}
     GPT Astra, version not stated: {match: 'astra', generic: family}

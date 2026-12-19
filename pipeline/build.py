@@ -306,7 +306,9 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     contributors = {key: load_contributors(root, key) for key in states}
     events = load_events()
     # Works and problems found on two or more sources (spec §6), up to the last full day.
-    entities = crossmatch.match(r for rs in states.values() for r in rs if _published(r) <= end)
+    overrides = crossmatch.load_overrides(root / "overrides.yaml")
+    counted = [r for rs in states.values() for r in rs if _published(r) <= end]
+    entities = crossmatch.match(counted, overrides)
     fetched = max(runs.values())
     if data := overview(sources, states, end, contributors, events, fetched, entities):
         _write(root / "aggregates" / "overview.json", data)
@@ -318,3 +320,7 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     registry = root / "registry" / "entities.parquet"
     registry.parent.mkdir(parents=True, exist_ok=True)
     crossmatch.to_frame(entities).write_parquet(registry)
+    # Close titles, for a person to accept or reject in overrides.yaml (spec §6.2).
+    crossmatch.proposals(counted, entities, overrides).write_parquet(
+        registry.parent / "proposals.parquet"
+    )

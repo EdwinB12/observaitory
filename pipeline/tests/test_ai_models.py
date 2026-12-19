@@ -8,7 +8,7 @@ from pipeline import ai_models
 from pipeline.ai_models import NOT_NAMED, Catalogue
 
 LIST = """
-not_stated: [unknown, none]
+not_stated: [unknown, none, '.*\\bnot (named|stated)\\b.*']
 not_ai: ['lean( ?4)?', 'mathlib', 'python']
 models:
   Anthropic:
@@ -64,7 +64,7 @@ def test_a_company_gives_way_to_a_precise_name(catalogue: Catalogue) -> None:
 
 
 def test_not_stated_and_unknown(catalogue: Catalogue) -> None:
-    assert ai_models.classify(catalogue, ["unknown", " "]) == ai_models.Found([], False)
+    assert ai_models.classify(catalogue, ["unknown", " ", "None"]) == ai_models.Found([], False)
     found = ai_models.classify(catalogue, ["GRACE", "GPT-6"])
     assert names(found) == ["GPT-6"]
     assert found.unknown
@@ -111,4 +111,12 @@ def test_software_that_is_not_ai_is_left_out(catalogue: Catalogue) -> None:
     reader = ai_models.Reader(catalogue)
     assert reader.fields(["Lean 4 (v4.36.0)", "Lean FRO Lean 4", "Mathlib community Mathlib"]) == []
     assert reader.fields(["Lean 4, GPT-6"]) == ["GPT-6"]
+    assert reader.unknown == {}
+
+
+def test_phrases_that_name_nothing_are_not_stated(catalogue: Catalogue) -> None:
+    reader = ai_models.Reader(catalogue)
+    assert reader.fields(["Unreleased internal OpenAI model, not named in the release"]) == [
+        "OpenAI"
+    ]
     assert reader.unknown == {}

@@ -45,9 +45,12 @@ ADAPTERS: dict[str, Adapter] = {
 }
 
 
-def findings(root: Path, key: str) -> int:
-    """The number of findings in a source's total now (spec §5.1)."""
-    return sum(r.kind == "result" and r.status == "active" for r in load_state(root, key).values())
+def contributions(root: Path, key: str) -> int:
+    """The number of contributions in a source's total now: results and follow-ups (spec §5.1)."""
+    return sum(
+        r.kind in ("result", "follow_up") and r.status == "active"
+        for r in load_state(root, key).values()
+    )
 
 
 def update(
@@ -99,7 +102,7 @@ def main(
         "--summary",
         metavar="PATH",
         type=Path,
-        help="also write each source's status and number of findings before and after, as JSON",
+        help="also write each source's number of contributions before and after, as JSON",
     )
     args = parser.parse_args(argv)
 
@@ -128,7 +131,7 @@ def main(
     summary: dict[str, dict[str, object]] = {}
     with new_client() as client:
         for source in selected:
-            before = findings(root, source.key)
+            before = contributions(root, source.key)
             entry: dict[str, object] = {"name": source.name, "before": before, "error": None}
             # One failing source must not stop the others, but the run still reports it.
             try:
@@ -139,7 +142,7 @@ def main(
                 print(f"error: {source.key}: {error}", file=sys.stderr)
                 entry |= {"error": str(error), "changed": 0}
                 failed = True
-            summary[source.key] = entry | {"after": findings(root, source.key)}
+            summary[source.key] = entry | {"after": contributions(root, source.key)}
     build(root, sources)
     if args.summary is not None:
         args.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

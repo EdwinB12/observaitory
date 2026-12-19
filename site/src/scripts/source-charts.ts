@@ -27,17 +27,18 @@ interface Panel {
 // The figure keeps the same height (#daily's min-height) with or without follow-ups.
 const panels: Panel[] = [
   {
-    label: "Findings",
-    one: "finding",
-    many: "findings",
-    values: page.newResults,
+    label: "Contributions",
+    one: "contribution",
+    many: "contributions",
+    // Every contribution, follow-ups included (spec §5.1); the panel below picks those out.
+    values: page.newResults.map((n, i) => n + page.newFollowUps[i]),
     color: "var(--ink)",
     height: page.followUps > 0 ? 240 : 400,
   },
 ];
 if (page.followUps > 0) {
   panels.push({
-    label: "Follow-ups",
+    label: "Of which follow-ups",
     one: "follow-up",
     many: "follow-ups",
     values: page.newFollowUps,
@@ -138,7 +139,7 @@ function drawContributors(width: number, height: number) {
   const points = page.contributors.map(({ date, count }) => ({
     date: noon(date),
     count,
-    title: `${formatDate(date)}\n${plural(count, "contributor")}`,
+    title: `${formatDate(date)}\n${plural(count, "submitter")}`,
   }));
   return Plot.plot({
     width,
@@ -151,11 +152,11 @@ function drawContributors(width: number, height: number) {
     x: {
       type: "utc",
       label: null,
-      // Contributors can start later than findings: label only the days the line covers.
+      // Submitters can start later than contributions: label only the days the line covers.
       ticks: dayTicks(width).filter((day) => day >= points[0].date),
       tickFormat: dayLabel,
     },
-    y: { label: "Contributors", grid: true, zero: true, nice: true, ticks: 4, tickFormat: formatCount },
+    y: { label: "Submitters", grid: true, zero: true, nice: true, ticks: 4, tickFormat: formatCount },
     marks: [
       Plot.lineY(points, { x: "date", y: "count", stroke: "var(--ink)", strokeWidth: 2.2 }),
       Plot.dot(points.slice(-1), { x: "date", y: "count", r: 3.5, fill: "var(--ink)" }),

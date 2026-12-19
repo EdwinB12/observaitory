@@ -1,7 +1,5 @@
 /** Shape of the aggregate behind the front page, and the text derived from it. */
 
-export type Verification = "lean_checked" | "moderated" | "unchecked";
-
 export interface Overview {
   /** True for made-up layout data. The page labels itself when this is set. */
   example: boolean;
@@ -16,17 +14,10 @@ export interface Overview {
     key: string;
     label: string;
     field: string;
-    verification: Verification;
     sources: string[];
     first: { source: string; date: string };
   }[];
 }
-
-export const VERIFICATION: Record<Verification, { label: string; color: string }> = {
-  lean_checked: { label: "Lean-checked", color: "var(--teal)" },
-  moderated: { label: "Moderated", color: "var(--gold)" },
-  unchecked: { label: "Unchecked", color: "var(--muted)" },
-};
 
 export const formatCount = (n: number): string => n.toLocaleString("en-GB");
 

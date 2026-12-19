@@ -19,7 +19,8 @@ Status: **early scaffold.** The commands below work, but no source adapter exist
 
 - **Static only.** GitHub Pages serves files; there is no server, no database, no runtime API. All computation happens at build time in GitHub Actions. Anything that needs a backend is out of scope unless the spec changes.
 - **Never fabricate data.** Every number shown on the site must be traceable to a stored snapshot record with its source URL and fetch time. Placeholder or example data must be visibly labelled as such and must never be committed under `data/`.
-- **Snapshots are append-only.** Files under `data/snapshots/<YYYY-MM-DD>/` are never edited or deleted after they are written; corrections go in a new snapshot or in `data/overrides.yaml`.
+- **Snapshots are append-only.** Files under `data/snapshots/<YYYY-MM-DD>/` are never edited or deleted after they are written; corrections go in a new snapshot or in `data/overrides.yaml`. After a source's first snapshot, each one holds only what changed (`spec.md` §5.4).
+- **No labels, no names.** Never show or store verification or status labels (ours or the sources'), and never store authors' names or account names as data. Credit is given by linking to the source.
 - **Discovered sources need human approval.** `discover.py` only writes candidates to `data/candidates.yaml`; a source is tracked only once it is added to `sources.yaml` by a person.
 - **Size limits.** Published site < 1 GB, no single file > 100 MB. Prefer Parquet over JSON for anything large; keep chart JSON small and pre-aggregated.
 
@@ -45,7 +46,7 @@ pipeline/
   build.py            aggregates + search index → site/public/data/
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
-  snapshots/<date>/   immutable Parquet per source per day
+  snapshots/<date>/   immutable Parquet per source: what changed that day
   registry/           canonical entities (problem keys)
   candidates.yaml     discovered sources awaiting review
   overrides.yaml      manual crossmatch fixes (force-match / force-split)
@@ -69,9 +70,10 @@ cd site && npm run build                  # static build → site/dist
 ## Pipeline conventions
 
 - **Adapter contract.** Each adapter in `pipeline/sources/` exposes `fetch(since: datetime | None) -> Iterable[RawRecord]` and `to_records(raw) -> Iterable[Record]`. Adapters do no crossmatching and no aggregation.
-- **Every record carries provenance:** `source`, `source_id`, `url`, `fetched_at`, plus `published_at` from the source when available (this is what lets us backfill history).
+- **Every record carries provenance:** `source`, `source_id`, `url`, `fetched_at`, plus `published_at` from the source when available (this is what lets us backfill history). `published_at` is when it appeared publicly at the source; all dates and days are UTC.
 - **Canonical keys** are lowercase `namespace:id`: `oeis:A393858`, `erdos:548`, `doi:10.…`, `arxiv:2611.11645`, `fc:<formal-conjectures id>`, `hex:<id>`, `skydex:<id>`. Crossmatch by exact identifier first; fuzzy matching only proposes matches, with a recorded score and rule. Manual decisions go in `overrides.yaml`.
-- **Verification status** is one of `lean_checked`, `moderated`, `unchecked`, taken from what the source states, never inferred from the content.
+- **Counting** follows `spec.md` §5.1: one finding is one result, a batch counts once, null results count. Follow-ups and withdrawn results are recorded but not in the total.
+- **Local test runs** with real data write to a folder that git ignores, never to `data/`.
 - **Prefer structured access**, in this order: official API or dump → GitHub API (issues, PRs, commits, files) → HTML scraping. Scraping needs a comment justifying it.
 - **Be a polite client:** respect robots.txt and terms of service, rate-limit, cache responses, and use the generic User-Agent `observaitory-bot (+https://github.com/Romain-Thomas-Shef/observaitory)`. Never put personal contact details in requests. Use `GITHUB_TOKEN` from the environment; never hard-code tokens.
 - **Tests never hit the network.** Record real responses once into `tests/fixtures/<source>/` and test adapters against them. Every adapter and every crossmatch rule gets tests.
@@ -89,8 +91,8 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 | `--text` | `#ebe7df` | body text |
 | `--ink` | `#a9b4c9` | headings, links, primary |
 | `--muted` | `#a8998a` | captions, metadata |
-| `--teal` | `#7fb3bf` | secondary; Lean-checked |
-| `--gold` | `#d3a865` | accent; moderated, "first on record" |
+| `--teal` | `#7fb3bf` | secondary |
+| `--gold` | `#d3a865` | accent; "first on record" |
 | `--rust` | `#d58a72` | extra chart series |
 | `--rule` | `#a9b4c933` | hairline borders |
 

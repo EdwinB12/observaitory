@@ -22,14 +22,15 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 
 ### Goals
 - G1. Daily, reproducible snapshots of every tracked source, kept forever.
-- G2. Historical statistics per source, field, verification status and model, back to each source's launch where the source exposes dates.
+- G2. Historical statistics per source and field, back to each source's launch where the source exposes dates.
 - G3. One canonical record per problem, linking every result that addresses it.
 - G4. Fast client-side search with filters.
 - G5. Automatic discovery of new GitHub and Zenodo collections, with human approval.
 - G6. Cover all sciences, not only mathematics.
 
 ### Non-goals
-- Judging correctness or novelty of results. We report what sources state (e.g. "Lean-checked"), nothing more.
+- Judging or labelling results. We show no verification or status labels, neither ours nor the sources': a Lean-checked proof and a candidate object in the sky cannot be compared.
+- Certifying that a result was made with AI. We track platforms made for AI-assisted research and include everything they publish.
 - Hosting or mirroring papers, proofs or PDFs. We store metadata and link out.
 - Accounts, comments, submissions or any feature that needs a server.
 - Real-time updates. Daily is enough.
@@ -49,10 +50,10 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 
 | Source | Field | A record is | Planned access | History | Notes |
 |---|---|---|---|---|---|
-| **Hexagon** (hexagonmath.org) | Mathematics, TCS | A paper version | Read API ⚠︎ | `published_at` per version ⚠︎ | Tags for AI-written share and contributor understanding. Opened 2026-09-28. |
-| **Left to Solve** (lefttosolve.com) | Mathematics | A solved (Lean-checked) open problem | GitHub issues in `lefttosolve2/open-math-agents` ⚠︎, or site API if one exists | Issue timestamps | ~60k problems, ~2.6k+ solved; 90% OEIS. Issue numbers above 300,000 ⚠︎, which matters for rate limits (see §12). Launched 2026-11-26. |
-| **Skydex** (skydex.org) | Astronomy | A discovery (one merged PR) | PR history of `macrogrants/skydex` | PR merge timestamps | PR-first ledger. Launched 2026-12-10. |
-| **openai/math** | Mathematics | A manuscript (grouped into families) | Repository files + formalization catalog | Commit history | ~721 manuscripts, ~373 families, ~162 Lean-checked ⚠︎. |
+| **Hexagon** (hexagonmath.org) | Mathematics, TCS | A paper version | Read API ⚠︎ | `published_at` per version ⚠︎ | Opened 2026-09-28. |
+| **Left to Solve** (lefttosolve.com) | Mathematics | An open problem listed as solved | GitHub issues in `lefttosolve2/open-math-agents` ⚠︎, or site API if one exists | Issue timestamps | ~60k problems, ~2.6k+ solved; 90% OEIS. Issue numbers above 300,000 ⚠︎, which matters for rate limits (see §12). Launched 2026-11-26. |
+| **Skydex** (skydex.org) | Astronomy | A finding (one file; a batch counts once) | Files in `macrogrants/skydex` | Publication timestamps kept by Skydex | Checked: `docs/sources/skydex.md`. First finding 2026-12-09. |
+| **openai/math** | Mathematics | A manuscript (grouped into families) | Repository files + formalization catalog | Commit history | ~721 manuscripts, ~373 families ⚠︎. |
 | **GitHub collections** | Any | A result in a personal repository | Repository files, README tables | Commit history | One adapter, configured per repository. Discovered by §4.3. |
 
 ### 4.2 Later sources (v1.x)
@@ -72,7 +73,13 @@ Each candidate records: URL, how it was found, a first count of results, first a
 
 All tables are Parquet. Field names are snake_case.
 
-### 5.1 `Record`: one result from one source
+### 5.1 `Record`: one result, or one follow-up, from one source
+What counts:
+- One finding, paper or solved problem is one result. A batch counts once, whatever its size.
+- Null results count, and so does everything else the platform publishes.
+- Follow-ups (audits, corrections, replies to a result) are recorded with a link to their parent, but are not in the total of results.
+- A withdrawn or removed result stays on record and leaves the total on that day. Totals of past days do not change.
+
 | Field | Type | Notes |
 |---|---|---|
 | `record_id` | str | `<source>:<source_id>`, stable across snapshots |
@@ -82,17 +89,19 @@ All tables are Parquet. Field names are snake_case.
 | `title` | str | |
 | `field` | str | controlled list: `mathematics`, `theoretical_cs`, `astronomy`, `physics`, … |
 | `subfield` | str? | e.g. MSC code or arXiv category when available |
-| `kind` | str | `solution`, `paper`, `discovery`, `formalization`, `disproof`, `partial` |
+| `kind` | str | `result` or `follow_up` |
+| `parent_id` | str? | for a follow-up: the `record_id` it responds to |
+| `batch_size` | int? | number of objects, when the source gives one; never added up |
 | `identifiers` | list[str] | canonical keys found in the record (see §6.1) |
-| `verification` | str | `lean_checked`, `moderated`, `unchecked`, as the source states it |
 | `ai_models` | list[str]? | as declared by the source (e.g. "Claude", "GPT", "Gemini") |
-| `ai_share` | str? | source-provided label (e.g. Hexagon's "primarily AI-generated") |
-| `authors` | list[str]? | human submitters or organisations as listed |
-| `published_at` | datetime? | when the source says it was published |
-| `updated_at` | datetime? | |
-| `fetched_at` | datetime | when we fetched it |
-| `status` | str | `active`, `withdrawn`, `superseded` |
-| `extra` | json | source-specific fields we keep but don't model |
+| `published_at` | datetime? | when it first appeared publicly at the source, in UTC |
+| `fetched_at` | datetime | when we fetched it, in UTC |
+| `fingerprint` | str? | the source's version of the record (e.g. a git file hash), used to detect changes |
+| `status` | str | `active`, `withdrawn`, `removed`; used for counting only |
+
+All days are UTC days, for every source. A date the author gives for the work itself is not used.
+
+Authors' names and account names are never stored as data. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
 
 ### 5.2 `Entity`: one problem or object, across sources
 | Field | Type | Notes |
@@ -108,7 +117,7 @@ All tables are Parquet. Field names are snake_case.
 ### 5.3 Files
 | Path | Content | Written by |
 |---|---|---|
-| `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | all records of a source on that day; **immutable** | `update.yml` |
+| `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | records that are new or changed that day (§5.4); **immutable** | `update.yml` |
 | `data/registry/entities.parquet` | current entity registry | `update.yml` |
 | `data/aggregates/*.json` | pre-computed series for the site | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
@@ -124,7 +133,7 @@ skydex:
   field: astronomy
   homepage: https://skydex.org
   repo: macrogrants/skydex
-  since: 2026-12-10
+  since: 2026-12-09
   enabled: true
 ```
 
@@ -136,8 +145,12 @@ Example `overrides.yaml` entry:
   reason: Same conjecture; LTS review cites the earlier package.
 ```
 
-### 5.4 Storage growth
-Daily full snapshots duplicate unchanged records. If the repository grows past ~500 MB, switch to weekly full snapshots plus daily deltas, or move snapshots to a separate data repository or Releases. Decision deferred until we measure real sizes.
+### 5.4 Storing only changes
+- A source's first snapshot holds all its records. Each later one holds only records that are new, edited, withdrawn or removed. A day without changes has no file.
+- The state on any day is rebuilt by applying the snapshots up to that day, in order.
+- Each run compares the source with the rebuilt state, so a missed day is caught up by the next run.
+- After each run, the rebuilt list of records must match the source's own list, or the run fails for that source.
+- If the repository still grows past ~500 MB, move snapshots to a separate data repository or Releases.
 
 ### 5.5 Events
 AI news shown on the front page chart, so readers can set growth against the wider story. Each event in `data/events.yaml` has:
@@ -173,7 +186,7 @@ Lowercase `namespace:id`.
 ### 6.2 Matching rules, in order
 1. **Exact identifier.** Records sharing any canonical key belong to the same entity. Extracted by per-source parsers plus regexes over title and text (`A\d{6}`, `Erd[őo]s (problem )?#?\d+`, DOI, arXiv).
 2. **Overrides.** `overrides.yaml` forces a match or a split and always wins.
-3. **Fuzzy proposal.** For records with no identifier: normalized title similarity (RapidFuzz) plus author overlap. Scores above a threshold are written to `data/registry/proposals.parquet` for review; they are **not** merged automatically in v1.
+3. **Fuzzy proposal.** For records with no identifier: normalized title similarity (RapidFuzz). Scores above a threshold are written to `data/registry/proposals.parquet` for review; they are **not** merged automatically in v1.
 4. (Later) Embedding similarity of problem statements, computed in Actions and cached.
 
 ### 6.3 First on record
@@ -185,13 +198,12 @@ All series are computed per snapshot date and stored in `data/aggregates/`.
 
 | Metric | Breakdown |
 |---|---|
-| Records (cumulative and new per day/week) | source, field, kind |
-| Verification mix | `lean_checked` / `moderated` / `unchecked` per source and overall |
+| Results (cumulative and new per day/week) | source, field |
+| Follow-ups | source |
 | Declared AI model | model family, where the source declares it |
-| AI-share labels | Hexagon-style categories where available |
 | Crossmatch coverage | entities in 1, 2, 3+ sources; share of records matched |
 | Time to duplicate | days between first and second appearance of an entity |
-| Withdrawals | records that became `withdrawn` |
+| Withdrawals | records that became `withdrawn` or `removed` |
 | Source health | last successful fetch, record count change, errors |
 
 Definitions must be shown on the site next to each figure. When sources count differently (e.g. Left to Solve "solved" vs "open problems solved"), we show the source's own definition and do not reconcile silently.
@@ -203,10 +215,10 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 ### 8.1 Pages
 | Route | Content |
 |---|---|
-| `/` | Overview: the four largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the four sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, verification, key, field, sources, and which source was first on record. Field and verification breakdowns are left out for now. |
-| `/search` | Search box, filters (source, field, verification, kind, date range, has-crossmatch), result list. Query state in the URL hash. |
-| `/problem/<key>` | One entity: key, label, field, status, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
-| `/sources` | Table of all tracked sources with counts, what each one counts as a result, change over 1 and 7 days, access method, last fetch, health. |
+| `/` | Overview: the four largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, an optional space for highlights that differ per source (to be defined, Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the four sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
+| `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
+| `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
+| `/sources` | Table of all tracked sources with counts, what each one counts as a result, how it publishes (in neutral words), change over 1 and 7 days, access method, last fetch, health. |
 | `/sources/<source>` | Per-source page: description, figures for that source, definitions, recent records. |
 | `/method` | How data is collected, matched and counted; known limitations; how to suggest a source or report an error. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
@@ -222,8 +234,8 @@ Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHi
 ## 9. Search
 
 - Index built by `pipeline/build.py` into `site/public/data/search/`.
-- Indexed fields: title, identifiers, source, field, subfield, authors, models.
-- Stored fields for display: title, url, source, field, verification, published_at, entity key, number of sources.
+- Indexed fields: title, identifiers, source, field, subfield, models.
+- Stored fields for display: title, url, source, field, published_at, entity key, number of sources.
 - Identifier queries (`A393858`, `erdos 548`, a DOI) resolve directly to the matching `/problem/<key>` page.
 - Tech: MiniSearch in v1; DuckDB-WASM if the budget in §8.3 is exceeded.
 
@@ -240,14 +252,20 @@ Rules:
 - Every change reaches `main` through a PR, including data. `main` is protected.
 - Data PRs (`data/<date>`) auto-merge once `ci.yml` passes, unless a source's record count dropped by more than 10%; then the PR stays open for manual review. All other PRs are merged by the maintainer.
 - A failing source does not block the others; the PR body lists per-source status and record-count changes, and flags drops over 10% for review.
-- Fetching is incremental where the source allows it (`since` = last successful fetch), with a full re-fetch weekly to catch edits and withdrawals.
+- Everything is downloaded once; after that, only what changed. Where the source lists all its records with a fingerprint (e.g. git file hashes), comparing that list daily catches edits, withdrawals and removals. Otherwise, fetch what is new since the last successful run, with a regular full check.
 - Secrets: only `GITHUB_TOKEN` (and a separate token for search if rate limits require). No other credentials in v1.
+
+### 10.1 Trying it locally
+The whole pipeline and the site run on the maintainer's computer, with real data, before anything is published.
+- Local test runs write to a folder that git ignores, never to `data/`, so they cannot enter the official record.
+- The local site can show either those real records or the labelled example data.
 
 ## 11. Ethics, legal and attribution
 
 - Respect each source's robots.txt and terms. If a source forbids automated access, do not track it; list it on `/sources` as "not tracked" with the reason.
 - Store metadata and links only, never full texts or PDFs.
-- Every record links back to its source; every source page credits the platform.
+- Every record links back to its page at the source, where its authors are named; every source page credits the platform, its contributors and its licence.
+- No names of people are collected (§5.1). Some may still appear in a title or a link, such as a GitHub username.
 - Generic bot User-Agent with the repository URL; no personal contact details.
 - Takedown: a source or author can ask for removal through a GitHub issue; we honour it by excluding the record in future snapshots and noting it in `overrides.yaml`.
 - Licence: code under MIT; derived data under CC BY 4.0, subject to each source's own terms (compatibility checked per source, Q8).
@@ -261,6 +279,11 @@ Rules:
 | Q5 | **Data PRs auto-merge** when `ci.yml` passes and no source's record count dropped by more than 10%. A larger drop leaves the PR open for manual review. |
 | Q6 | **Custom domain: `observaitory.org`**, served by GitHub Pages (`CNAME` file in `site/public/`, DNS pointing to GitHub Pages, HTTPS enforced). |
 | Deployment | **The site is not deployed for now.** We build and preview it locally. `deploy.yml` and the custom domain wait until the maintainer decides to go live. |
+| Counting | **One finding is one result**; null results count; follow-ups and withdrawn results are recorded but not in the total (§5.1). |
+| Dates | **Publication date, in UTC, for every source.** |
+| Labels | **No verification or status labels**, neither ours nor the sources'. They could hurt feelings and cannot be compared between fields. |
+| Names | **No authors' names are stored**; credit is given by linking to the source. |
+| Q7 | **Store only what changed each day**, not a full copy (§5.4). |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 
 ### 12.2 Open
@@ -268,17 +291,18 @@ Rules:
 |---|---|---|
 | Q1 | Does Hexagon's read API exist as reported, and what are its terms and rate limits? | Core v1 source. |
 | Q2a | Does Left to Solve offer a dump or API? (Answered during its access check.) | Backfill cost and feasibility. |
-| Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? | Comparable statistics. |
-| Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? | Astronomy crossmatching. |
-| Q7 | Repository size growth with daily snapshots (§5.4). | Pages and git limits. |
-| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. | Legal. |
+| Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? Settled for Skydex. | Comparable statistics. |
+| Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? 97% list identifiers, but as free text that needs cleaning. | Astronomy crossmatching. |
+| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. | Legal. |
+| Q9 | Which highlights does each source show in its box on the front page? The maintainer defines them later. | Front page. |
+| Q10 | Do we keep the AI models a source declares (`ai_models`), or is that a label too? Skydex has no such field. | Data model; later sources. |
 
 ## 13. Milestones
 
 | Milestone | Scope | Done when |
 |---|---|---|
 | **M0: Scaffold** | uv project, Astro project with design tokens, CI, `sources.yaml`, protected `main`, `LICENSE` files | `ci.yml` green on an empty pipeline; blank site builds and runs locally |
-| **M1: First source end to end** | Skydex adapter (smallest, GitHub-native), one snapshot, Figure 1 for one source | Local site shows real Skydex numbers with provenance |
+| **M1: First source end to end** | Skydex adapter (GitHub-native), one snapshot, Figure 1 for one source | Local site shows real Skydex numbers with provenance |
 | **M2: Core sources** | openai/math, Left to Solve, Hexagon adapters; backfill from launch dates; overview and source pages | All four platforms tracked daily with history |
 | **M3: Crossmatch** | Identifier extraction, entity registry, overrides, `/problem/<key>` pages | Entities with 2+ sources appear with correct first-on-record |
 | **M4: Search** | Index build, `/search`, identifier jump | Search over all records within budget |

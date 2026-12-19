@@ -8,7 +8,7 @@
 #   adapter: skydex            # module in pipeline/sources/
 #   field: astronomy
 #   homepage: https://skydex.org
-#   since: 2026-12-10          # optional: launch date, used for backfill
+#   since: 2026-12-09          # optional: launch date, used for backfill
 #   enabled: true
 #   repo: macrogrants/skydex   # any other key is passed to the adapter
 #

@@ -172,6 +172,13 @@ def source_page(
     results = [r for r in records if r.kind == "result" and _counts_on(r, end)]
     follow_ups = [r for r in records if r.kind == "follow_up" and _counts_on(r, end)]
     per_result = Counter(r.parent_id for r in follow_ups)
+    # A follow-up is about what it follows up, so it takes that area when it has none.
+    by_id = {r.record_id: r for r in records}
+
+    def area(r: Record) -> str | None:
+        parent = by_id.get(r.parent_id) if r.parent_id else None
+        return r.subfield or (parent.subfield if parent else None)
+
     latest = sorted(results, key=lambda r: (r.published_at or r.fetched_at, r.record_id))
     return {
         "key": source.key,
@@ -198,10 +205,12 @@ def source_page(
             for day in sorted(contributors)
             if day <= end
         ],
+        # Contributions still without a category get a bar of their own, so the figure adds up.
+        "withoutCategory": sum(not area(r) for r in results + follow_ups),
         "subfields": [
             {"name": name, "count": count}
             for name, count in Counter(
-                r.subfield for r in results + follow_ups if r.subfield
+                area(r) for r in results + follow_ups if area(r)
             ).most_common()
         ],
         "latest": [

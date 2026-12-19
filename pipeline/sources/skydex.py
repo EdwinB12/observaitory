@@ -5,9 +5,10 @@ What is counted, and why, is in docs/sources/skydex.md.
 
 import json
 import re
-from collections.abc import Iterator, Mapping
+from collections import Counter
+from collections.abc import Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -15,6 +16,7 @@ import yaml
 
 from pipeline.config import Source
 from pipeline.github import Repository
+from pipeline.http import get
 from pipeline.records import Record
 from pipeline.sources.base import Listing, RawRecord
 
@@ -22,6 +24,14 @@ FINDINGS = "findings"
 FOLLOW_UPS = "findings/followups"
 TIMESTAMPS = "findings/_timestamps.json"
 DOWNLOADS_AT_ONCE = 6
+# The five areas Skydex sorts every listed finding into, by address of their page.
+TOPICS = {
+    "stars": "Stars and transients",
+    "compact": "Compact objects",
+    "solar-system": "Solar System",
+    "extragalactic": "Extragalactic",
+    "exoplanets": "Exoplanets",
+}
 
 
 def fetch(
@@ -39,6 +49,10 @@ def fetch(
         if path.endswith(".md") and path.count("/") == 1 and "/_" not in path:
             files[path.removesuffix(".md")] = sha
 
+    topics = _topics(source, client, files)
+    # The area is not in the file, so it is part of the fingerprint: if it changes, we notice.
+    fingerprints = {key: f"{sha}:{topics.get(key, '')}" for key, sha in files.items()}
+
     timestamps = json.loads(repository.read(TIMESTAMPS))
     published = {
         key: datetime.fromisoformat(entry["at"])
@@ -49,11 +63,11 @@ def fetch(
     listed: dict[str, str | None] = {}
     wanted: list[str] = []
     warnings: list[str] = []
-    for source_id, sha in sorted(files.items()):
+    for source_id, fingerprint in sorted(fingerprints.items()):
         record_id = f"{source.key}:{source_id}"
         if source_id in published:
-            listed[record_id] = sha
-            if known.get(record_id) != sha:
+            listed[record_id] = fingerprint
+            if known.get(record_id) != fingerprint:
                 wanted.append(source_id)
             continue
         # Skydex writes the timestamp just after publishing, so the next run will have it.
@@ -68,10 +82,11 @@ def fetch(
         return RawRecord(
             source_id=source_id,
             text=text,
-            fingerprint=files[source_id],
+            fingerprint=fingerprints[source_id],
             published_at=published[source_id],
             fetched_at=now,
             withdrawn_at=_withdrawal_date(repository, path) if withdrawn else None,
+            subfield=topics.get(source_id),
         )
 
     with ThreadPoolExecutor(DOWNLOADS_AT_ONCE) as pool:
@@ -81,7 +96,17 @@ def fetch(
         for raw in changed
         if not _read_header(raw.text)[1]
     ]
-    return Listing(listed=listed, changed=changed, warnings=warnings)
+    contributors = _count_contributors(source, client)
+    if contributors is None:
+        warnings.append("the authors page has changed, so contributors were not counted")
+    return Listing(
+        listed=listed,
+        changed=changed,
+        contributors=contributors,
+        # Only a first run reads every file, which is what the past needs.
+        contributor_history={} if known else _contributor_history(changed, now),
+        warnings=warnings,
+    )
 
 
 def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
@@ -96,6 +121,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         url=f"{source.homepage}/{finding}" + (f"#followup-{follow_up}" if follow_up else ""),
         title=_title(header) or raw.source_id,
         field=source.field,
+        subfield=raw.subfield,
         kind="follow_up" if follow_up else "result",
         parent_id=f"{source.key}:{finding}" if follow_up else None,
         batch_size=batch if type(batch) is int else None,
@@ -106,6 +132,50 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         status="withdrawn" if raw.withdrawn_at else "active",
         withdrawn_at=raw.withdrawn_at,
     )
+
+
+def _topics(source: Source, client: httpx.Client, files: Mapping[str, str]) -> dict[str, str]:
+    """Return the area of each finding.
+
+    Read from the site's pages, because the area is neither in the files nor in an API.
+    """
+    topics: dict[str, str] = {}
+    for address, name in TOPICS.items():
+        page = get(client, f"{source.homepage}/t/{address}").text
+        for link in re.findall(r'href="/([^"/]+)"', page):
+            if link in files:
+                topics[link] = name
+    findings = sum("/" not in key for key in files)
+    # Skydex leaves out withdrawn findings. Many more missing means that the pages have changed.
+    if len(topics) < 0.9 * findings:
+        raise RuntimeError(f"only {len(topics)} of {findings} findings are on the topic pages")
+    return topics
+
+
+def _count_contributors(source: Source, client: httpx.Client) -> int | None:
+    """Count the entries of the authors page. Only the number leaves this function."""
+    page = get(client, f"{source.homepage}/u").text
+    return len({link.lower() for link in re.findall(r'href="/u/([^"/]+)"', page)}) or None
+
+
+def _contributor_history(files: Iterable[RawRecord], now: datetime) -> dict[date, int]:
+    """Count the accounts credited up to the end of each day. Only the numbers are returned."""
+    first_day: dict[str, date] = {}
+    for raw in files:
+        header = _header(raw.text)
+        credit = " ".join(str(header.get(key) or "") for key in ("discoverer", "github", "author"))
+        day = raw.published_at.astimezone(UTC).date()
+        for account in re.findall(r"@([\w-]+)", credit.lower()):
+            first_day[account] = min(day, first_day.get(account, day))
+    if not first_day:
+        return {}
+    new = Counter(first_day.values())
+    history, total, day = {}, 0, min(new)
+    while day <= now.astimezone(UTC).date():
+        total += new[day]
+        history[day] = total
+        day += timedelta(days=1)
+    return history
 
 
 _CLOSED = re.compile(r"---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
@@ -152,10 +222,10 @@ def _withdrawal_date(repository: Repository, path: str) -> datetime:
     """Return the date of the oldest commit since which the file has been withdrawn."""
     commits = repository.history(path)
     withdrawn_at = commits[0][1]
-    for commit, date in commits[1:]:
+    for commit, committed_at in commits[1:]:
         if not _is_withdrawn(_header(repository.read(path, commit))):
             break
-        withdrawn_at = date
+        withdrawn_at = committed_at
     return withdrawn_at
 
 

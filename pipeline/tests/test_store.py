@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -7,8 +7,10 @@ from pipeline.records import from_frame, to_frame
 from pipeline.store import (
     find_changes,
     known_fingerprints,
+    load_contributors,
     load_runs,
     load_state,
+    save_contributors,
     save_run,
     write_snapshot,
 )
@@ -87,3 +89,17 @@ def test_runs_are_remembered_per_source(tmp_path: Path) -> None:
     save_run(tmp_path, "two", utc(11))
     save_run(tmp_path, "one", utc(12))
     assert load_runs(tmp_path) == {"one": utc(12), "two": utc(11)}
+
+
+def test_contributor_counts_continue_the_history_without_a_jump(tmp_path: Path) -> None:
+    def day(n: int) -> date:
+        return date(2026, 1, n)
+
+    history = {day(1): 3, day(2): 5, day(3): 6}
+    # The source says 9 where we count 6, on the day in progress.
+    save_contributors(tmp_path, "example", 9, history, utc(3))
+    assert load_contributors(tmp_path, "example") == {day(1): 3, day(2): 5}
+    save_contributors(tmp_path, "example", 11, {}, utc(4))
+    save_contributors(tmp_path, "example", 14, {}, utc(4))
+    save_contributors(tmp_path, "example", None, {}, utc(5))
+    assert load_contributors(tmp_path, "example") == {day(1): 3, day(2): 5, day(3): 8}

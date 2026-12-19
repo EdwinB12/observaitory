@@ -11,7 +11,7 @@ import pytest
 from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import skydex
-from pipeline.sources.base import Listing
+from pipeline.sources.base import Listing, RawRecord
 
 FIXTURES = Path(__file__).parent / "fixtures" / "skydex"
 COMMIT = "421d13b8a97ed1d977744b28571dfb3789f436bf"
@@ -40,10 +40,20 @@ class FakeGitHub:
             "findings/followups": json.loads((FIXTURES / "followups.json").read_text()),
         }
         self.timestamps = json.loads((FIXTURES / "files/findings/_timestamps.json").read_text())
+        self.topics = {
+            "stars": ["gaia-blackout-420", "gaia-dr4-4046550789993469056"],
+            "compact": [],
+            "solar-system": ["2006-rh120-2020-cd3-minimoon-returns"],
+            "extragalactic": ["fashi-zoa-465-galaxies", WITHDRAWN, BROKEN],
+            "exoplanets": ["tic-203332157-mid-ir-excess"],
+        }
+        self.authors = ["someone", "Someone", "someone-else"]
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
     def answer(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
+        if request.url.host == "skydex.org":
+            return httpx.Response(200, text=self.page(request.url.path))
         path = unquote(request.url.path).removeprefix("/repos").removeprefix("/macrogrants/skydex/")
         if request.url.host == "raw.githubusercontent.com":
             commit, _, name = path.partition("/")
@@ -58,6 +68,12 @@ class FakeGitHub:
         if path == "commits":
             return httpx.Response(200, text=(FIXTURES / "history.json").read_text())
         return httpx.Response(200, json=self.files[path.removeprefix(f"git/trees/{COMMIT}:")])
+
+    def page(self, path: str) -> str:
+        links = ["news", *(f"u/{name}" for name in self.authors)]
+        if path.startswith("/t/"):
+            links = ["news", *self.topics[path.removeprefix("/t/")]]
+        return "".join(f'<a class="tile" href="/{link}">text</a>' for link in links)
 
     def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
         return skydex.fetch(SOURCE, known or {}, self.client, NOW)
@@ -89,6 +105,7 @@ def test_finding(records: dict[str, Record]) -> None:
         url="https://skydex.org/gaia-blackout-420",
         title="Gaia DR4 420785642573832576",
         field="astronomy",
+        subfield="Stars and transients",
         kind="result",
         identifiers=["Gaia DR4 420785642573832576"],
         published_at=datetime(2026, 12, 9, 4, 55, 6, tzinfo=UTC),
@@ -140,8 +157,8 @@ def test_only_changes_are_downloaded(github: FakeGitHub) -> None:
     listing = github.fetch(edited)
     assert [raw.source_id for raw in listing.changed] == ["gaia-blackout-420"]
     assert listing.listed == known
-    # The newest commit, two folders, the timestamps and the one changed file.
-    assert len(github.requests) == 5
+    # The newest commit, two folders, the timestamps, the changed file and six pages of the site.
+    assert len(github.requests) == 11
 
 
 def test_record_without_a_time_waits_for_the_next_run(github: FakeGitHub) -> None:
@@ -152,6 +169,55 @@ def test_record_without_a_time_waits_for_the_next_run(github: FakeGitHub) -> Non
     # One that we already have is kept as it was.
     listing = github.fetch({"skydex:gaia-blackout-420": "an older version"})
     assert listing.listed["skydex:gaia-blackout-420"] == "an older version"
+
+
+def test_finding_that_moves_to_another_area_is_a_change(github: FakeGitHub) -> None:
+    known = github.fetch().listed
+    github.topics["stars"].remove("gaia-blackout-420")
+    github.topics["compact"].append("gaia-blackout-420")
+    (raw,) = github.fetch(known).changed
+    assert (raw.source_id, raw.subfield) == ("gaia-blackout-420", "Compact objects")
+
+
+def test_changed_topic_pages_are_an_error(github: FakeGitHub) -> None:
+    github.topics["extragalactic"] = []
+    with pytest.raises(RuntimeError, match="only 4 of 7 findings"):
+        github.fetch()
+
+
+def test_contributors_are_counted_once(github: FakeGitHub) -> None:
+    assert github.fetch().contributors == 2
+
+
+def test_changed_authors_page_gives_no_number(github: FakeGitHub) -> None:
+    github.authors = []
+    listing = github.fetch()
+    assert listing.contributors is None
+    assert any("authors page" in warning for warning in listing.warnings)
+
+
+def test_contributor_history_counts_accounts_from_their_first_day() -> None:
+    def raw(day: int, credit: str) -> RawRecord:
+        return RawRecord(
+            source_id=str(day),
+            text=f"---\n{credit}\n---\n",
+            fingerprint="",
+            published_at=datetime(2026, 12, day, tzinfo=UTC),
+            fetched_at=NOW,
+        )
+
+    files = [
+        raw(18, 'author: "One (@one)"'),
+        raw(16, 'discoverer: "One (@One), Two (@two)"'),
+        raw(17, "discoverer: No Account"),
+    ]
+    history = skydex._contributor_history(files, NOW)
+    assert history == {
+        date(2026, 12, 16): 2,
+        date(2026, 12, 17): 2,
+        date(2026, 12, 18): 2,
+        date(2026, 12, 19): 2,
+    }
 
 
 def test_incomplete_list_of_files_is_an_error(github: FakeGitHub) -> None:

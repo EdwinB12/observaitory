@@ -56,7 +56,12 @@ def contributions(root: Path, key: str) -> int:
 
 
 def update(
-    source: Source, adapter: Adapter, root: Path, client: httpx.Client, now: datetime
+    source: Source,
+    adapter: Adapter,
+    root: Path,
+    client: httpx.Client,
+    now: datetime,
+    local: bool = False,
 ) -> int:
     """Fetch what changed at one source and store it. Returns the number of records changed."""
     state = load_state(root, source.key)
@@ -73,6 +78,16 @@ def update(
 
     for warning in listing.warnings:
         print(f"warning: {source.key}: {warning}", file=sys.stderr)
+    if listing.unknown_ai:
+        # Only a local run, whose folder git ignores, lists them: they can name people.
+        note = f"{len(listing.unknown_ai)} declared AI names are not in ai_models.yaml"
+        if local:
+            path = root / "ai-names-unknown" / f"{source.key}.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            ranked = sorted(listing.unknown_ai.items(), key=lambda item: -item[1])
+            path.write_text(json.dumps(dict(ranked), indent=1, ensure_ascii=False) + "\n")
+            note += f"; listed in {path}"
+        print(f"note: {source.key}: {note}", file=sys.stderr)
     results = [r for r in state.values() if r.kind == "result"]
     active = sum(r.status == "active" for r in results)
     follow_ups = sum(r.kind == "follow_up" and r.status == "active" for r in state.values())
@@ -139,7 +154,9 @@ def main(
             try:
                 if source.adapter not in adapters:
                     raise RuntimeError(f"no adapter '{source.adapter}' yet")
-                entry["changed"] = update(source, adapters[source.adapter], root, client, now)
+                entry["changed"] = update(
+                    source, adapters[source.adapter], root, client, now, args.local
+                )
             except Exception as error:
                 print(f"error: {source.key}: {error}", file=sys.stderr)
                 entry |= {"error": str(error), "changed": 0}

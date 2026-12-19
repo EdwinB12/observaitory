@@ -1,0 +1,191 @@
+"""Declared AI models and tools: finding them in what sources say, and grouping them.
+
+The list of known names is `ai_models.yaml`, kept by hand (spec.md §7.1). Sources' own words are
+stored as declared; grouping happens at build time, so correcting the list corrects the past.
+"""
+
+import re
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+from typing import Literal
+
+import yaml
+
+CATALOGUE_FILE = Path(__file__).resolve().parent.parent / "ai_models.yaml"
+# Stored when a source says AI was used without saying which.
+NOT_NAMED = "AI, not named"
+# Stored when a source declares an AI that the list does not know. The text itself is not stored,
+# as declared fields sometimes name people or accounts too.
+OTHER = "Other AI"
+MAX_LENGTH = 80  # characters kept of one declared name
+# Items of a declared list: commas, semicolons and plus signs outside brackets.
+_LIST = re.compile(r"\s*(?:[,;]|\s\+\s?|\+\s)\s*(?![^()]*\))")
+# In free text, a hint that AI was used, without a name.
+_AI_HINT = re.compile(r"\b(AI|LLMs?|language models?|AI agents?)\b")
+# In free text, a bare family name ("Claude", "Gemini") counts only after one of these…
+_CUE_BEFORE = re.compile(r"(\bwith|\bby|\busing|\bvia|\band|&|,|/|\(|:)\s*$", re.I)
+# …and not before a capitalised word, which would make it a person's or a telescope's name.
+_NAME_AFTER = re.compile(r"^\s*(/|[A-Z][a-z]+\b(?!\s*\d))")
+
+
+@dataclass(frozen=True)
+class Name:
+    """One model or tool in the list."""
+
+    name: str
+    company: str
+    kind: Literal["model", "tool"]
+    pattern: re.Pattern[str]
+    # "family" for a family name with no version ("Claude", "GPT"), "company" for a company's
+    # name alone ("OpenAI"). Either gives way to a more precise name of the same company, and a
+    # company's name to its family's.
+    generic: Literal["family", "company"] | None
+
+
+@dataclass(frozen=True)
+class Catalogue:
+    names: list[Name]
+    not_stated: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Found:
+    """What one declared text names."""
+
+    names: list[Name]
+    unknown: bool  # the text names something the list does not know
+
+
+def load(path: Path = CATALOGUE_FILE) -> Catalogue:
+    data = yaml.safe_load(path.read_text())
+    names = [
+        Name(
+            name=name,
+            company=company,
+            kind=kind,
+            pattern=re.compile(rf"(?<![\w.]){entry['match']}(?![\w])", re.I),
+            generic=entry.get("generic"),
+        )
+        for kind, plural in (("model", "models"), ("tool", "tools"))
+        for company, entries in (data.get(plural) or {}).items()
+        for name, entry in entries.items()
+    ]
+    return Catalogue(
+        names=names, not_stated=frozenset(s.lower() for s in data.get("not_stated", []))
+    )
+
+
+class Reader:
+    """Reads what sources declare, keeping only known names, and counts the declared texts it
+    does not know, so a person can add them to the list. Those texts are never stored."""
+
+    def __init__(self, catalogue: Catalogue | None = None) -> None:
+        self.catalogue = catalogue or default()
+        self.unknown: Counter[str] = Counter()
+
+    def fields(self, values: Iterable[object]) -> list[str]:
+        """The names in fields that only name the AI, such as a model field."""
+        kept: list[str] = []
+        parts = (part for value in declared(values) for part in _LIST.split(value))
+        for text in declared(parts):
+            if text.lower() in self.catalogue.not_stated:
+                continue
+            spans = _spans(self.catalogue, text, free=False)
+            if not spans:
+                self.unknown[text] += 1
+            for name in [text[start:end] for start, end, _ in spans] or [OTHER]:
+                if name not in kept:
+                    kept.append(name)
+        return kept
+
+    def text(self, text: str) -> list[str]:
+        """The names in free text that may also name people."""
+        return find_in_text(self.catalogue, text)
+
+
+def declared(values: Iterable[object]) -> list[str]:
+    """Declared texts, cleaned: spaces collapsed, trimmed, once each."""
+    kept: list[str] = []
+    for value in values:
+        text = " ".join(str(value).split())[:MAX_LENGTH] if value is not None else ""
+        if text and text not in kept:
+            kept.append(text)
+    return kept
+
+
+@cache
+def default() -> Catalogue:
+    """The list in `ai_models.yaml`, read once."""
+    return load()
+
+
+def classify(catalogue: Catalogue, declared: Iterable[str]) -> Found:
+    """The models and tools named by what a source declares in a field of its own."""
+    names: list[Name] = []
+    unknown = False
+    for text in declared:
+        text = text.strip()
+        if not text or text.lower() in catalogue.not_stated:
+            continue
+        if text == NOT_NAMED:
+            continue
+        if text == OTHER:
+            unknown = True
+            continue
+        found = _matches(catalogue, text, free=False)
+        unknown |= not found
+        names += [n for n in found if n not in names]
+    return Found(names=_without_generic(names), unknown=unknown)
+
+
+def find_in_text(catalogue: Catalogue, text: str) -> list[str]:
+    """The names of models and tools in free text that may also name people.
+
+    Only the names in the list are returned, as they are written in the text; nothing else of the
+    text is kept. Text that mentions AI without a known name gives `NOT_NAMED`."""
+    spans = _spans(catalogue, text, free=True)
+    if spans:
+        return list(dict.fromkeys(text[start:end] for start, end, _ in spans))
+    return [NOT_NAMED] if _AI_HINT.search(text) else []
+
+
+def _matches(catalogue: Catalogue, text: str, *, free: bool) -> list[Name]:
+    return _without_generic([name for _, _, name in _spans(catalogue, text, free=free)])
+
+
+def _spans(catalogue: Catalogue, text: str, *, free: bool) -> list[tuple[int, int, Name]]:
+    """Every name found, longest first where they overlap: "Claude Code" is not also "Claude"."""
+    found: list[tuple[int, int, Name]] = []
+    for name in catalogue.names:
+        for match in name.pattern.finditer(text):
+            if free and name.generic and not _in_context(text, match.start(), match.end()):
+                continue
+            found.append((match.start(), match.end(), name))
+    found.sort(key=lambda span: (span[0], span[0] - span[1]))
+    kept: list[tuple[int, int, Name]] = []
+    for start, end, name in found:
+        if any(s <= start and end <= e and (s, e) != (start, end) for s, e, _ in found):
+            continue
+        if any((s, e) == (start, end) for s, e, _ in kept):
+            continue
+        kept.append((start, end, name))
+    return kept
+
+
+def _in_context(text: str, start: int, end: int) -> bool:
+    return bool(_CUE_BEFORE.search(text[:start])) and not _NAME_AFTER.match(text[end:])
+
+
+def _without_generic(names: list[Name]) -> list[Name]:
+    """Drop a generic name when a more precise one of its company is there."""
+    precise = {n.company for n in names if not n.generic}
+    family = {n.company for n in names if n.generic == "family"}
+    return [
+        n
+        for n in names
+        if not (n.generic and n.company in precise)
+        and not (n.generic == "company" and n.company in family)
+    ]

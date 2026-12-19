@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early scaffold.** The commands below work, but no source adapter exists yet. The site has only its front page, which shows labelled example data from `site/src/example-data/`. The site is not deployed for now (`spec.md` §12.1).
+Status: **early scaffold.** Skydex is the only source adapter, no official snapshot has been taken, and nothing runs on a schedule. The site has only its front page, which shows labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -41,9 +41,13 @@ Do not add a new dependency or framework without saying why and checking it fits
 pipeline/
   sources/            one adapter module per source (hexagon.py, lefttosolve.py, skydex.py, openai_math.py, github_collection.py, …)
   discover.py         searches GitHub/Zenodo for new collections → data/candidates.yaml
-  normalize.py        maps raw records to the common schema
+  sources/base.py     the adapter contract
+  records.py          the common record format
+  store.py            change-only snapshots, and the state rebuilt from them
+  github.py, http.py  polite access to GitHub and the web
+  run.py              command line entry point
   crossmatch.py       assigns canonical problem keys
-  build.py            aggregates + search index → site/public/data/
+  build.py            aggregates (later also the search index)
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
   snapshots/<date>/   immutable Parquet per source: what changed that day

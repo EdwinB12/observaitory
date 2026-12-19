@@ -183,3 +183,21 @@ def test_build_search_reads_the_stored_records_of_enabled_sources(tmp_path: Path
     assert [s["key"] for s in meta["sources"]] == ["example"]
     assert meta["until"] == "2026-01-04"
     assert build_search(tmp_path / "empty", config, out) == 0
+
+
+def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:
+    same = {"identifiers": ["doi: 10.1234/abc", "OEIS: A000001"], "field": "mathematics"}
+    records = [
+        at("other", "copy", published_at=utc(3), **same),
+        at("example", "first", published_at=utc(1), **same),
+    ]
+    files = index(sources(tmp_path), records, match(records), utc(4).date())
+    rows = files.files["records/0.json"]
+    assert [row[1] for row in rows] == ["https://example.org/copy", "https://example.org/first"]
+    facets = files.files["facets.json"]
+    assert facets["copyOf"] == {"0": 1}
+    # The first posting links its copy; the problem is not named again for the same work.
+    assert rows[1][4] == [[1, "https://example.org/copy"]]
+    assert rows[0][4] == []
+    assert rows[1][3] == [] and rows[0][3] == []
+    assert facets["several"] == "11"

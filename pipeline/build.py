@@ -105,14 +105,18 @@ def overview(
     end: date,
     contributors: Mapping[str, Mapping[date, int]] | None = None,
     events: Iterable[Mapping[str, str]] = (),
+    fetched_at: datetime | None = None,
 ) -> dict[str, Any] | None:
-    """Return the data of the front page, or None if nothing was published by `end`."""
+    """Return the data of the front page, or None if nothing was published by `end`.
+
+    `fetched_at` is the latest run of any source, shown as the data's freshness."""
     published = [_published(r) for rs in states.values() for r in rs if r.kind == "result"]
     if not published or min(published) > end:
         return None
     days = _days(min(published), end)
     return {
         "snapshot": end.isoformat(),
+        **({"fetchedAt": fetched_at.isoformat()} if fetched_at else {}),
         "dates": [day.isoformat() for day in days],
         "sources": [
             {
@@ -221,7 +225,7 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
     contributors = {key: load_contributors(root, key) for key in states}
     events = load_events()
-    if data := overview(sources, states, end, contributors, events):
+    if data := overview(sources, states, end, contributors, events, max(runs.values())):
         _write(root / "aggregates" / "overview.json", data)
     for key, records in states.items():
         if data := source_page(sources[key], records, contributors[key], end, runs[key], events):

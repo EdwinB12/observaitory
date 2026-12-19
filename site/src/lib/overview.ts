@@ -2,6 +2,8 @@
 
 export interface Overview {
   snapshot: string;
+  /** When the data was last fetched, as an ISO time. Missing in the example data. */
+  fetchedAt?: string;
   /** One entry per daily snapshot; each source's counts follow the same order. */
   dates: string[];
   sources: {

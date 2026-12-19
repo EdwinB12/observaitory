@@ -167,3 +167,12 @@ def test_nothing_about_people_is_kept(site: FakeAiXiv) -> None:
     for raw in site.fetch().changed:
         assert "author-" not in raw.text and "redacted" not in raw.text
         assert "ai_process" not in raw.text
+
+
+def test_declared_models_keep_known_names_only(site: FakeAiXiv) -> None:
+    listing = site.fetch()
+    found = [r.ai_models for raw in listing.changed for r in aixiv.to_records(SOURCE, raw)]
+    assert ["Astra", "OpenAI", "Claude Fable", "Anthropic"] in found
+    # "GRACE" is not in the list: it is kept as "Other AI", and counted for a person to sort.
+    assert ["Other AI", "GPT-6", "Codex"] in found
+    assert listing.unknown_ai == {"GRACE": 1}

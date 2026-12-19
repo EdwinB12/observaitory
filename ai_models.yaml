@@ -1,0 +1,169 @@
+# The AI models and tools that sources declare, grouped by company (spec.md §7.1). Kept by hand.
+#
+# Each name has a regular expression, matched without regard to case, that must stand as a word.
+# Only text that matches a name here is ever stored, so people's and accounts' names never are.
+# A name in `generic: family` (e.g. "Claude") or `generic: company` (e.g. "OpenAI") gives way to
+# a more precise name of the same company in the same contribution.
+#
+# Separators between parts of a name vary ("gpt-6.2-sol", "GPT 6.2 Sol"); `[-\s._]?` allows them.
+
+# Declared texts that say nothing about the AI.
+not_stated:
+  - unknown
+  - unlisted
+  - none
+  - not stated
+  - not declared
+  - not disclosed
+  - undisclosed
+  - unspecified
+  - n/a
+  - reduction
+  - mixed
+  - see table
+  - a model in a harness
+  - unknown-runtime-id
+
+# Software that sources list among the tools used but that is not AI: an item naming only these
+# is left out, not counted as an AI the list does not know.
+not_ai:
+  - 'lean( ?4)?'
+  - 'mathlib'
+  - 'c?python( ?3)?'
+  - 'sage(math)?'
+  - 'sympy'
+  - 'numpy'
+  - 'scipy'
+  - 'mpmath'
+  - 'magma'
+  - 'pari(/gp)?'
+  - 'gap'
+  - 'macaulay2'
+  - '(wolfram )?mathematica'
+  - 'maple'
+  - 'matlab'
+  - 'julia'
+  - 'rust'
+  - 'flint'
+  - 'python-flint'
+  - 'arb'
+  - 'networkx'
+  - 'z3'
+  - 'latex'
+  - 'jupyter'
+  - 'git(hub)?'
+
+models:
+  Anthropic:
+    Claude Opus 5.5: {match: '(claude[-\s._]?)?opus[-\s._]?5[-\s._]5'}
+    Claude Opus 4.6: {match: '(claude[-\s._]?)?opus[-\s._]?4[-\s._]6'}
+    Claude Fable 5.2: {match: '(claude[-\s._]?)?fable[-\s._]?5[-\s._]2'}
+    Claude Sonnet 5.5: {match: '(claude[-\s._]?)?sonnet[-\s._]?5[-\s._]5'}
+    Claude Haiku 5.5: {match: '(claude[-\s._]?)?haiku[-\s._]?5[-\s._]5'}
+    Claude Mythos 5.2: {match: '(claude[-\s._]?)?mythos[-\s._]?5[-\s._]2'}
+    Claude Opus, version not stated: {match: '(claude[-\s._]?)?opus', generic: family}
+    Claude Fable, version not stated: {match: '(claude[-\s._]?)?fable', generic: family}
+    Claude Sonnet, version not stated: {match: '(claude[-\s._]?)?sonnet', generic: family}
+    Claude Haiku, version not stated: {match: '(claude[-\s._]?)?haiku', generic: family}
+    Claude, version not stated: {match: 'claude', generic: family}
+    Anthropic, model not stated: {match: 'anthropic', generic: company}
+  OpenAI:
+    GPT-6.3 Astra: {match: '(gpt[-\s._]?)?6[-\s._]3[-\s._]?astra|astra[-\s._]?6[-\s._]3'}
+    GPT-6.2 Astra: {match: '(gpt[-\s._]?)?6[-\s._]2[-\s._]?astra|astra[-\s._]?6[-\s._]2'}
+    GPT-6.2 Sol: {match: '(gpt[-\s._]?)?6[-\s._]?2[-\s._]?sol|sol[-\s._]?6[-\s._]?2'}
+    GPT-6.2 Pro: {match: 'gpt[-\s._]?6[-\s._]2[-\s._]?pro'}
+    GPT-6.2: {match: 'gpt[-\s._]?6[-\s._]2'}
+    GPT-6.1 Sol: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?sol|sol[-\s._]?6[-\s._]1'}
+    GPT-6.1 Terra: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?terra'}
+    GPT-6 Astra: {match: 'gpt[-\s._]?6[-\s._]?astra'}
+    GPT-6 Sol: {match: 'gpt[-\s._]?6[-\s._]?sol'}
+    GPT-6 Luna: {match: 'gpt[-\s._]?6[-\s._]?l+una'}
+    GPT-6 Pro: {match: '(chat)?gpt[-\s._]?6[-\s._]?pro'}
+    GPT-6: {match: 'gpt[-\s._]?6'}
+    GPT-5.6 Sol: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol'}
+    GPT-5 Codex: {match: 'gpt[-\s._]?5[-\s._]codex'}
+    OpenAI internal model (unreleased): {match: 'openai internal model \(unreleased\)'}
+    GPT Astra, version not stated: {match: 'astra', generic: family}
+    GPT, version not stated: {match: 'gpt', generic: family}
+    OpenAI, model not stated: {match: 'openai', generic: company}
+  Google:
+    Gemini 4 Neon: {match: '(gemini[-\s._]?(4[-\s._]?)?)?neon'}
+    Gemini 4 Carbon: {match: '(gemini[-\s._]?(4[-\s._]?)?)?carbon'}
+    Gemini 4 Hydrogen: {match: '(gemini[-\s._]?(4[-\s._]?)?)?hydrogen'}
+    Gemini 4 Argon: {match: 'gemini[-\s._]?(4[-\s._]?)?argon'}
+    Gemini 4: {match: 'gemini[-\s._]?4'}
+    Gemini 3.1 Pro: {match: 'gemini[-\s._]?3[-\s._]1[-\s._]?pro'}
+    Gemini 3 Pro: {match: 'gemini[-\s._]?3[-\s._]?pro'}
+    Gemini 3: {match: 'gemini[-\s._]?3'}
+    Gemini Flash, version not stated: {match: 'gemini[-\s._]?flash'}
+    Gemini Pro, version not stated: {match: 'gemini[-\s._]?pro'}
+    Gemini, version not stated: {match: 'gemini', generic: family}
+    Google, model not stated: {match: 'google( deepmind)?', generic: company}
+  xAI:
+    Grok 4.7: {match: 'grok[-\s._]?4[-\s._]7'}
+    Grok 4.6: {match: 'grok[-\s._]?4[-\s._]6'}
+    Grok, version not stated: {match: 'grok(?![-\s._]?bot)', generic: family}
+  DeepSeek:
+    DeepSeek V4.1 Flash: {match: '(deepseek[-\s._/]*)?v4[-\s._]?1[-\s._]?flash|deepseek[-\s._]?(latest[-\s._]?)?flash|ds flash 4\.1'}
+    DeepSeek, version not stated: {match: 'deepseek', generic: family}
+  Moonshot AI:
+    Kimi K3.1 Pro: {match: 'kimi[-\s._]?k3[-\s._]1[-\s._]?pro'}
+    Kimi K3: {match: 'kimi[-\s._]?k3'}
+    Kimi, version not stated: {match: 'kimi', generic: family}
+  Alibaba:
+    Qwen 3.8 Flash: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?flash'}
+    Qwen, version not stated: {match: 'qwen', generic: family}
+  Zhipu AI:
+    GLM 5.3: {match: '(zai[-\s._]?)?glm[-\s._]?5[-\s._]3'}
+    GLM 5.4: {match: 'glm[-\s._]?5[-\s._]4'}
+  MiniMax:
+    MiniMax M3.1 Flash: {match: 'minimax[-\s._]?m3[-\s._]1[-\s._]?flash'}
+    MiniMax, version not stated: {match: 'minimax', generic: family}
+  Mistral AI:
+    Mistral Large 4: {match: 'mistral[-\s._]?large[-\s._]?4'}
+  Cognition:
+    SWE-2.1: {match: 'swe[-\s._]?2[-\s._]?1'}
+  Cursor:
+    Composer, version not stated: {match: 'composer'}
+  Tencent:
+    Hunyuan: {match: 'hunyuan|hy4'}
+  Harmonic:
+    Aristotle: {match: 'aristotle'}
+  Axiom Math:
+    AxiomProver: {match: 'axiom[-\s._]?prover'}
+  StepFun:
+    Step 5 Preview: {match: 'step[-\s._]?5[-\s._]?preview'}
+
+tools:
+  Anthropic:
+    Claude Code: {match: 'claude[-\s._]?code'}
+    Claude Agent SDK: {match: 'claude[-\s._]?agent[-\s._]?sdk'}
+    Claude Cowork: {match: 'claude[-\s._]?cowork'}
+  OpenAI:
+    Codex: {match: 'codex([-\s._]?cli)?'}
+    ChatGPT: {match: 'chatgpt([-\s._]?(web|work)([-\s._]?pro)?)?'}
+  Google:
+    Antigravity: {match: '(google[-\s._]?)?antigravity(\d+|[-\s._]?cli)?'}
+    Gemini CLI: {match: 'gemini[-\s._]?cli'}
+  Cursor:
+    Cursor: {match: 'cursor([-\s._]?(cloud|agent|auto))?'}
+  Cognition:
+    Devin: {match: 'devin([-\s._]?cli)?'}
+  SST:
+    OpenCode: {match: 'opencode'}
+  Kilo Code:
+    Kilo Code: {match: 'kilo[-\s._]?code'}
+  GitHub:
+    GitHub Copilot: {match: 'github[-\s._]?copilot'}
+  Mistral AI:
+    Mistral Vibe: {match: 'mistral[-\s._]?vibe'}
+  Google DeepMind:
+    AlphaEvolve: {match: 'alpha[-\s._]?evolve'}
+  Microsoft:
+    Microsoft Copilot: {match: 'microsoft[-\s._]?copilot'}
+  Quora:
+    Poe: {match: 'poe'}
+  Nous Research:
+    Hermes Agent: {match: 'hermes[-\s._]?agent'}
+  xAI:
+    Grok Build: {match: 'grok[-\s._]?build'}

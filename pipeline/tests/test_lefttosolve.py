@@ -121,7 +121,7 @@ def test_a_proof_ending_like_a_step_stays_itself() -> None:
 
 def test_nothing_about_people_or_reviews_is_kept(site: FakeLeftToSolve) -> None:
     for raw in site.fetch().changed:
-        assert set(json.loads(raw.text)) == {"id", "title", "accepted", "step"}
+        assert set(json.loads(raw.text)) == {"id", "title", "accepted", "step", "ai"}
         assert "account-" not in raw.text
 
 
@@ -154,3 +154,14 @@ def test_a_repeated_proof_is_refused(site: FakeLeftToSolve) -> None:
     site.data["count"] = 9
     with pytest.raises(ValueError, match="listed 9 proofs"):
         site.fetch()
+
+
+def test_declared_ai_keeps_known_names_only(site: FakeLeftToSolve) -> None:
+    found = {
+        r.source_id: r for raw in site.fetch().changed for r in lefttosolve.to_records(SOURCE, raw)
+    }
+    assert found["oeis-a068780"].ai_models == ["codex"]  # model "unlisted" says nothing
+    assert found["mo-38179"].ai_models == ["Gemini-4", "antigravity"]
+    assert found["Arxiv.2001.02665.kotzig_conjecture_large"].ai_models == []
+    # The account after the tool's name is not kept.
+    assert found["Erdos99.erdos_99.R3.H3.R1.H2.R2.H1"].ai_models == ["claude-opus-5-5", "codex"]

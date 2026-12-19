@@ -132,3 +132,9 @@ def test_requests_are_polite(site: FakeProofXiv) -> None:
     # Each problem is read once per run, even when several papers address it.
     problems = [r.url.path for r in site.requests if "/problems/" in r.url.path]
     assert len(problems) == len(set(problems))
+
+
+def test_declared_ai_is_read_from_the_byline_only() -> None:
+    byline = "Ann Lee (ORCID 0000-0000-0000-0000) with Gemini (Google DeepMind) — run by ann"
+    assert proofxiv._declared_ai(byline) == ["Gemini", "Google DeepMind"]
+    assert proofxiv._declared_ai("Claude Dupont — run by claude") == []

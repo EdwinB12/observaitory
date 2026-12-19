@@ -36,7 +36,7 @@
         "last_push": "2026-12-18T14:54:25Z"
       },
       "ai_process": {
-        "models": "[left out]",
+        "models": "Astra (OpenAI), Claude Fable (Anthropic)",
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -95,7 +95,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": "GRACE, GPT-6, Codex",
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -146,7 +146,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -198,7 +198,7 @@
         "last_push": "2026-12-18T09:26:35Z"
       },
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -275,7 +275,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -334,7 +334,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -384,7 +384,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -434,7 +434,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",
@@ -495,7 +495,7 @@
       },
       "repository": null,
       "ai_process": {
-        "models": "[left out]",
+        "models": null,
         "contribution_level": "[left out]",
         "statement": "[left out]",
         "has_process_summary": "[left out]",

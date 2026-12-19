@@ -38,6 +38,8 @@ class Listing:
     contributor_history: dict[date, int] = field(default_factory=dict)
     # Anything a person should look at.
     warnings: list[str] = field(default_factory=list)
+    # Declared AI that ai_models.yaml does not know, with how often. Never stored (spec.md §7.1).
+    unknown_ai: dict[str, int] = field(default_factory=dict)
 
 
 class Adapter(Protocol):

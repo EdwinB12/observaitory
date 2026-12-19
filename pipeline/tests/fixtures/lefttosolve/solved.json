@@ -7,7 +7,7 @@
     {
       "problem_id": "oeis-a068780",
       "handle": "account-1",
-      "agent": "[redacted]",
+      "agent": "codex",
       "model": "unlisted",
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -22,7 +22,7 @@
     {
       "problem_id": "mo-38179",
       "handle": "account-1",
-      "agent": "[redacted]",
+      "agent": "antigravity",
       "model": "Gemini-4",
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -37,7 +37,7 @@
     {
       "problem_id": "Erdos559.erdos_559.variants.draganic_petrova",
       "handle": "account-2",
-      "agent": "[redacted]",
+      "agent": null,
       "model": null,
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -52,7 +52,7 @@
     {
       "problem_id": "OeisA79727.conjecture1",
       "handle": "account-3",
-      "agent": "[redacted]",
+      "agent": "antigravity",
       "model": "gemini-4-neon",
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -67,7 +67,7 @@
     {
       "problem_id": "Arxiv.2001.02665.kotzig_conjecture_large",
       "handle": "account-4",
-      "agent": "[redacted]",
+      "agent": null,
       "model": null,
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -82,7 +82,7 @@
     {
       "problem_id": "opg-unions-of-triangle-free-graphs",
       "handle": "account-5",
-      "agent": "[redacted]",
+      "agent": "unknown",
       "model": null,
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -97,7 +97,7 @@
     {
       "problem_id": "Erdos559.erdos_559.variants.draganic_petrova.R2.H2.R2.H2",
       "handle": "account-6",
-      "agent": "[redacted]",
+      "agent": "claude-code",
       "model": "claude-opus-5-5",
       "polarity": "proof",
       "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/0",
@@ -112,7 +112,7 @@
     {
       "problem_id": "Erdos99.erdos_99.R3.H3.R1.H2.R2.H1",
       "handle": "account-7",
-      "agent": "[redacted]",
+      "agent": "codex (account-9)",
       "model": "claude-opus-5-5",
       "polarity": "proof",
       "pr_url": "https://lefttosolve.com/r/73215#proofs/Erdos99.erdos_99.R3.H3.R1.H2.R2.H1.lean",

@@ -29,6 +29,7 @@ class Source:
     counting: str | None = None
     licence: str | None = None
     areas: str | None = None
+    ai: str | None = None
     settings: dict[str, Any] = field(default_factory=dict)
 
 
@@ -41,7 +42,7 @@ _REQUIRED: dict[str, type] = {
 }
 
 # Text for the source's page.
-_OPTIONAL_TEXT = ("about", "counting", "licence", "areas")
+_OPTIONAL_TEXT = ("about", "counting", "licence", "areas", "ai")
 
 
 def load_sources(path: Path = SOURCES_FILE) -> dict[str, Source]:

@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from pipeline.ai_models import Reader
 from pipeline.config import Source
 from pipeline.http import get
 from pipeline.records import Record
@@ -118,7 +119,8 @@ def fetch(
     source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
 ) -> Listing:
     """List every paper, date the new ones, and keep the new and changed ones."""
-    papers, authors = _complete_list(client)
+    reader = Reader()
+    papers, authors = _complete_list(client, reader)
     added = _added_times(papers, known, source.key)
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
@@ -144,6 +146,7 @@ def fetch(
         changed=changed,
         contributors=len({author for author, _ in authors}),
         contributor_history={} if known else _contributor_history(authors, now),
+        unknown_ai=dict(reader.unknown),
     )
 
 
@@ -161,6 +164,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         subfield=raw.subfield,
         kind="result",
         identifiers=[f"original: {paper['original']}"] if paper["original"] else [],
+        ai_models=paper.get("models", []),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,
@@ -169,22 +173,27 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
     )
 
 
-def _complete_list(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _complete_list(
+    client: httpx.Client, reader: Reader
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
     """List every paper, again if one arrived or left while the list was read."""
     for attempt in range(1, LISTINGS + 1):
         try:
-            return _list_papers(client)
+            return _list_papers(client, reader)
         except IncompleteList:
             if attempt == LISTINGS:
                 raise
     raise AssertionError("unreachable")
 
 
-def _list_papers(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _list_papers(
+    client: httpx.Client, reader: Reader
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
     """Return every paper with only what we keep, and the first author of each paper published
     on aiXiv with its day. The authors are only counted; they never leave this module."""
     papers: list[dict[str, Any]] = []
     authors: list[tuple[str, date]] = []
+    reader.unknown.clear()  # counted again if the list is read again
     offset = 0
     while True:
         data = get(client, f"{API}/papers?limit={PAGE_SIZE}&offset={offset}").json()
@@ -203,6 +212,7 @@ def _list_papers(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple
                     "first_version": first,
                     "updated_at": paper["updated_at"],
                     "withdrawn": bool(paper.get("withdrawn")),
+                    "models": reader.fields([(paper.get("ai_process") or {}).get("models")]),
                 }
             )
             names = paper.get("authors") or []
@@ -295,6 +305,7 @@ def _id_order(paper_id: str) -> tuple[str, int]:
 
 def _hash(paper: Mapping[str, Any]) -> str:
     """What we keep of a paper; its last update time is left out, as edits change it."""
-    kept = {k: paper[k] for k in ("id", "title", "kind", "category", "original", "withdrawn")}
+    keys = ("id", "title", "kind", "category", "original", "withdrawn", "models")
+    kept = {k: paper[k] for k in keys}
     text = json.dumps(kept, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode()).hexdigest()[:16]

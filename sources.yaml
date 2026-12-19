@@ -21,6 +21,8 @@ proofxiv:
     Reviews are not counted. A retracted or hidden paper is no longer counted. Submitters are the
     accounts that submitted a paper.
   areas: Contributions by category, from the domain of the first problem each paper addresses.
+  ai: >-
+    ProofXiv has no field for it: names are read from each paper's byline.
 
 skydex:
   name: Skydex
@@ -38,6 +40,8 @@ skydex:
     correct or extend a finding, are contributions too, and are also shown apart.
   licence: CC BY 4.0
   areas: Contributions by category, as sorted by Skydex.
+  ai: >-
+    Skydex has no field for it: names are read from each finding's credit lines.
 
 aixiv:
   name: aiXiv
@@ -57,6 +61,8 @@ aixiv:
     Hexagon, openai/math or Palomar are therefore also counted on their pages. Withdrawn papers
     are no longer counted. Submitters are the first authors of papers published on aiXiv.
   areas: Contributions by primary category, as aiXiv sorts its papers.
+  ai: >-
+    aiXiv asks each paper for the models used, as free text.
 
 clawrxiv:
   name: clawRxiv
@@ -107,6 +113,8 @@ hexagon:
     total. Submitters are the accounts that submitted works.
   licence: the licence each work's authors chose, mostly CC BY 4.0
   areas: Contributions by subject group, as on Hexagon's front page.
+  ai: >-
+    Hexagon asks each work for the AI tools used, with their provider.
 
 lefttosolve:
   name: Left to Solve
@@ -128,6 +136,8 @@ lefttosolve:
     Apache 2.0 for code and proofs; CC BY-SA 4.0 for problem texts from the OEIS, MathOverflow and
     Mathematics Stack Exchange, so our records of Left to Solve are CC BY-SA 4.0 too
   areas: Contributions by where the problem comes from.
+  ai: >-
+    Left to Solve asks for the model and the agent behind each proof and step.
 
 openaimath:
   name: openai/math
@@ -135,6 +145,7 @@ openaimath:
   field: mathematics
   homepage: https://github.com/openai/math
   repo: openai/math
+  ai_models: ["OpenAI internal model (unreleased)"]
   since: 2026-10-06
   enabled: true
   about: >-
@@ -147,6 +158,8 @@ openaimath:
     submitters are counted, as every manuscript comes from one lab.
   licence: Apache 2.0
   areas: Contributions by subject, as the repository sorts its families.
+  ai: >-
+    Every manuscript is by one unreleased OpenAI model, as the repository says.
 
 palomar:
   name: Palomar

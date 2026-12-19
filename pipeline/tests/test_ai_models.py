@@ -1,0 +1,114 @@
+"""Finding and grouping declared AI models and tools (spec.md §7.1)."""
+
+from pathlib import Path
+
+import pytest
+
+from pipeline import ai_models
+from pipeline.ai_models import NOT_NAMED, Catalogue
+
+LIST = """
+not_stated: [unknown, none]
+not_ai: ['lean( ?4)?', 'mathlib', 'python']
+models:
+  Anthropic:
+    Claude Opus 5.5: {match: 'claude[- ]?opus[- ]?5[.-]5'}
+    Claude: {match: 'claude', generic: family}
+    Anthropic: {match: 'anthropic', generic: company}
+  OpenAI:
+    GPT-6.2 Sol: {match: 'gpt-?6\\.2[- ]?sol'}
+    GPT-6: {match: 'gpt-?6'}
+    OpenAI: {match: 'openai', generic: company}
+  Google:
+    Gemini: {match: 'gemini', generic: family}
+tools:
+  Anthropic:
+    Claude Code: {match: 'claude[- ]code'}
+  OpenAI:
+    Codex: {match: 'codex'}
+"""
+
+
+@pytest.fixture
+def catalogue(tmp_path: Path) -> Catalogue:
+    path = tmp_path / "ai_models.yaml"
+    path.write_text(LIST)
+    return ai_models.load(path)
+
+
+def names(found: ai_models.Found) -> list[str]:
+    return [n.name for n in found.names]
+
+
+def test_a_model_and_its_tool(catalogue: Catalogue) -> None:
+    found = ai_models.classify(catalogue, ["claude-opus-5-5", "claude-code"])
+    assert names(found) == ["Claude Opus 5.5", "Claude Code"]
+    assert [n.kind for n in found.names] == ["model", "tool"]
+    assert not found.unknown
+
+
+def test_the_longest_name_wins(catalogue: Catalogue) -> None:
+    assert names(ai_models.classify(catalogue, ["gpt-6.2-sol"])) == ["GPT-6.2 Sol"]
+    # "Claude Code" is a tool, not also the model Claude.
+    assert names(ai_models.classify(catalogue, ["Claude Code"])) == ["Claude Code"]
+
+
+def test_one_text_can_name_a_model_and_a_tool(catalogue: Catalogue) -> None:
+    assert names(ai_models.classify(catalogue, ["OpenAI GPT-6 (Codex)"])) == ["GPT-6", "Codex"]
+
+
+def test_a_company_gives_way_to_a_precise_name(catalogue: Catalogue) -> None:
+    assert names(ai_models.classify(catalogue, ["OpenAI Codex"])) == ["Codex"]
+    assert names(ai_models.classify(catalogue, ["Anthropic Claude"])) == ["Claude"]
+    assert names(ai_models.classify(catalogue, ["OpenAI"])) == ["OpenAI"]
+
+
+def test_not_stated_and_unknown(catalogue: Catalogue) -> None:
+    assert ai_models.classify(catalogue, ["unknown", " "]) == ai_models.Found([], False)
+    found = ai_models.classify(catalogue, ["GRACE", "GPT-6"])
+    assert names(found) == ["GPT-6"]
+    assert found.unknown
+
+
+def test_declared_text_is_kept_trimmed_once() -> None:
+    assert ai_models.declared([" gpt-6 ", None, "gpt-6", "", "x" * 90]) == ["gpt-6", "x" * 80]
+
+
+def test_free_text_keeps_only_known_names(catalogue: Catalogue) -> None:
+    text = "Alice Smith (@alice), with AI agents (Antigravity / Gemini, Claude, Codex)"
+    assert ai_models.find_in_text(catalogue, text) == ["Gemini", "Claude", "Codex"]
+    text = "Bob Jones with Claude (Anthropic)"
+    assert ai_models.find_in_text(catalogue, text) == ["Claude", "Anthropic"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Claude Dupont (@claude)",  # a person
+        "Ann Lee, with Claude Dupont",  # a person, after a cue
+        "measured with Gemini/GMOS spectra",  # a telescope
+        "Ann Lee, using Gemini North",  # a telescope
+    ],
+)
+def test_family_names_in_free_text_need_an_ai_context(catalogue: Catalogue, text: str) -> None:
+    assert ai_models.find_in_text(catalogue, text) == []
+
+
+def test_free_text_that_names_no_known_ai(catalogue: Catalogue) -> None:
+    assert ai_models.find_in_text(catalogue, "@x, with Muse Ember 1.1 (AI agent)") == [NOT_NAMED]
+    assert ai_models.find_in_text(catalogue, "Ann Lee (@ann)") == []
+    # A precise name counts anywhere.
+    assert ai_models.find_in_text(catalogue, "Claude Opus 5.5 did the search") == [
+        "Claude Opus 5.5"
+    ]
+
+
+def test_not_named_is_neither_known_nor_unknown(catalogue: Catalogue) -> None:
+    assert ai_models.classify(catalogue, [NOT_NAMED]) == ai_models.Found([], False)
+
+
+def test_software_that_is_not_ai_is_left_out(catalogue: Catalogue) -> None:
+    reader = ai_models.Reader(catalogue)
+    assert reader.fields(["Lean 4 (v4.36.0)", "Lean FRO Lean 4", "Mathlib community Mathlib"]) == []
+    assert reader.fields(["Lean 4, GPT-6"]) == ["GPT-6"]
+    assert reader.unknown == {}

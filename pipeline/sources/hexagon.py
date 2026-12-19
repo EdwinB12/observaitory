@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from pipeline.ai_models import Reader
 from pipeline.config import Source
 from pipeline.http import get
 from pipeline.records import Record
@@ -23,8 +24,8 @@ API = "https://hexagonmath.org/api/v1"
 PAGE_SIZE = 100  # the most the API allows
 PAUSE = 1.0  # seconds between requests
 LISTINGS = 3  # tries at a complete list, as works can be withdrawn or hidden while we read
-# The only fields read from a work. Names, ORCID iDs, account ids, abstracts, labels and declared
-# AI tools are never kept (docs/sources/hexagon.md).
+# The only fields read from a work, with its declared AI tools. Names, ORCID iDs, account ids,
+# abstracts and labels are never kept (docs/sources/hexagon.md).
 KEPT = (
     "identifier",
     "title",
@@ -50,13 +51,14 @@ def fetch(
     source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
 ) -> Listing:
     """List every work, and keep the new and changed ones."""
-    works, accounts = _complete_list(client)
+    reader = Reader()
+    works, accounts = _complete_list(client, reader)
 
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
     warnings: list[str] = []
     for work in works:
-        kept = {key: work.get(key) for key in KEPT}
+        kept = {key: work.get(key) for key in (*KEPT, "tools")}
         kept["area"] = _group(work["subject"])
         fingerprint = _fingerprint(kept)
         record_id = f"{source.key}:{work['identifier']}"
@@ -85,6 +87,7 @@ def fetch(
         contributors=len({account for account, _ in accounts}),
         # Only a first run needs the past; every listing has what it takes.
         contributor_history={} if known else _contributor_history(accounts, now),
+        unknown_ai=dict(reader.unknown),
         warnings=warnings,
     )
 
@@ -102,6 +105,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         subfield=raw.subfield,
         kind="result",
         identifiers=_identifiers(work),
+        ai_models=work.get("tools") or [],
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,
@@ -122,11 +126,13 @@ def _group(subject: str) -> str:
     return next((name for start, name in GROUPS.items() if subject.startswith(start)), OTHER_GROUP)
 
 
-def _complete_list(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _complete_list(
+    client: httpx.Client, reader: Reader
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
     """List every work, again if the list changed while it was read."""
     for attempt in range(1, LISTINGS + 1):
         try:
-            return _list_works(client)
+            return _list_works(client, reader)
         except IncompleteList:
             if attempt == LISTINGS:
                 raise
@@ -137,19 +143,26 @@ class IncompleteList(RuntimeError):
     """The works listed do not match the total Hexagon gives."""
 
 
-def _list_works(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _list_works(
+    client: httpx.Client, reader: Reader
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
     """Return every work, and for each the account that submitted it and the day.
 
     The accounts are only used to count them; they never leave this module.
     """
     works: list[dict[str, Any]] = []
     accounts: list[tuple[str, date]] = []
+    reader.unknown.clear()  # counted again if the list is read again
     cursor = None
     while True:
         query: dict[str, object] = {"limit": PAGE_SIZE} | ({"cursor": cursor} if cursor else {})
         data = _request(client, "works", **query)
         for work in data["works"]:
-            works.append({key: work.get(key) for key in KEPT})
+            tools = [
+                " ".join(str(t.get(key) or "") for key in ("provider", "name", "version"))
+                for t in work.get("tools") or []
+            ]
+            works.append({key: work.get(key) for key in KEPT} | {"tools": reader.fields(tools)})
             if work.get("sponsorUserId"):
                 accounts.append((work["sponsorUserId"], _time(work["publishedAt"]).date()))
         page = data["page"]

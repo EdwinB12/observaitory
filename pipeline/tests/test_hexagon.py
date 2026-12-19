@@ -90,6 +90,7 @@ def test_work(records: dict[str, Record]) -> None:
         field="mathematics",
         subfield="Mathematics",
         kind="result",
+        ai_models=[],
         identifiers=[
             "subject: math.NT",
             "MSC: 11A07",
@@ -193,3 +194,17 @@ def test_requests_are_spaced(monkeypatch: pytest.MonkeyPatch, site: FakeHexagon)
     monkeypatch.setattr(hexagon, "sleep", pauses.append)
     site.fetch()
     assert pauses == [hexagon.PAUSE] * len(site.requests)
+
+
+def test_declared_tools_keep_known_names_with_their_version(site: FakeHexagon) -> None:
+    site.works[0]["tools"] = [
+        {"provider": "Anthropic", "name": "Claude Opus", "version": "5.5"},
+        {"provider": "OpenAI", "name": "Codex", "version": None},
+        {"provider": "Lean FRO", "name": "Lean 4", "version": "4.36.0"},  # not AI
+        {"provider": "A lab / Ann Lee", "name": "own harness", "version": None},
+    ]
+    listing = site.fetch()
+    found = {r.source_id: r for raw in listing.changed for r in hexagon.to_records(SOURCE, raw)}
+    stored = found[site.works[0]["identifier"]].ai_models
+    assert stored == ["Anthropic", "Claude Opus 5.5", "OpenAI", "Codex", "Other AI"]
+    assert listing.unknown_ai == {"A lab / Ann Lee own harness": 1}

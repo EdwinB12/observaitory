@@ -58,7 +58,7 @@ _PROBLEM_LABELS = {
 }
 
 # Sources that list papers: only these are matched by title (§6.2).
-PAPER_SOURCES = {"aixiv", "hexagon", "palomar", "openaimath", "clawrxiv", "clawxiv"}
+PAPER_SOURCES = {"aixiv", "hexagon", "palomar", "openaimath", "clawrxiv", "clawxiv", "proofxiv"}
 # Shorter titles, such as "Erdős Problem #254", are too generic to name one work.
 MIN_TITLE_WORDS = 6
 # Titles this close, but not identical, are proposed for review.

@@ -1,0 +1,44 @@
+{
+ "smale-s-mean-value-conjecture-best-constant-in-all-degrees": {
+  "slug": "smale-s-mean-value-conjecture-best-constant-in-all-degrees",
+  "title": "Smale's mean value conjecture: best constant in all degrees",
+  "variant": null,
+  "domain": "analysis",
+  "status": "solved_externally"
+ },
+ "erdos-problem-142-erdos-142": {
+  "slug": "erdos-problem-142-erdos-142",
+  "title": "Erdős Problem 142",
+  "variant": "erdos_142",
+  "domain": "number theory",
+  "status": "open"
+ },
+ "green-s-open-problem-24-green-24": {
+  "slug": "green-s-open-problem-24-green-24",
+  "title": "Green's Open Problem 24",
+  "variant": "green_24",
+  "domain": "combinatorics",
+  "status": "open"
+ },
+ "large-line-free-sets-in-f-p-3-for-small-primes-p": {
+  "slug": "large-line-free-sets-in-f-p-3-for-small-primes-p",
+  "title": "Large line-free sets in F_p^3 for small primes p",
+  "variant": null,
+  "domain": "combinatorics",
+  "status": "open"
+ },
+ "green-s-open-problem-24-conjecture": {
+  "slug": "green-s-open-problem-24-conjecture",
+  "title": "Green's Open Problem 24",
+  "variant": "conjecture",
+  "domain": "combinatorics",
+  "status": "solved_externally"
+ },
+ "mean-value-problem-mean-value-problem": {
+  "slug": "mean-value-problem-mean-value-problem",
+  "title": "Mean value problem",
+  "variant": "mean_value_problem",
+  "domain": "field theory",
+  "status": "solved_externally"
+ }
+}

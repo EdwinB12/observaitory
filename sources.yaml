@@ -199,3 +199,22 @@ whataifound:
   areas: Contributions by field, as whataifound sorts its entries.
   ai: >-
     whataifound gives the model or system behind each entry.
+
+askully:
+  name: Askully
+  adapter: askully
+  field: many
+  homepage: https://askully.org
+  since: 2026-12-08
+  enabled: true
+  about: >-
+    A place where people post research findings they cannot fully check themselves, so that
+    scientists who are interested may help check them. Each post says which AI systems were
+    used, and how.
+  counting: >-
+    Each post is one contribution, dated by the day it was posted. Submitters are the authors
+    named on the list of posts, counted once each.
+  licence: Chosen per post (CC BY 4.0, CC BY-SA 4.0 or CC BY-NC-ND 4.0)
+  areas: Contributions by category, as Askully sorts its posts, following arXiv.
+  ai: >-
+    Each post says how the work was generated: names are read from that text.

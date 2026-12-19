@@ -7,6 +7,7 @@ same rules as `words` below: the stop words and extra letters travel in `meta.js
 
 import argparse
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -94,7 +95,7 @@ class Files:
             target = out / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
-        for old in out.rglob("*.json"):
+        for old in out.rglob("*.json") if out.exists() else []:
             if old.relative_to(out).as_posix() not in self.files:
                 old.unlink()
 
@@ -243,10 +244,13 @@ def index(
 
 
 def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> int:
-    """Write the search files for the records under `root`; return how many are searched."""
+    """Write the search files for the records under `root`; return how many are searched.
+
+    With no records, the files of an earlier index are removed."""
     sources = {key: source for key, source in sources.items() if source.enabled}
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
     if not runs:
+        Files({}).write(out)
         return 0
     end = last_full_day(runs.values())
     records = [r for key in runs for r in load_state(root, key).values()]
@@ -258,9 +262,23 @@ def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> 
     return files.files["meta.json"]["count"]
 
 
+def data_kind(asked: str | None, repository: Path = REPOSITORY) -> str:
+    """The data the site is built from, chosen as in site/src/lib/data.ts: official unless
+    `local` or `example` is asked for, or there is no official data yet."""
+    if asked == "local":
+        return "local"
+    official = (repository / "data" / "aggregates" / "overview.json").exists()
+    return "official" if asked != "example" and official else "example"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline.search", description=__doc__)
-    parser.add_argument("--local", action="store_true", help="index local-data/ instead of data/")
+    parser.add_argument(
+        "--data",
+        choices=["official", "local", "example"],
+        default=os.environ.get("OBSERVAITORY_DATA") or None,
+        help="the site's data, as OBSERVAITORY_DATA (default): example data has no search",
+    )
     parser.add_argument(
         "--out",
         type=Path,
@@ -268,7 +286,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="folder to write; files of an earlier index are removed",
     )
     args = parser.parse_args(argv)
-    root = REPOSITORY / ("local-data" if args.local else "data")
+    kind = data_kind(args.data)
+    if kind == "example":
+        Files({}).write(args.out)
+        print("Example data: no search files.")
+        return 0
+    root = REPOSITORY / ("local-data" if kind == "local" else "data")
     count = build_search(root, load_sources(SOURCES_FILE), args.out)
     if not count:
         print(f"No records under {root}; no search files written.", file=sys.stderr)

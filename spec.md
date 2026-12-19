@@ -309,14 +309,14 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 - **Order:** newest first, by `published_at` of the result shown. A follow-up whose result also matches is folded under that result ("and N follow-ups"), so a proof's many steps do not fill the list.
 - **Results show:** the title (TeX rendered), source, field, date, whether it is a follow-up, the other postings of the same work with their links, and the other sources that have the same problem; the title links to the source.
 - **Filters:** source, field, date range, and "on several sources" (the record shares a work or problem with another source). Query and filters are kept in the URL hash.
-- **Files,** written by `python -m pipeline.search` into `site/public/data/search/` (ignored by git, rebuilt before each site build, never committed to `data/`):
+- **Files,** written by `python -m pipeline.search` into `site/public/data/search/` (ignored by git, never committed to `data/`). Every `npm run build` and `npm run dev` writes them first (npm's `prebuild` and `predev` scripts), from the same data as the rest of the site: official, local, or none for example data, so a build cannot leave the search out or show other records than its pages. Building the site therefore needs uv as well as Node:
   - `meta.json`: sources, fields, record count, how the word files are split;
   - `facets.json`: for every record, in order, its source, field, kind, the result it folds under, the first posting it is a copy of, and whether it is on several sources, and the first record of each day;
   - `words/<prefix>.json`: each word with the records it is in, grouped by its first two characters, or three when a group is over 150 KB;
   - `keys/<nn>.json`: identifiers with their records, grouped by a hash of the identifier;
   - `records/<n>.json`: the shown fields, 1,000 records a file: title, link, day, the other sources with the same problem, and, for a first posting, its copies with their source and link.
 - Records are numbered newest first, so a record list in id order is already sorted by date, and a date range is a range of ids.
-- Without search files (example data, or before the first build) the page says that search needs real records.
+- Without search files (example data) the page says that search needs real records. `ci.yml` fails if official data exists but the build has no search files.
 
 ## 10. Automation and hosting
 
@@ -324,7 +324,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 |---|---|---|
 | `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (once it exists, §6) → aggregate → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
-| `deploy.yml` (on hold, see §12.1) | push to `main` | build Astro site → deploy to GitHub Pages |
+| `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
 | `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm run build` |
 
 Rules:

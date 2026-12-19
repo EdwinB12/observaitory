@@ -213,8 +213,9 @@ askully:
     scientists who are interested may help check them. Each post says which AI systems were
     used, and how.
   counting: >-
-    Each post is one contribution, dated by the day it was posted. Submitters are the authors
-    named on the list of posts, counted once each.
+    Each post is one contribution, dated by the day it was posted. Askully lets each submitter
+    make at most 3 posts in any 7 days. Submitters are the authors named on the list of posts,
+    counted once each.
   licence: Chosen per post (CC BY 4.0, CC BY-SA 4.0 or CC BY-NC-ND 4.0)
   areas: Contributions by category, as Askully sorts its posts, following arXiv.
   ai: >-

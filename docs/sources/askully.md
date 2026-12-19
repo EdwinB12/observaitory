@@ -17,6 +17,7 @@ A place where people post research findings they cannot fully check themselves, 
 |---|---|
 | Posts | 20, ASK-2612.00001 to ASK-2612.00020 |
 | Posted | from 2026-12-08 to 2026-12-17 |
+| Posting limit | at most 3 posts in any 7 days per submitter ([submitter guidance](https://askully.org/guidance/)) |
 | By domain | physics 13 (12 of them astrophysics), mathematics 6, quantitative biology 1 |
 | Declared AI | all 20 name it: Codex 14, Claude Opus 5.5 4, Claude Code 4, Gemini 4 Neon 3, GPT-6 3, … |
 | Also posted at | Skydex 8, GitHub 3, a personal site 2, arXiv 2, Palomar 1, a Zenodo DOI 1 |

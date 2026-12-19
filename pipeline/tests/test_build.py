@@ -99,7 +99,10 @@ def test_source_page(tmp_path: Path) -> None:
     assert page["withdrawn"] == 1
     assert page["followUps"] == 2
     assert [c["count"] for c in page["contributors"]] == [2, 5]
-    assert page["subfields"] == [{"name": "Stars", "count": 2}]
+    # Follow-ups c and d follow up a, so they take its area.
+    assert page["subfields"] == [{"name": "Stars", "count": 4}]
+    # "today" has no category; "gone" was withdrawn, so it is not counted.
+    assert page["withoutCategory"] == 0
     assert [(r["title"], r["followUps"]) for r in page["latest"]] == [("b", 0), ("a", 2)]
 
 

@@ -20,7 +20,7 @@ skydex:
     Each finding is one contribution, and so is a batch of objects. Follow-ups, which check,
     correct or extend a finding, are contributions too, and are also shown apart.
   licence: CC BY 4.0
-  areas: Contributions by area, as sorted by Skydex.
+  areas: Contributions by category, as sorted by Skydex.
 
 aixiv:
   name: aiXiv
@@ -147,4 +147,4 @@ palomar:
     formalizations, not new theorems. Entries that leave the registry are no longer counted.
     Submitters are the GitHub accounts that own the registered repositories.
   licence: CC0 1.0
-  areas: Contributions by area, from the first arXiv class of each entry.
+  areas: Contributions by category, from the first arXiv class of each entry.

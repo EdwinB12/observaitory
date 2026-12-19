@@ -45,7 +45,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       contributors: rich ? totals.map((n, i) => ({ date: dates[i], count: Math.ceil(n ** 0.7) })) : [],
       subfields: rich
         ? [0.45, 0.3, 0.15, 0.1].map((share, i) => ({
-            name: `Example area ${i + 1}`,
+            name: `Example category ${i + 1}`,
             count: Math.round(total * share),
           }))
         : [],

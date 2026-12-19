@@ -167,7 +167,7 @@ function drawContributors(width: number, height: number) {
 
 /**
  * Draws now, and again when the box changes size. The box is emptied first, so its
- * height is the room the layout gives it (as beside a long list of areas), not the
+ * height is the room the layout gives it (as beside a long list of categories), not the
  * height of the last drawing.
  */
 function keepDrawn(id: string, draw: (width: number, height: number) => Element[]): void {

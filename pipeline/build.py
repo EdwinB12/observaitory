@@ -9,7 +9,7 @@ from typing import Any
 
 from pipeline.config import Source
 from pipeline.records import Record
-from pipeline.store import load_runs, load_state
+from pipeline.store import load_contributors, load_runs, load_state
 
 FIELD_NAMES = {
     "mathematics": "Mathematics",
@@ -32,7 +32,7 @@ def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
     for record in records:
         if record.kind != "result":
             continue
-        change[_day(record.published_at or record.fetched_at)] += 1
+        change[_published(record)] += 1
         if record.withdrawn_at:
             change[_day(record.withdrawn_at)] -= 1
     total = sum(n for day, n in change.items() if day < days[0])
@@ -43,37 +43,43 @@ def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
     return totals
 
 
+def last_full_day(runs: Iterable[datetime]) -> date:
+    """Return the last day every run covers. The day of a run is still in progress."""
+    return min(map(_day, runs)) - timedelta(days=1)
+
+
+def _published(record: Record) -> date:
+    return _day(record.published_at or record.fetched_at)
+
+
+def _counts_on(record: Record, day: date) -> bool:
+    ended = record.withdrawn_at and _day(record.withdrawn_at) <= day
+    return _published(record) <= day and not ended
+
+
+def _days(start: date, end: date) -> list[date]:
+    return [start + timedelta(days=n) for n in range((end - start).days + 1)]
+
+
 def overview(
-    sources: Mapping[str, Source],
-    states: Mapping[str, Iterable[Record]],
-    runs: Mapping[str, datetime],
+    sources: Mapping[str, Source], states: Mapping[str, list[Record]], end: date
 ) -> dict[str, Any] | None:
-    """Return the data of the front page, or None if no full day is covered yet."""
-    keys = [key for key in sources if key in runs]
-    if not keys:
+    """Return the data of the front page, or None if nothing was published by `end`."""
+    published = [_published(r) for rs in states.values() for r in rs if r.kind == "result"]
+    if not published or min(published) > end:
         return None
-    # The day of a run is still in progress, so the last full day is the one before.
-    end = min(_day(runs[key]) for key in keys) - timedelta(days=1)
-    published = [
-        _day(r.published_at or r.fetched_at)
-        for key in keys
-        for r in states[key]
-        if r.kind == "result"
-    ]
-    start = min(published, default=end)
-    if start > end:
-        return None
-    days = [start + timedelta(days=n) for n in range((end - start).days + 1)]
+    days = _days(min(published), end)
     return {
         "snapshot": end.isoformat(),
         "dates": [day.isoformat() for day in days],
         "sources": [
             {
+                "key": key,
                 "name": sources[key].name,
                 "field": FIELD_NAMES[sources[key].field],
-                "cumulative": daily_totals(states[key], days),
+                "cumulative": daily_totals(records, days),
             }
-            for key in keys
+            for key, records in states.items()
         ],
         "events": [],
         "crossmatchedProblems": 0,
@@ -81,14 +87,82 @@ def overview(
     }
 
 
-def build(root: Path, sources: Mapping[str, Source]) -> Path | None:
-    """Write `aggregates/overview.json` from everything stored under `root`."""
-    runs = load_runs(root)
-    states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
-    data = overview(sources, states, runs)
-    if data is None:
+LATEST = 10
+
+
+def source_page(
+    source: Source,
+    records: list[Record],
+    contributors: Mapping[date, int],
+    end: date,
+    run: datetime,
+) -> dict[str, Any] | None:
+    """Return the data of one source's page, or None if nothing was published by `end`."""
+    published = [_published(r) for r in records if r.kind == "result"]
+    if not published or min(published) > end:
         return None
-    path = root / "aggregates" / "overview.json"
+    days = _days(min(published), end)
+    new = {
+        kind: Counter(_published(r) for r in records if r.kind == kind)
+        for kind in ("result", "follow_up")
+    }
+    results = [r for r in records if r.kind == "result" and _counts_on(r, end)]
+    follow_ups = [r for r in records if r.kind == "follow_up" and _counts_on(r, end)]
+    per_result = Counter(r.parent_id for r in follow_ups)
+    latest = sorted(results, key=lambda r: (r.published_at or r.fetched_at, r.record_id))
+    return {
+        "key": source.key,
+        "name": source.name,
+        "field": FIELD_NAMES[source.field],
+        "homepage": source.homepage,
+        "about": source.about,
+        "counting": source.counting,
+        "licence": source.licence,
+        "snapshot": end.isoformat(),
+        "fetchedAt": run.isoformat(),
+        "dates": [day.isoformat() for day in days],
+        "cumulative": daily_totals(records, days),
+        # Everything published on a day, even if withdrawn since, so past days never change.
+        "newResults": [new["result"][day] for day in days],
+        "newFollowUps": [new["follow_up"][day] for day in days],
+        "followUps": len(follow_ups),
+        "resultsWithFollowUps": sum(r.record_id in per_result for r in results),
+        "contributors": [
+            {"date": day.isoformat(), "count": contributors[day]}
+            for day in sorted(contributors)
+            if day <= end
+        ],
+        "subfields": [
+            {"name": name, "count": count}
+            for name, count in Counter(r.subfield for r in results if r.subfield).most_common()
+        ],
+        "latest": [
+            {
+                "title": r.title,
+                "url": r.url,
+                "date": _published(r).isoformat(),
+                "followUps": per_result[r.record_id],
+            }
+            for r in latest[: -LATEST - 1 : -1]
+        ],
+    }
+
+
+def _write(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
-    return path
+
+
+def build(root: Path, sources: Mapping[str, Source]) -> None:
+    """Write the files for the site from everything stored under `root`."""
+    runs = {key: run for key, run in load_runs(root).items() if key in sources}
+    if not runs:
+        return
+    end = last_full_day(runs.values())
+    states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
+    if data := overview(sources, states, end):
+        _write(root / "aggregates" / "overview.json", data)
+    for key, records in states.items():
+        contributors = load_contributors(root, key)
+        if data := source_page(sources[key], records, contributors, end, runs[key]):
+            _write(root / "aggregates" / "sources" / f"{key}.json", data)

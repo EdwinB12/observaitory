@@ -33,7 +33,7 @@ An open index of astronomical findings, sent as pull requests to a public GitHub
 - `discovered_date` is typed in by authors and can be long before publication. We do not use it.
 
 ## How to fetch
-1. List the repository's files with their git hashes: one GitHub API request, about 26,000 entries, not cut short.
+1. List the files of `findings/` and `findings/followups/` with their git hashes. Listing the whole repository (about 26,000 files) is close to the size where GitHub cuts the answer short.
 2. Compare the hashes with those stored from the last run.
 3. Download only new or changed findings and follow-ups, and the timestamps file (0.4 MB).
 
@@ -45,8 +45,8 @@ Identifier, title, link, publication date, field, object identifiers, batch size
 ## Crossmatching
 97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched.
 
-## To settle in the collector
-- One finding file has a header that is not valid YAML. It must be reported, not silently skipped.
-- Ten identifiers seen in the history no longer exist. We need to tell renamed findings from removed ones.
-- For findings withdrawn before our first run, find the withdrawal date in the git history.
+## Special cases
+- One finding file never closes its header. We read what we can and report it, rather than skip it.
+- A finding that is renamed looks like one removed and one added. Both count for the days before the rename, so those totals can be one too high. This has happened about ten times, mostly on the first day.
+- The withdrawal date comes from the file's git history, so findings withdrawn before our first run are dated correctly.
 - Contributors: the authors page (`/u`) lists 192. We could save that number without any names, but only from the day we start.

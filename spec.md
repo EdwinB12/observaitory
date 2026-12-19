@@ -342,7 +342,7 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - **Sources.** One button per source that declares models, and "All sources", where each week's share is the average of the shares of the sources with at least 20 contributions naming a model that week, each source counting once (§7.1). The number of sources behind each week is shown; weeks resting on one source only are drawn faint. A week where no source reaches 20 has no share. The page opens on "All sources".
 - **Lines.** By company (the five most named) or by model (the eight most named; names with no version, such as "Claude, version not stated", are left out of this view but count for their company). Both are ranked by the average share across sources, so no single source decides them.
 - **Bars** under the lines: contributions naming a model each week, for the source shown (for "All sources", the sources counted that week).
-- **Events** (§5.5): a switch adds them as numbered dashed lines, with their list; off when the page opens, as they show when things happened, not why.
+- **Events** (§5.5): a switch adds them as numbered dashed lines, with their list; off when the page opens, as they show when things happened, not why. Each view shows only the events from its first week with a share to the end of its data, numbered within that view.
 - Hovering or tapping shows a week's numbers. The last week may be incomplete; the caption gives the last day.
 - **Files,** written with the others into `site/public/data/ai/`, never committed: `weeks.json`. With example data the chart shows made-up lines, labelled.
 

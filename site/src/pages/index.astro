@@ -81,7 +81,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
             aria-label={`Cumulative findings per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
-        Timeline of findings: the running total of each source, day by day, one line per source, named at its end.{data.events.length > 0 && " Events adds AI news to the timeline."}
+        Timeline of findings: the running total of each source, day by day, one line per source.{data.events.length > 0 && " Events adds AI news to the timeline."}
       </Figure>
       <ol id="events" hidden>
         {data.events.map(({ date, title, url }, i) => (

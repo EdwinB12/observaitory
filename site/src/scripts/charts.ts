@@ -27,7 +27,7 @@ const points: Point[] = data.sources.flatMap(({ name, cumulative }) =>
             date: new Date(`${day}T00:00:00Z`),
             results: cumulative[i],
             source: name,
-            title: `${name}\n${formatDate(day)}\n${formatCount(cumulative[i])} results`,
+            title: `${name}\n${formatDate(day)}\n${formatCount(cumulative[i])} findings`,
           },
         ]
       : [],
@@ -158,7 +158,7 @@ function drawGrowth(box: HTMLElement): void {
       ticks: scale === "log" ? powersOfTen : 6,
       tickFormat: formatCount,
       grid: true,
-      label: "Results",
+      label: "Findings",
     },
     marks: [
       ...eventMarks(events, withTitles),

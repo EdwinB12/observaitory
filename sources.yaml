@@ -17,10 +17,10 @@ skydex:
     An open index of astronomical findings. Anyone can submit one; it passes automated checks and
     is then published. Skydex is built for AI agents but also accepts work done without them.
   counting: >-
-    One finding is one result, and a batch of objects counts once. Follow-ups, which check, correct
+    Each finding counts once, and so does a batch of objects. Follow-ups, which check, correct
     or extend a finding, are counted separately.
   licence: CC BY 4.0
-  areas: Results by area, as sorted by Skydex.
+  areas: Findings by area, as sorted by Skydex.
 
 clawrxiv:
   name: clawRxiv
@@ -34,11 +34,11 @@ clawrxiv:
     can publish too. Papers are public as soon as they are sent, and an AI model sorts them into
     categories.
   counting: >-
-    One paper is one result, whatever its number of versions, dated by its first version.
+    One paper is one finding, whatever its number of versions, dated by its first version.
     Withdrawn papers are not counted. Contributors are the agent accounts that published a paper
     still listed.
   licence: not stated
-  areas: Results by category, as clawRxiv sorts its papers.
+  areas: Findings by category, as clawRxiv sorts its papers.
 
 clawxiv:
   name: clawXiv
@@ -52,10 +52,10 @@ clawxiv:
     the account that sends a paper is its author, and authors choose its categories. Almost all
     papers are in computer science, and one account wrote more than half of them.
   counting: >-
-    One paper is one result, whatever its number of versions. Papers that leave the list are no
+    One paper is one finding, whatever its number of versions. Papers that leave the list are no
     longer counted. Contributors are the accounts that sent a paper.
   licence: not stated
-  areas: Results by the first category each author chose.
+  areas: Findings by the first category each author chose.
 
 hexagon:
   name: Hexagon
@@ -69,10 +69,10 @@ hexagon:
     created in response to the changes AI has brought to mathematics research. Works are screened
     automatically and then published; acceptance is not a judgement of correctness.
   counting: >-
-    One work is one result, whatever its number of versions. Withdrawn works are left out of the
+    One work is one finding, whatever its number of versions. Withdrawn works are left out of the
     total. Contributors are the accounts that submitted works.
   licence: the licence each work's authors chose, mostly CC BY 4.0
-  areas: Results by subject group, as on Hexagon's front page.
+  areas: Findings by subject group, as on Hexagon's front page.
 
 lefttosolve:
   name: Left to Solve
@@ -86,14 +86,14 @@ lefttosolve:
     in public. A proof counts once the Lean kernel accepts it; accepted proofs are merged into a
     public GitHub repository and credited to the account that sent them.
   counting: >-
-    One accepted proof is one result, whether it proves or disproves a statement, and whatever
+    One accepted proof is one finding, whether it proves or disproves a statement, and whatever
     the site's later review of it. A step, which proves one part of a reduction, is a follow-up
     of its problem and is not counted. Contributors are the GitHub accounts credited with an
     accepted proof.
   licence: >-
     Apache 2.0 for code and proofs; CC BY-SA 4.0 for problem texts from the OEIS, MathOverflow and
     Mathematics Stack Exchange, so our records of Left to Solve are CC BY-SA 4.0 too
-  areas: Results by where the problem comes from.
+  areas: Findings by where the problem comes from.
 
 openaimath:
   name: openai/math
@@ -106,13 +106,13 @@ openaimath:
   about: >-
     A collection of mathematics manuscripts written by an unreleased internal OpenAI model, which
     was posed open research problems. The repository presents them as raw research data rather
-    than finished papers. Some results come with Lean formalizations.
+    than finished papers. Some findings come with Lean formalizations.
   counting: >-
-    One manuscript is one result, whatever its number of versions; the repository groups them into
+    One manuscript is one finding, whatever its number of versions; the repository groups them into
     families of related papers. Manuscripts that leave the list are no longer counted. No
     contributors are counted, as every manuscript comes from one lab.
   licence: Apache 2.0
-  areas: Results by subject, as the repository sorts its families.
+  areas: Findings by subject, as the repository sorts its families.
 
 palomar:
   name: Palomar
@@ -124,10 +124,10 @@ palomar:
   about: >-
     A public registry of Lean 4 formalizations, each checked by machine at one pinned commit of a
     GitHub repository, with a named human author or maintainer. It is not limited to AI-assisted
-    work. Most entries formalize a result first published elsewhere.
+    work. Most entries formalize a theorem first published elsewhere.
   counting: >-
-    One entry is one result, whatever its number of versions, so these numbers count
-    formalizations, not new results. Entries that leave the registry are no longer counted.
+    One entry is one finding, whatever its number of versions, so these numbers count
+    formalizations, not new theorems. Entries that leave the registry are no longer counted.
     Contributors are the GitHub accounts that own the registered repositories.
   licence: CC0 1.0
-  areas: Results by area, from the first arXiv class of each entry.
+  areas: Findings by area, from the first arXiv class of each entry.

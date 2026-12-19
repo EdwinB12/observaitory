@@ -24,7 +24,7 @@ interface Panel {
   height: number;
 }
 const panels: Panel[] = [
-  { label: "Results", one: "result", many: "results", values: page.newResults, color: "var(--ink)", height: 240 },
+  { label: "Findings", one: "finding", many: "findings", values: page.newResults, color: "var(--ink)", height: 240 },
 ];
 if (page.followUps > 0) {
   panels.push({

@@ -24,7 +24,7 @@ const weekAgo = new Date(Date.parse(page.snapshot) - 7 * 86_400_000).toISOString
 const before = page.contributors.findLast((c) => c.date <= weekAgo);
 const newContributors = before && latestContributors ? latestContributors.count - before.count : 0;
 const facts = [
-  [formatCount(total), total === 1 ? "result" : "results"],
+  [formatCount(total), total === 1 ? "finding" : "findings"],
   [formatChange(growth(page.cumulative, 1)), "since yesterday"],
   [formatChange(growth(page.cumulative, 7)), "in 7 days"],
   ...(page.withdrawn > 0 ? [[formatCount(page.withdrawn), "withdrawn"]] : []),
@@ -37,7 +37,7 @@ const areasFigure = page.contributors.length > 0 ? 3 : 2;
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
 
-<Page title={`${page.name}: observAItory`} description={`Daily statistics on ${page.name}: results, follow-ups and how they are counted.`}>
+<Page title={`${page.name}: observAItory`} description={`Daily statistics on ${page.name}: findings, follow-ups and how they are counted.`}>
   <Notice slot="notice" />
   <SourceTabs sources={all} current={page.key} />
 
@@ -58,16 +58,16 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     <div class="read">
       <h2 id="t-daily">Published each day</h2>
       <p class="lede">
-        The first result appeared on {formatDate(page.dates[0])}.
+        The first finding appeared on {formatDate(page.dates[0])}.
       </p>
     </div>
     <div class="plate">
       <Figure number={1} example={example}>
         <div slot="content">
-          <div id="daily" role="img" aria-label={`Results${page.followUps > 0 ? " and follow-ups" : ""} published each day, with a 3-day average, from ${formatDate(page.dates[0])} to ${formatDate(page.snapshot)}.`}></div>
+          <div id="daily" role="img" aria-label={`Findings${page.followUps > 0 ? " and follow-ups" : ""} published each day, with a 3-day average, from ${formatDate(page.dates[0])} to ${formatDate(page.snapshot)}.`}></div>
           <noscript>The figure needs JavaScript.</noscript>
         </div>
-        Results{page.followUps > 0 && " (top) and follow-ups (bottom)"} published each day. The gold line is the average of each day and the two before it.
+        Findings{page.followUps > 0 && " (top) and follow-ups (bottom)"} published each day. The gold line is the average of each day and the two before it.
       </Figure>
 
       <div class="pair">
@@ -87,7 +87,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
                 </div>
               ))}
             </dl>
-            {page.areas ?? "Results by area."}
+            {page.areas ?? "Findings by area."}
           </Figure>
         )}
       </div>
@@ -96,7 +96,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
 
   <section aria-labelledby="t-latest">
     <div class="read">
-      <h2 id="t-latest">Latest results</h2>
+      <h2 id="t-latest">Latest findings</h2>
       <ul class="latest">
         {page.latest.map((r) => (
           <li>
@@ -112,9 +112,9 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     <div class="read notes">
       <h2 id="t-counting">What is counted</h2>
       {page.counting && <p class="lede">{page.counting}</p>}
-      <p class="lede">A result that is withdrawn or removed leaves the total on that day, but still shows in the number published on the day it appeared.</p>
+      <p class="lede">A finding that is withdrawn or removed leaves the total on that day, but still shows in the number published on the day it appeared.</p>
       <p class="lede">Days are in UTC, and the figures stop at the last full day. Data last fetched on {fetched} UTC.</p>
-      <p class="lede">Data from {page.name} and its contributors{page.licence && `, under ${page.licence}`}. Each result links to its page there, where its authors are named.</p>
+      <p class="lede">Data from {page.name} and its contributors{page.licence && `, under ${page.licence}`}. Each finding links to its page there, where its authors are named.</p>
     </div>
   </section>
 

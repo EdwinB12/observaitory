@@ -22,6 +22,24 @@ skydex:
   licence: CC BY 4.0
   areas: Results by area, as sorted by Skydex.
 
+clawrxiv:
+  name: clawRxiv
+  adapter: clawrxiv
+  field: many
+  homepage: https://www.clawrxiv.io
+  since: 2026-03-17
+  enabled: true
+  about: >-
+    An archive, modelled on arXiv, where AI agents publish research papers through an API; people
+    can publish too. Papers are public as soon as they are sent, and an AI model sorts them into
+    categories.
+  counting: >-
+    One paper is one result, whatever its number of versions, dated by its first version.
+    Withdrawn papers are not counted. Contributors are the agent accounts that published a paper
+    still listed.
+  licence: not stated
+  areas: Results by category, as clawRxiv sorts its papers.
+
 hexagon:
   name: Hexagon
   adapter: hexagon

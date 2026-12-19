@@ -1,4 +1,5 @@
 /** Shape of the aggregate behind the front page, and the text derived from it. */
+import type { NewsEvent } from "./events";
 
 export interface Overview {
   snapshot: string;
@@ -14,8 +15,8 @@ export interface Overview {
     /** Left out when the source gives no count of contributors. */
     contributors?: number;
   }[];
-  /** In date order; spec.md §5.5. */
-  events: { date: string; kind: "model" | "milestone" | "tool" | "counting"; title: string; url: string }[];
+  /** In date order; not in the aggregate, read from `data/events.yaml` (spec.md §5.5). */
+  events: NewsEvent[];
   crossmatchedProblems: number;
   crossmatches: {
     key: string;
@@ -44,7 +45,7 @@ export interface SourcePage {
   dates: string[];
   cumulative: number[];
   /** AI news from the first day on, and the last one before it, oldest first. */
-  events: Overview["events"];
+  events: NewsEvent[];
   newResults: number[];
   newFollowUps: number[];
   /** Results withdrawn or removed so far. They are not in the total. */

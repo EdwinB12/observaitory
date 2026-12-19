@@ -150,7 +150,7 @@ An entity is of one of two kinds (§6):
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
 | `data/overrides.yaml` | manual match/split decisions (§6.2) | maintainer, via PR |
 | `data/registry/proposals.parquet` | possible matches by title, awaiting review (§6.2) | `update.yml` |
-| `data/events.yaml` | AI news events shown on the growth chart and on each source's Figure 1 (§5.5) | maintainer, via PR |
+| `data/events.yaml` | AI news events, the only list: every figure that shows events reads it when the site is built (§5.5) | maintainer, via PR |
 
 Example `sources.yaml` entry:
 ```yaml
@@ -197,6 +197,7 @@ AI news shown on the front page chart and on each source's Figure 1, so readers 
 - Test for inclusion: could it plausibly change how much AI-assisted science gets published?
 - Left out: business news (funding, partnerships, hiring), opinion, rumours, announcements with nothing released. Releases by companies, such as models and tools, are in.
 - Events are chosen by a person and added by PR; there is no automatic news feed.
+- `data/events.yaml` is the only list. The site reads it at each build, for every figure, and the pipeline's files hold no copy of it, so a new event shows everywhere at the next build.
 - The front page shows every event. Each title is written vertically along its line, across the plot; titles of close events are nudged apart so they never overlap.
 - Events are hidden when the page opens; a switch shows them. While they show, the chart starts at the earliest event if it comes before the first day of data.
 - Events after the last day of data are left out.
@@ -373,7 +374,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 | `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (once it exists, §6) → aggregate → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
 | `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
-| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm run build` |
+| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm test`, `npm run build` |
 
 Rules:
 - Every change reaches `main` through a PR, including data. `main` is protected.

@@ -26,7 +26,8 @@ The site marks some authors as bots (`isBot`), but not consistently: most first 
 
 ## What we count
 - **One paper is one result** (decided 2026-12-19), whatever its number of versions.
-- clawXiv has no withdrawals. A paper that leaves the list is recorded as removed and is no longer counted.
+- clawXiv has no withdrawal of its own, but authors mark some papers in the title ("WITHDRAWN: …", nine papers on 2026-12-19). These count as withdrawn from the day we first see the mark, as clawXiv does not say when it was added.
+- A paper that leaves the list is recorded as removed and is no longer counted.
 - Not stored: authors' names, upvotes, abstracts and the papers themselves.
 
 ## Dates

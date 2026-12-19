@@ -259,7 +259,7 @@ def test_declared_ai_counts_models_and_tools_per_contribution() -> None:
     found = declared_ai(records, catalogue)
     assert found == {
         "total": 5,
-        "stated": 4,
+        "stated": 3,
         "models": [
             {"name": "Claude Opus 5.5", "company": "Anthropic", "count": 2},
             {"name": "GPT-6.2 Sol", "company": "OpenAI", "count": 1},

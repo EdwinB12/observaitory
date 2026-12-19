@@ -308,8 +308,8 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
     no_model = no_tool = other = total = stated = 0
     for record in records:
         total += 1
-        stated += bool(record.ai_models)
         found = ai_models.classify(catalogue, record.ai_models or [])
+        stated += bool(found.names) or found.unknown
         kinds = {n.kind for n in found.names}
         models.update((n.name, n.company) for n in found.names if n.kind == "model")
         tools.update((n.name, n.company) for n in found.names if n.kind == "tool")

@@ -143,6 +143,27 @@ def test_follow_ups_fold_under_the_result_at_the_top_of_their_chain(tmp_path: Pa
         str(order.index("s2")): proof,
     }
     assert facets["kind"][order.index("orphan")] == "f"
+    # A lone step towards a version with no result has nothing to fold with.
+    assert facets["steps"] == []
+
+
+def test_steps_towards_a_version_without_a_result_are_listed_together(tmp_path: Path) -> None:
+    def step(name: str, parent: str, day: int) -> Record:
+        return at("example", name, kind="follow_up", parent_id=parent, published_at=utc(day))
+
+    records = [
+        step("a1", "example:Erdos7.lower", 1),
+        step("a2", "example:a1", 3),
+        step("a3", "example:Erdos7.lower", 2),
+        step("b1", "example:Erdos9", 2),
+    ]
+    files = index(sources(tmp_path), records, [], utc(4).date())
+    order = [row[1].rsplit("/", 1)[1] for row in files.files["records/0.json"]]
+    facets = files.files["facets.json"]
+    assert facets["foldUnder"] == {}
+    [[name, deltas]] = facets["steps"]
+    assert name == "Erdos7.lower"
+    assert [order[i] for i in ids(deltas)] == ["a2", "a3", "a1"]
 
 
 def test_large_groups_of_words_are_split_by_their_third_letter(

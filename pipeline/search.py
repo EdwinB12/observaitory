@@ -156,20 +156,23 @@ def index(
         ]
 
     # A follow-up folds under the result at the top of its chain, if that result is searched.
+    # Without one (a step towards a version of a problem with no accepted result yet), it is
+    # listed with the other steps towards that version, which fold together on the page.
 
-    def root(record: Record) -> int | None:
+    def top(record: Record) -> Record:
         seen = set()
         while record.kind == "follow_up" and record.parent_id not in seen:
             seen.add(record.parent_id)
             parent = by_id.get(record.parent_id or "")
             if parent is None:
-                return None
+                break
             record = parent
-        return number[record.record_id] if record.kind == "result" else None
+        return record
 
     word_ids: dict[str, list[int]] = defaultdict(list)
     key_ids: dict[str, list[int]] = defaultdict(list)
     fold_under: dict[str, int] = {}
+    steps: dict[str, list[int]] = defaultdict(list)
     days: list[list[Any]] = []
     for n, record in enumerate(docs):
         day = _published(record).isoformat()
@@ -181,8 +184,12 @@ def index(
             word_ids[word].append(n)
         for key in _keys(record) - {crossmatch._own_key(record)} | shared_keys[record.record_id]:
             key_ids[key].append(n)
-        if record.kind == "follow_up" and (top := root(record)) is not None:
-            fold_under[str(n)] = top
+        if record.kind == "follow_up":
+            head = top(record)
+            if head.kind == "result":
+                fold_under[str(n)] = number[head.record_id]
+            elif head.parent_id:
+                steps[head.parent_id].append(n)
 
     files: dict[str, Any] = {}
     split: dict[str, list[str]] = {}
@@ -230,6 +237,12 @@ def index(
         "foldUnder": fold_under,
         "copyOf": {str(number[rid]): number[first] for rid, first in copy_of.items()},
         "days": days,
+        # Each version without a result, by name, with its steps.
+        "steps": [
+            [version.split(":", 1)[-1], _deltas(ids)]
+            for version, ids in sorted(steps.items())
+            if len(ids) > 1
+        ],
     }
     files["meta.json"] = {
         "count": len(docs),

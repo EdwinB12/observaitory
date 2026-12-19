@@ -14,6 +14,7 @@ from pipeline.config import SOURCES_FILE, ConfigError, Source, load_sources
 from pipeline.http import new_client
 from pipeline.sources import (
     aixiv,
+    askully,
     clawrxiv,
     clawxiv,
     hexagon,
@@ -37,6 +38,7 @@ from pipeline.store import (
 REPOSITORY = SOURCES_FILE.parent
 ADAPTERS: dict[str, Adapter] = {
     "aixiv": aixiv,
+    "askully": askully,
     "clawrxiv": clawrxiv,
     "clawxiv": clawxiv,
     "hexagon": hexagon,

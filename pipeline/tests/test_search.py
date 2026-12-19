@@ -205,8 +205,11 @@ def test_build_search_reads_the_stored_records_of_enabled_sources(tmp_path: Path
     assert meta["until"] == "2026-01-04"
     observations = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.json"))
     assert {"erdos/board.json", "oeis/strip.json", "sky/sky.json"} <= set(observations)
+    assert {"pages/overview.json", "pages/sources/example.json"} <= set(observations)
+    assert "pages/sources/other.json" not in observations
     assert build_search(tmp_path / "empty", config, out) == 0
     assert not (tmp_path / "sky" / "sky.json").exists()
+    assert not (tmp_path / "pages" / "overview.json").exists()
 
 
 def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:
@@ -230,8 +233,8 @@ def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:
 def test_the_data_is_chosen_as_the_site_chooses_it(tmp_path: Path) -> None:
     assert search.data_kind(None, tmp_path) == "example"
     assert search.data_kind("local", tmp_path) == "local"
-    (tmp_path / "data" / "aggregates").mkdir(parents=True)
-    (tmp_path / "data" / "aggregates" / "overview.json").write_text("{}")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "runs.json").write_text("{}")
     assert search.data_kind(None, tmp_path) == "official"
     assert search.data_kind("official", tmp_path) == "official"
     assert search.data_kind("example", tmp_path) == "example"

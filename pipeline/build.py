@@ -1,6 +1,5 @@
 """Turn the stored records into the small JSON files the site is built from (spec.md §7)."""
 
-import json
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
@@ -37,7 +36,6 @@ def _day(time: datetime) -> date:
 
 
 COUNTED = ("result", "follow_up")
-AI_MODELS = ai_models.CATALOGUE_FILE
 
 
 def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
@@ -310,40 +308,50 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
     }
 
 
-def _write(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
+def page_files(
+    root: Path,
+    sources: Mapping[str, Source],
+    runs: Mapping[str, datetime],
+    records: Iterable[Record],
+    entities: list[crossmatch.Entity],
+    end: date,
+    kind: str,
+) -> dict[str, Any]:
+    """The data of the front page (`overview.json`) and of each source's page
+    (`sources/<source>.json`), from the stored records; `kind` is official or local data.
+
+    Written before every site build (pipeline/search.py), so it always fits the code."""
+    states: dict[str, list[Record]] = {key: [] for key in sources if key in runs}
+    for record in records:
+        states[record.source].append(record)
+    contributors = {key: load_contributors(root, key) for key in states}
+    files: dict[str, Any] = {}
+    if data := overview(sources, states, end, contributors, max(runs.values()), entities):
+        files["overview.json"] = {"data": kind} | data
+    for key, held in states.items():
+        across = across_sources(key, sources, entities)
+        page = source_page(
+            sources[key], held, contributors[key], end, runs[key], across, ai_models.default()
+        )
+        if page:
+            files[f"sources/{key}.json"] = page
+    return files
 
 
 def build(root: Path, sources: Mapping[str, Source]) -> None:
-    """Write the files for the site from everything stored under `root`.
+    """Write the registry of works and problems from everything stored under `root`.
 
-    A disabled source is left out, and its page removed; its snapshots stay (spec.md §4)."""
-    for key, source in sources.items():
-        if not source.enabled:
-            (root / "aggregates" / "sources" / f"{key}.json").unlink(missing_ok=True)
-    sources = {key: source for key, source in sources.items() if source.enabled}
+    A disabled source is left out; its snapshots stay (spec.md §4)."""
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
+    runs = {key: run for key, run in runs.items() if sources[key].enabled}
     if not runs:
         return
     end = last_full_day(runs.values())
-    states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
-    contributors = {key: load_contributors(root, key) for key in states}
     # Works and problems found on two or more sources (spec §6), up to the last full day.
     overrides = crossmatch.load_overrides(root / "overrides.yaml")
-    counted = [r for rs in states.values() for r in rs if _published(r) <= end]
+    records = [r for key in sources if key in runs for r in load_state(root, key).values()]
+    counted = [r for r in records if _published(r) <= end]
     entities = crossmatch.match(counted, overrides)
-    fetched = max(runs.values())
-    if data := overview(sources, states, end, contributors, fetched, entities):
-        _write(root / "aggregates" / "overview.json", data)
-    catalogue = ai_models.load(AI_MODELS) if AI_MODELS.exists() else None
-    for key, records in states.items():
-        across = across_sources(key, sources, entities)
-        page = source_page(
-            sources[key], records, contributors[key], end, runs[key], across, catalogue
-        )
-        if page:
-            _write(root / "aggregates" / "sources" / f"{key}.json", page)
     registry = root / "registry" / "entities.parquet"
     registry.parent.mkdir(parents=True, exist_ok=True)
     crossmatch.to_frame(entities).write_parquet(registry)

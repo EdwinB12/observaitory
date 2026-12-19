@@ -29,9 +29,9 @@ Status: **early.** Eight sources are tracked, and `update.yml` fetches them dail
 | Layer | Choice |
 |---|---|
 | Pipeline | Python 3.12, managed with **uv**; Polars + DuckDB for data; httpx for HTTP; RapidFuzz for fuzzy matching |
-| Storage | Parquet snapshots committed to git; small JSON aggregates for charts |
+| Storage | Parquet snapshots committed to git; small JSON files for pages and charts, made at each site build and never committed |
 | Site | **Astro** (static output), Observable Plot for figures, KaTeX for maths in titles (rendered at build time, and in the browser for search results), search over a split index written by the pipeline (`spec.md` §9) |
-| Automation | GitHub Actions: `update.yml` (daily cron: fetch → normalize → crossmatch → aggregate → open a data PR), `deploy.yml` (build site → Pages) |
+| Automation | GitHub Actions: `update.yml` (daily cron: fetch → normalize → crossmatch → open a data PR), `deploy.yml` (build site → Pages) |
 
 Do not add a new dependency or framework without saying why and checking it fits the static-only constraint.
 
@@ -47,7 +47,8 @@ pipeline/
   github.py, http.py  polite access to GitHub and the web
   run.py              command line entry point
   crossmatch.py       assigns canonical problem keys
-  build.py            aggregates (later also the search index)
+  build.py            data of the front page and source pages; the entity registry
+  search.py           writes the search, page and observation files before each site build
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
   snapshots/<date>/   immutable Parquet per source: what changed that day

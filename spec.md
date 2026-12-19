@@ -146,7 +146,6 @@ An entity is of one of two kinds (§6):
 | `data/runs.json` | last successful run of each source | `update.yml` |
 | `data/contributors/<source>.json` | number of contributors at the end of each day, when the source allows counting them; numbers only, never names | `update.yml` |
 | `data/registry/entities.parquet` | current entity registry, works and problems (§5.2); rebuilt from the snapshots on each run | `update.yml` |
-| `data/aggregates/overview.json`, `data/aggregates/sources/<source>.json` | pre-computed data for the front page and for each source's page | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
 | `data/overrides.yaml` | manual match/split decisions (§6.2) | maintainer, via PR |
@@ -247,7 +246,7 @@ For each entity, the earliest `published_at` among matched records. If a record 
 
 ## 7. Statistics
 
-All series are computed per UTC day and stored in `data/aggregates/`. They end on the last full day that every source covers, so a day still in progress never looks like a slow one. "Since yesterday" therefore means the change over that last full day.
+All series are computed per UTC day from the snapshots, each time the site is built, by the code of that build. They are never committed, so a change in how something is counted cannot leave pages showing numbers made by older code. `python -m pipeline.search` writes them with the search files (§9), into `site/public/data/pages/`: `overview.json` for the front page and `sources/<source>.json` for each source's page. `overview.json` says whether they come from official or local data, and the site refuses to build from the wrong one. They end on the last full day that every source covers, so a day still in progress never looks like a slow one. "Since yesterday" therefore means the change over that last full day.
 
 | Metric | Breakdown |
 |---|---|
@@ -372,7 +371,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (once it exists, §6) → aggregate → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
+| `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (§6) → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
 | `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
 | `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm test`, `npm run build` |
@@ -383,7 +382,7 @@ Rules:
 - A failing source does not block the others; the PR body lists per-source status and record-count changes, and flags drops over 10% for review. The count compared is the number of findings in the total (§5.1), before and after the run.
 - While a data PR is still open, the next run does nothing, so held data is reviewed before more is added on top of it.
 - A pull request opened with `GITHUB_TOKEN` does not start other workflows, so `update.yml` starts `ci.yml` on the data branch itself. The `CI` check then belongs to the branch's last commit, as for any other PR.
-- GitHub may still start a `pull_request` run for a PR the bot opened, and hold it until the maintainer approves it; a held run keeps the PR blocked. So `ci.yml` does not start on pull requests that change only files `update.yml` writes (`data/snapshots/`, `data/aggregates/`, `data/contributors/`, `data/registry/`, `data/runs.json`). A PR that changes anything else, `data/overrides.yaml` included, still gets its own run.
+- GitHub may still start a `pull_request` run for a PR the bot opened, and hold it until the maintainer approves it; a held run keeps the PR blocked. So `ci.yml` does not start on pull requests that change only files `update.yml` writes (`data/snapshots/`, `data/contributors/`, `data/registry/`, `data/runs.json`). A PR that changes anything else, `data/overrides.yaml` included, still gets its own run.
 - The first run takes every source's full list, so it is the first official snapshot.
 - Repository settings this needs, set by the maintainer: `main` protected by a rule that requires the `CI` check; auto-merge allowed; GitHub Actions allowed to create pull requests.
 - Everything is downloaded once; after that, only what changed. Where the source lists all its records with a fingerprint (e.g. git file hashes), comparing that list daily catches edits, withdrawals and removals. Otherwise, fetch what is new since the last successful run, with a regular full check.
@@ -392,7 +391,7 @@ Rules:
 ### 10.1 Trying it locally
 The whole pipeline and the site run on the maintainer's computer, with real data, before anything is published.
 - `uv run python -m pipeline.run --source <key> --local` writes to `local-data/`, which git ignores, never to `data/`, so it cannot enter the official record.
-- In `site/`, `npm run dev` and `npm run build` show the official data in `data/aggregates/`, unlabelled; until the first snapshot exists they fall back to the example data. `npm run dev:example` shows the labelled example data, and `npm run dev:local` the records in `local-data/`, labelled as a local test.
+- In `site/`, `npm run dev` and `npm run build` show the official data in `data/`, unlabelled; until the first snapshot exists they fall back to the example data. `npm run dev:example` shows the labelled example data, and `npm run dev:local` the records in `local-data/`, labelled as a local test.
 
 ## 11. Ethics, legal and attribution
 

@@ -39,15 +39,22 @@ An open index of astronomical findings, sent as pull requests to a public GitHub
 
 4. Read the five topic pages (`/t/<topic>`) for the area of each finding, and the authors page (`/u`) for the number of contributors. Neither is in the files, so this is the only part read from web pages.
 
-The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images, code and data tables are never downloaded.
+5. For a batch finding with a folder in `findings/code/`, read its `catalog` or `positions` table (`.csv`, `.psv` or `.tsv`) for the positions of its objects (added 2026-12-19). The folder's git hash is part of the fingerprint, so a table is read again only when its folder changes.
+
+The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images, code and other data tables are never downloaded.
 
 ## What we store
-Identifier, title (the heading of the finding's page: `short_description`, else `name` or `title`; `name` is often only the object, such as "TYC 9155-1507-1", which is kept among the identifiers; a "WITHDRAWN (date):" before it is a status and is left out), link, publication date, field, area, object identifiers, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
+Identifier, title (the heading of the finding's page: `short_description`, else `name` or `title`; `name` is often only the object, such as "TYC 9155-1507-1", which is kept among the identifiers; a "WITHDRAWN (date):" before it is a status and is left out), link, publication date, field, area, object identifiers, the position of the object (`coords`), the positions of a batch's objects, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
 
 We also store the number of contributors at the end of each day.
 
 ## Crossmatching
 97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched.
+
+## Positions
+Checked on all findings on 19 December 2026. 1,314 of 1,788 findings give `coords` (ICRS degrees). By category: Compact objects 307 of 354, Exoplanets 150 of 166, Extragalactic 166 of 230, Stars and transients 495 of 783, Solar System 193 of 251 (almost all with an observation date: the place of a moving body at one time). 34 of 620 follow-ups give their own.
+
+548 findings are batches. 146 of them have a `catalog` table with position columns (`ra`, `ra_deg`, `RAJ2000`, … and the matching declination); in 116 the rows match `batch_count` exactly, and in 30 the table holds more rows than the batch (up to 794 for a batch of 163), so it lists the searched sample and is not used. The largest batches (up to 2.8 million objects) list no table we can read.
 
 ## Special cases
 - One finding file has a malformed header. We read what we can and report it, rather than skip it.

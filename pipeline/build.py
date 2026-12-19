@@ -137,12 +137,21 @@ def overview(
 LATEST = 10
 
 
+def events_for(events: Iterable[Mapping[str, str]], start: date, end: date) -> list[dict[str, str]]:
+    """The events from `start` to `end`, and the last one before `start`, oldest first."""
+    ordered = sorted(events, key=lambda e: e["date"])
+    before = [e for e in ordered if e["date"] < start.isoformat()]
+    during = [e for e in ordered if start.isoformat() <= e["date"] <= end.isoformat()]
+    return [dict(e) for e in before[-1:] + during]
+
+
 def source_page(
     source: Source,
     records: list[Record],
     contributors: Mapping[date, int],
     end: date,
     run: datetime,
+    events: Iterable[Mapping[str, str]] = (),
 ) -> dict[str, Any] | None:
     """Return the data of one source's page, or None if nothing was published by `end`."""
     published = [_published(r) for r in records if r.kind == "result"]
@@ -170,6 +179,7 @@ def source_page(
         "fetchedAt": run.isoformat(),
         "dates": [day.isoformat() for day in days],
         "cumulative": daily_totals(records, days),
+        "events": events_for(events, days[0], end),
         # Everything published on a day, even if withdrawn since, so past days never change.
         "newResults": [new["result"][day] for day in days],
         "newFollowUps": [new["follow_up"][day] for day in days],
@@ -210,8 +220,9 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     end = last_full_day(runs.values())
     states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
     contributors = {key: load_contributors(root, key) for key in states}
-    if data := overview(sources, states, end, contributors, load_events()):
+    events = load_events()
+    if data := overview(sources, states, end, contributors, events):
         _write(root / "aggregates" / "overview.json", data)
     for key, records in states.items():
-        if data := source_page(sources[key], records, contributors[key], end, runs[key]):
+        if data := source_page(sources[key], records, contributors[key], end, runs[key], events):
             _write(root / "aggregates" / "sources" / f"{key}.json", data)

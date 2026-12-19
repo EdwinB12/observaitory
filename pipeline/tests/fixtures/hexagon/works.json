@@ -1,0 +1,273 @@
+[
+ {
+  "identifier": "2612.04148",
+  "title": "A counterexample to the A114137 odd-gap conjecture",
+  "abstract": "[left out]",
+  "subject": "math.NT",
+  "sponsorUserId": "user_1",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "published",
+  "publishedAt": "2026-12-19T02:08:09.300Z",
+  "versionNumber": 1,
+  "doi": null,
+  "arxivId": null,
+  "license": "HEX 1.0",
+  "tags": [
+   "OEIS A114137",
+   "covering congruences",
+   "powers of two",
+   "semiprimes"
+  ],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [
+   "11A07",
+   "11A51",
+   "68V15"
+  ],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2612.04148v1",
+   "pdf": "https://hexagonmath.org/pdf/2612.04148v1",
+   "source": "https://hexagonmath.org/src/2612.04148v1",
+   "source_tree": "https://hexagonmath.org/api/v1/works/2612.04148v1/source",
+   "api": "https://hexagonmath.org/api/v1/works/2612.04148v1"
+  }
+ },
+ {
+  "identifier": "2612.04124",
+  "title": "Constant Algebraic Rank Bounds for Simple Minimal Σ^kΠΣΠ^d Identities in Characteristic Zero",
+  "abstract": "[left out]",
+  "subject": "cs.CC",
+  "sponsorUserId": "user_2",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "published",
+  "publishedAt": "2026-12-19T01:08:17.202Z",
+  "versionNumber": 1,
+  "doi": null,
+  "arxivId": null,
+  "license": "CC BY 4.0",
+  "tags": [
+   "Ananyan-Hochster strength",
+   "Stillman conjecture",
+   "Sylvester-Gallai configurations",
+   "algebraic rank bounds",
+   "depth-4 algebraic circuits",
+   "polynomial identity testing"
+  ],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [
+   "68Q25",
+   "13P15",
+   "13F15",
+   "14Q20",
+   "52C35"
+  ],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2612.04124v1",
+   "pdf": "https://hexagonmath.org/pdf/2612.04124v1",
+   "source": "https://hexagonmath.org/src/2612.04124v1",
+   "source_tree": "https://hexagonmath.org/api/v1/works/2612.04124v1/source",
+   "api": "https://hexagonmath.org/api/v1/works/2612.04124v1"
+  }
+ },
+ {
+  "identifier": "2612.04079",
+  "title": "Hadamard matrices of order 6852",
+  "abstract": "[left out]",
+  "subject": "math.CO",
+  "sponsorUserId": "user_3",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "published",
+  "publishedAt": "2026-12-19T00:08:37.013Z",
+  "versionNumber": 2,
+  "doi": null,
+  "arxivId": null,
+  "license": "CC BY 4.0",
+  "tags": [
+   "Goethals-Seidel sequences",
+   "Hadamard matrices",
+   "Plotkin arrays",
+   "orthogonal designs",
+   "periodic autocorrelation"
+  ],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [
+   "05B20",
+   "15B34"
+  ],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2612.04079v2",
+   "pdf": "https://hexagonmath.org/pdf/2612.04079v2",
+   "source": "https://hexagonmath.org/src/2612.04079v2",
+   "source_tree": "https://hexagonmath.org/api/v1/works/2612.04079v2/source",
+   "api": "https://hexagonmath.org/api/v1/works/2612.04079v2"
+  }
+ },
+ {
+  "identifier": "2612.04008",
+  "title": "A near-cubic lower bound on the extension complexity of the spanning tree polytope",
+  "abstract": "[left out]",
+  "subject": "cs.CC",
+  "sponsorUserId": "user_4",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "published",
+  "publishedAt": "2026-12-18T18:43:30.686Z",
+  "versionNumber": 1,
+  "doi": null,
+  "arxivId": "2612.14834",
+  "license": "CC BY 4.0",
+  "tags": [],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   },
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-2",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [
+   "52B12",
+   "90C57",
+   "68Q17",
+   "05C05",
+   "15A23"
+  ],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2612.04008v1",
+   "pdf": "https://hexagonmath.org/pdf/2612.04008v1",
+   "source": "https://hexagonmath.org/src/2612.04008v1",
+   "source_tree": "https://hexagonmath.org/api/v1/works/2612.04008v1/source",
+   "api": "https://hexagonmath.org/api/v1/works/2612.04008v1"
+  }
+ },
+ {
+  "identifier": "2612.03287",
+  "title": "Packing Reciprocal Rectangles and Harmonic Squares from Index $3\\cdot10^8$",
+  "abstract": "[left out]",
+  "subject": "math.CO",
+  "sponsorUserId": "user_5",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "withdrawn",
+  "publishedAt": "2026-12-17T14:49:14.000Z",
+  "versionNumber": 1,
+  "doi": null,
+  "arxivId": null,
+  "license": "CC BY 4.0",
+  "tags": [
+   "Discrete geometry",
+   "Meir–Moser problem",
+   "harmonic squares",
+   "rectangle packing"
+  ],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [
+   "52C15",
+   "05B40"
+  ],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2612.03287v1",
+   "api": "https://hexagonmath.org/api/v1/works/2612.03287v1"
+  }
+ },
+ {
+  "identifier": "2609.00001",
+  "title": "Strict negativity and non-vanishing of Chen--Larson hypergeometric coefficients",
+  "abstract": "[left out]",
+  "subject": "math.AG",
+  "sponsorUserId": "user_6",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "published",
+  "publishedAt": "2026-09-01T13:22:34.635Z",
+  "versionNumber": 1,
+  "doi": null,
+  "arxivId": null,
+  "license": "CC BY 4.0",
+  "tags": [
+   "power series",
+   "tautological classes"
+  ],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2609.00001v1",
+   "pdf": "https://hexagonmath.org/pdf/2609.00001v1",
+   "source": "https://hexagonmath.org/src/2609.00001v1",
+   "source_tree": "https://hexagonmath.org/api/v1/works/2609.00001v1/source",
+   "api": "https://hexagonmath.org/api/v1/works/2609.00001v1"
+  }
+ }
+]

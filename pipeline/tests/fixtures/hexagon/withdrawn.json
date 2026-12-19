@@ -1,0 +1,50 @@
+{
+ "work": {
+  "identifier": "2612.03287",
+  "title": "Packing Reciprocal Rectangles and Harmonic Squares from Index $3\\cdot10^8$",
+  "abstract": "[left out]",
+  "subject": "math.CO",
+  "sponsorUserId": "user_5",
+  "sponsorName": "[redacted]",
+  "orcid": null,
+  "status": "withdrawn",
+  "publishedAt": "2026-12-17T14:49:14.000Z",
+  "versionId": "2612.03287v1",
+  "versionNumber": 1,
+  "doi": null,
+  "arxivId": null,
+  "license": "CC BY 4.0",
+  "withdrawalAction": "withdraw",
+  "withdrawnAt": "2026-12-18 19:12:45",
+  "tags": [
+   "Discrete geometry",
+   "Meir–Moser problem",
+   "harmonic squares",
+   "rectangle packing"
+  ],
+  "authors": [
+   {
+    "affiliation": null,
+    "claimed": 0,
+    "contributorKind": "person",
+    "id": "author-1",
+    "name": "[redacted]",
+    "orcid": null,
+    "organizationId": null,
+    "organizationSlug": null
+   }
+  ],
+  "mscCodes": [
+   "52C15",
+   "05B40"
+  ],
+  "links": {
+   "record": "https://hexagonmath.org/abs/2612.03287v1",
+   "pdf": null,
+   "source": null,
+   "source_tree": null,
+   "ancillary": null,
+   "arxiv_compatible": "https://hexagonmath.org/api/query?id_list=2612.03287v1"
+  }
+ }
+}

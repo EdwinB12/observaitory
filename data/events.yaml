@@ -32,6 +32,11 @@
   title: GPT-6 Astra released
   url: https://openai.com/index/gpt-6-astra/
 
+- date: 2026-09-08
+  kind: milestone
+  title: OpenAI announces a Navier–Stokes result
+  url: https://openai.com/index/navier-stokes-solution/
+
 - date: 2026-09-22
   kind: model
   title: Claude Opus 5.5 released

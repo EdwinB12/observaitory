@@ -224,7 +224,7 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 ### 8.1 Pages
 | Route | Content |
 |---|---|
-| `/` | Overview: the four largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, an optional space for highlights that differ per source (to be defined, Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the four sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
+| `/` | Overview: the four largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, highlights chosen per source and left out when a source has no data for them (Skydex: its number of contributors; Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the four sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
 | `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
 | `/sources` | First of a row of tabs, "All sources", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, results, change over 1 and 7 days, date of the first result. Access method and health come later. |
@@ -293,6 +293,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Labels | **No verification or status labels**, neither ours nor the sources'. They could hurt feelings and cannot be compared between fields. |
 | Names | **No authors' names are stored**; credit is given by linking to the source. |
 | Q7 | **Store only what changed each day**, not a full copy (§5.4). |
+| Q9 | **Front-page highlights are chosen per source by the maintainer.** Skydex shows its number of contributors. The source's start date is not shown. |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 
 ### 12.2 Open
@@ -303,7 +304,6 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? Settled for Skydex. | Comparable statistics. |
 | Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? 97% list identifiers, but as free text that needs cleaning. | Astronomy crossmatching. |
 | Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. | Legal. |
-| Q9 | Which highlights does each source show in its box on the front page? The maintainer defines them later. | Front page. |
 | Q10 | Do we keep the AI models a source declares (`ai_models`), or is that a label too? Skydex has no such field. | Data model; later sources. |
 
 ## 13. Milestones

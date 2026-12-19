@@ -7,6 +7,10 @@ kind: galaxy-candidates
 status: candidate
 batch_count: 465
 discovered_date: '2026-11-09'
+coords:
+  ra_deg: 70.90638
+  dec_deg: 43.96206
+  epoch_mjd: null
 identifiers:
 - FASHI J044333.53+435751.2
 - FASHI J000056.18+484934.1

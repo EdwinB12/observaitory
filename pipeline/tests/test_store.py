@@ -19,11 +19,24 @@ from pipeline.tests.factory import record, utc
 
 def test_records_survive_a_round_trip() -> None:
     records = [
-        record("a", batch_size=3, identifiers=["TIC 1"], ai_models=["Claude"]),
+        record(
+            "a",
+            batch_size=3,
+            identifiers=["TIC 1"],
+            ai_models=["Claude"],
+            position=[10.5, -2.25],
+            objects=[[1.0, 2.0], [3.0, -4.0]],
+        ),
         record("b", status="withdrawn", withdrawn_at=utc(5)),
         record("c", kind="follow_up", parent_id="example:a", published_at=None),
     ]
     assert from_frame(to_frame(records)) == records
+
+
+def test_older_snapshots_read_later_fields_as_empty() -> None:
+    old = to_frame([record("a")]).drop("position", "objects")
+    (read,) = from_frame(old)
+    assert read.position is None and read.objects == []
 
 
 @pytest.mark.parametrize(

@@ -109,6 +109,8 @@ What counts:
 | `parent_id` | str? | for a follow-up: the `record_id` it responds to |
 | `batch_size` | int? | number of objects, when the source gives one; never added up |
 | `identifiers` | list[str] | object and paper identifiers as the source lists them; crossmatching turns them into canonical keys (§6.1) |
+| `position` | [float, float]? | ICRS right ascension and declination, in degrees, of the object a result is about, when the source gives one |
+| `objects` | list[[float, float]] | ICRS positions of the objects of a batch, when the source lists them in a table and the table holds no more rows than `batch_size`; otherwise empty |
 | `ai_models` | list[str]? | the AI the record says was used (§7.1): empty when the source says nothing; `AI, not named` when it says AI was used without naming which |
 | `published_at` | datetime? | when it first appeared publicly at the source, in UTC |
 | `fetched_at` | datetime | when we fetched it, in UTC |
@@ -177,6 +179,7 @@ Example `overrides.yaml` entry:
 ### 5.4 Storing only changes
 - A source's first snapshot holds all its records. Each later one holds only records that are new, edited, withdrawn or removed. A day without changes has no file. A second run on the same day adds `<source>.2.parquet`, and so on.
 - The state on any day is rebuilt by applying the snapshots up to that day, in order.
+- A field added to the record later reads as empty in snapshots written before it.
 - Each run compares the source with the rebuilt state, so a missed day is caught up by the next run.
 - After each run, the rebuilt list of records must match the source's own list, or the run fails for that source.
 - If the repository still grows past ~500 MB, move snapshots to a separate data repository or Releases.
@@ -287,6 +290,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/observations/` | Observations: figures that look across the sources, one page each, listed with a line on what each shows. In the menu as "Observations", with a submenu of its pages (§8.4). |
 | `/observations/erdos/` | The Erdős board (§8.4). |
 | `/observations/oeis/` | OEIS sequences, by block (§8.4). |
+| `/observations/sky/` | The sky of AI-assisted astronomy (§8.4). |
 | `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); declared AI models (§7.1); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, no crossmatching yet); how to suggest a source, report an error or ask for a removal; licences. Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 
@@ -321,6 +325,16 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - Hovering, focusing or tapping a block shows its sequences and contributions, each source's number of sequences, and its most worked-on sequence.
 - Choosing a block lists its sequences below the figure and its caption, most worked on first, each with its contributions by source and links to oeis.org and to the search.
 - **Files,** written with the Erdős board's into `site/public/data/oeis/`, never committed: `strip.json` (one line per block) and `blocks/<n>.json` (the lists, 10 blocks a file, loaded when a block is chosen). With example data the strip shows made-up blocks, labelled.
+
+**The sky of AI-assisted astronomy.** An all-sky map in galactic coordinates only (Mollweide projection, centred on the galactic centre, longitude increasing to the left) of the objects that astronomy contributions are about, with the ecliptic drawn in. Above it: how many objects are placed, how many contributions that covers out of all astronomy contributions, and the share of objects within 10° of the galactic plane.
+
+- **Placing a result,** in this order: the `position` the source gives; else every Gaia source number among its identifiers (the number holds the object's HEALPix level-12 pixel, which places it to about an arcminute); else names that carry their coordinates (`J` names such as `WISEA J012655.02-481723.3`, `ICRS <ra> <dec>`, `RA … Dec …`). Positions less than an arcminute apart are one object. Names that carry no position (TIC, HD, NGC numbers) are not looked up in catalogues.
+- A follow-up is listed with its result's objects and does not add to their size; one with a position of its own and no result in the data is placed there.
+- **Batch objects** (`objects`) are a second layer of smaller points, shown by default and switched off with a button; a batch whose table holds more rows than its size is left out, as the table is then the searched sample rather than the result.
+- Left out: the Solar System category (its positions are where a moving body was at one time), copies of a work on other sources (listed once, under the first, as in search, §9), and contributions with nothing to place.
+- Two colourings: the category the source filed the work under (never a classification of the object), and the catalogue of the name the object is placed under (its first identifier when the source gives the position, else the Gaia number or the name that carries the position; the eight most used by name, the rest as "Other", and "None" when the source names nothing). Point size grows with the number of results.
+- Hovering, focusing or tapping a point shows its name, position, category and number of contributions; choosing it lists its contributions below the figure and its caption, outside it, as on the Erdős board: newest first, each with its source, date and link, follow-ups counted under their result; with links to a SIMBAD search at that position and to the search (by the object's name).
+- **Files,** written with the others into `site/public/data/sky/`, never committed: `sky.json`. With example data the map shows made-up points, labelled.
 
 ## 9. Search
 

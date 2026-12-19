@@ -51,6 +51,14 @@ class Repository:
             raise RuntimeError(f"{self.name}: GitHub cut the list of files in {folder} short")
         return {entry["path"]: entry["sha"] for entry in listing["tree"] if entry["type"] == "blob"}
 
+    def folders(self, folder: str) -> dict[str, str]:
+        """Return the folders directly in a folder, by name, with their git hashes."""
+        tree = quote(f"{self.commit}:{folder}", safe="")
+        listing = self._api(f"git/trees/{tree}")
+        if listing["truncated"]:
+            raise RuntimeError(f"{self.name}: GitHub cut the list of folders in {folder} short")
+        return {entry["path"]: entry["sha"] for entry in listing["tree"] if entry["type"] == "tree"}
+
     def read(self, path: str, commit: str | None = None) -> str:
         """Return the text of a file."""
         url = f"{RAW}/{self.name}/{commit or self.commit}/{quote(path)}"

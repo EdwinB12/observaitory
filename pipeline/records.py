@@ -23,6 +23,8 @@ SCHEMA = pl.Schema(
         "batch_size": pl.Int64,
         "identifiers": pl.List(pl.String),
         "ai_models": pl.List(pl.String),
+        "position": pl.List(pl.Float64),
+        "objects": pl.List(pl.List(pl.Float64)),
         "published_at": _UTC,
         "fetched_at": _UTC,
         "fingerprint": pl.String,
@@ -50,6 +52,9 @@ class Record:
     batch_size: int | None = None
     identifiers: list[str] = field(default_factory=list)
     ai_models: list[str] | None = None
+    # ICRS right ascension and declination in degrees, of the object, and of a batch's objects.
+    position: list[float] | None = None
+    objects: list[list[float]] = field(default_factory=list)
     fingerprint: str | None = None
     status: Literal["active", "withdrawn", "removed"] = "active"
     withdrawn_at: datetime | None = None
@@ -73,6 +78,10 @@ def to_frame(records: Iterable[Record]) -> pl.DataFrame:
 
 def from_frame(frame: pl.DataFrame) -> list[Record]:
     """Rebuild the records of a table written by `to_frame`."""
+    # Snapshots written before a field was added read it as empty (spec §5.4).
+    missing = [name for name in SCHEMA if name not in frame.columns]
+    frame = frame.with_columns(pl.lit(None, dtype=SCHEMA[name]).alias(name) for name in missing)
+    frame = frame.with_columns(pl.col("objects").fill_null([])).select(SCHEMA.names())
     if frame.schema != SCHEMA:
         raise ValueError("the table does not have the record columns")
     records = []

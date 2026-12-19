@@ -3,7 +3,9 @@
 What is counted, and why, is in docs/sources/skydex.md.
 """
 
+import csv
 import json
+import math
 import re
 import subprocess
 from collections import Counter
@@ -25,13 +27,20 @@ from pipeline.sources.base import Listing, RawRecord
 FINDINGS = "findings"
 FOLLOW_UPS = "findings/followups"
 TIMESTAMPS = "findings/_timestamps.json"
+# Folders of code and data tables, one per finding that has one.
+CODE = "findings/code"
+# The tables of a batch that may list its objects, in order of preference.
+TABLES = tuple(
+    f"{name}.{ext}" for name in ("catalog", "positions") for ext in ("csv", "psv", "tsv")
+)
 DOWNLOADS_AT_ONCE = 6
 # The lines that credit the people and the AI behind a finding.
 CREDITS = ("discoverer", "found_by", "measured_by")
 # What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit,
 # "ai3" its Agent-Model, Agent-Platform and Authored-by trailers, "ai3-t" the page's heading as
 # the title.
-READ = "ai3-t"
+# "pos" the position of the object and the table of a batch's objects.
+READ = "ai3-t-pos"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
@@ -58,9 +67,14 @@ def fetch(
             files[path.removesuffix(".md")] = sha
 
     topics = _topics(source, client, files)
+    # A finding's code folder may hold the table of its objects: its hash tells when it changes.
+    code = repository.folders(CODE)
     # The area is not in the file, so it is part of the fingerprint: if it changes, we notice.
     # The version of what we read from a file ends it, so reading more re-reads every file once.
-    fingerprints = {key: f"{sha}:{topics.get(key, '')}:{READ}" for key, sha in files.items()}
+    fingerprints = {
+        key: f"{sha}:{topics.get(key, '')}:{READ}" + (f":{code[key]}" if key in code else "")
+        for key, sha in files.items()
+    }
 
     timestamps = json.loads(repository.read(TIMESTAMPS))
     published = {
@@ -94,10 +108,17 @@ def fetch(
     def download(source_id: str) -> RawRecord:
         path = f"{FOLLOW_UPS if '/' in source_id else FINDINGS}/{source_id}.md"
         text = repository.read(path)
-        withdrawn = _is_withdrawn(_header(text))
+        header = _header(text)
+        withdrawn = _is_withdrawn(header)
+        table = None
+        if source_id in code and _batch(header):
+            names = repository.files(f"{CODE}/{source_id}")
+            if name := next((t for t in TABLES if t in names), None):
+                table = (name, repository.read(f"{CODE}/{source_id}/{name}"))
         return RawRecord(
             source_id=source_id,
             text=text,
+            table=table,
             fingerprint=fingerprints[source_id],
             published_at=published[source_id],
             fetched_at=now,
@@ -130,7 +151,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
     """Turn one file into a record. Names and labels in the file are left behind."""
     header = _header(raw.text)
     finding, _, follow_up = raw.source_id.partition("/")
-    batch = header.get("batch_count")
+    batch = _batch(header)
     yield Record(
         record_id=f"{source.key}:{raw.source_id}",
         source=source.key,
@@ -141,8 +162,10 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         subfield=raw.subfield,
         kind="follow_up" if follow_up else "result",
         parent_id=f"{source.key}:{finding}" if follow_up else None,
-        batch_size=batch if type(batch) is int else None,
+        batch_size=batch,
         identifiers=_identifiers(header.get("identifiers")),
+        position=_position(header.get("coords")),
+        objects=_objects(raw.table, batch),
         ai_models=_declared_ai(header, raw.ai_lines),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
@@ -289,3 +312,65 @@ def _identifiers(value: object) -> list[str]:
         found = [i for entry in value for i in (_identifiers(entry) or [str(entry)]) if entry]
         return list(dict.fromkeys(found))
     return []
+
+
+def _batch(header: dict[str, Any]) -> int | None:
+    batch = header.get("batch_count")
+    return batch if type(batch) is int else None
+
+
+def _degrees(ra: object, dec: object) -> list[float] | None:
+    """ICRS degrees, if both are numbers in range."""
+    try:
+        ra, dec = float(str(ra)), float(str(dec))
+    except ValueError:
+        return None
+    if not (math.isfinite(ra) and math.isfinite(dec)) or not (0 <= ra < 360 and -90 <= dec <= 90):
+        return None
+    return [ra, dec]
+
+
+def _position(coords: object) -> list[float] | None:
+    """The `coords` of a finding: `ra_deg` and `dec_deg`, or `ra` and `dec`, in degrees."""
+    if not isinstance(coords, dict):
+        return None
+    for ra, dec in (("ra_deg", "dec_deg"), ("ra", "dec")):
+        if coords.get(ra) is not None and coords.get(dec) is not None:
+            return _degrees(coords[ra], coords[dec])
+    return None
+
+
+_RA = re.compile(r"^ra(.*)$", re.I)
+
+
+def _objects(table: tuple[str, str] | None, batch: int | None) -> list[list[float]]:
+    """The positions in a batch's table: the first pair of columns `ra…` and `dec…` (or `de…`)
+    with the same ending, read as degrees. A table with more rows than the batch lists the
+    searched sample rather than the result, so it gives nothing (spec.md §5.1)."""
+    if table is None or batch is None:
+        return []
+    name, text = table
+    delimiter = {"psv": "|", "tsv": "\t"}.get(name.rsplit(".", 1)[-1], ",")
+    lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
+    rows = list(csv.reader(lines, delimiter=delimiter))
+    if not rows:
+        return []
+    columns = [column.strip().lower() for column in rows[0]]
+    pair = next(
+        (
+            (i, columns.index(prefix + m[1]))
+            for i, column in enumerate(columns)
+            if (m := _RA.match(column))
+            for prefix in ("dec", "de")
+            if prefix + m[1] in columns
+        ),
+        None,
+    )
+    if pair is None or len(rows) - 1 > batch:
+        return []
+    ra, dec = pair
+    return [
+        position
+        for row in rows[1:]
+        if len(row) > max(ra, dec) and (position := _degrees(row[ra], row[dec]))
+    ]

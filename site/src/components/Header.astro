@@ -7,7 +7,7 @@ const allPages: { label: string; href?: string }[] = [
   { label: "Overview", href: "/" },
   { label: "Search" },
   { label: "Sources", href: "/sources/" },
-  { label: "Method" },
+  { label: "Method", href: "/method/" },
   { label: "Data" },
 ];
 const pages = allPages.filter((page): page is { label: string; href: string } => page.href !== undefined);

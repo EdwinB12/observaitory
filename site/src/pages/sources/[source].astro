@@ -32,7 +32,19 @@ const facts = [
   ...(latestContributors ? [[formatCount(latestContributors.count), "contributors"]] : []),
   ...(before ? [[formatChange(newContributors), "contributors in 7 days"]] : []),
 ];
-const largestArea = Math.max(...page.subfields.map((s) => s.count));
+// A long list of areas is cut to the largest, with the rest on one line, so the figure stays short.
+const AREAS_SHOWN = 20;
+const areas =
+  page.subfields.length > AREAS_SHOWN
+    ? [
+        ...page.subfields.slice(0, AREAS_SHOWN - 1),
+        {
+          name: `${page.subfields.length - AREAS_SHOWN + 1} other areas`,
+          count: page.subfields.slice(AREAS_SHOWN - 1).reduce((sum, s) => sum + s.count, 0),
+        },
+      ]
+    : page.subfields;
+const largestArea = Math.max(...areas.map((s) => s.count));
 const areasFigure = page.contributors.length > 0 ? 3 : 2;
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
@@ -80,7 +92,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {page.subfields.length > 0 && (
           <Figure number={areasFigure} example={example}>
             <dl slot="content" class="areas">
-              {page.subfields.map(({ name, count }) => (
+              {areas.map(({ name, count }) => (
                 <div>
                   <dt>{name}</dt>
                   <dd><i style={`width:${(count / largestArea) * 100}%`}></i><span>{formatCount(count)}</span></dd>

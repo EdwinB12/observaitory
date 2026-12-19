@@ -112,7 +112,13 @@ function drawContributors(width: number, height: number) {
     marginTop: 28,
     marginBottom: 26,
     style,
-    x: { type: "utc", label: null, ticks: dayTicks(width), tickFormat: dayLabel },
+    x: {
+      type: "utc",
+      label: null,
+      // Contributors can start later than findings: label only the days the line covers.
+      ticks: dayTicks(width).filter((day) => day >= points[0].date),
+      tickFormat: dayLabel,
+    },
     y: { label: "Contributors", grid: true, zero: true, nice: true, ticks: 4, tickFormat: formatCount },
     marks: [
       Plot.lineY(points, { x: "date", y: "count", stroke: "var(--ink)", strokeWidth: 2.2 }),

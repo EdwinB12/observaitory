@@ -305,15 +305,16 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 - **What is searched:** every active record, results and follow-ups, from enabled sources, up to the last full day. Words come from the title, the subfield and the declared AI. Identifiers come from the canonical keys of §6.1 (not title keys), and from the key and aliases of every work or problem the record belongs to, so an identifier finds every record of that problem, across sources.
 - **Words:** letters folded to plain Latin (Erdős → erdos), lower case, split on anything not a letter or digit; words of one character and a short list of common English words (the, of, and…) are left out. The pipeline and the page use the same rules.
 - **Queries:** every word must match, each as the start of a word ("erdo" finds "Erdős"); there is no typo tolerance. A query that is an identifier (`A393858`, `erdos 548`, a DOI, an arXiv id, `oeis:A393858`) is looked up as that identifier only.
-- **Order:** newest first, by `published_at`. A follow-up whose result also matches is folded under that result ("and N follow-ups"), so a proof's many steps do not fill the list.
-- **Results show:** the title (TeX rendered), source, field, date, whether it is a follow-up, and the other sources that have the same work or problem; the title links to the source.
+- **Copies fold** (decided 2026-12-19): a work posted on several sources (one work entity, §5.2) is one result, listed where it was posted first. Its other postings are named and linked under it ("Also posted on aiXiv"). A filter keeps a work if any of its postings passes the source and field filters, and the work is then listed under its first posting; dates and "on several sources" apply to the first posting. Different works on the same problem stay separate results.
+- **Order:** newest first, by `published_at` of the result shown. A follow-up whose result also matches is folded under that result ("and N follow-ups"), so a proof's many steps do not fill the list.
+- **Results show:** the title (TeX rendered), source, field, date, whether it is a follow-up, the other postings of the same work with their links, and the other sources that have the same problem; the title links to the source.
 - **Filters:** source, field, date range, and "on several sources" (the record shares a work or problem with another source). Query and filters are kept in the URL hash.
 - **Files,** written by `python -m pipeline.search` into `site/public/data/search/` (ignored by git, rebuilt before each site build, never committed to `data/`):
   - `meta.json`: sources, fields, record count, how the word files are split;
-  - `facets.json`: for every record, in order, its source, field, kind, the result it folds under and whether it is on several sources, and the first record of each day;
+  - `facets.json`: for every record, in order, its source, field, kind, the result it folds under, the first posting it is a copy of, and whether it is on several sources, and the first record of each day;
   - `words/<prefix>.json`: each word with the records it is in, grouped by its first two characters, or three when a group is over 150 KB;
   - `keys/<nn>.json`: identifiers with their records, grouped by a hash of the identifier;
-  - `records/<n>.json`: the shown fields, 1,000 records a file.
+  - `records/<n>.json`: the shown fields, 1,000 records a file: title, link, day, the other sources with the same problem, and, for a first posting, its copies with their source and link.
 - Records are numbered newest first, so a record list in id order is already sorted by date, and a date range is a range of ids.
 - Without search files (example data, or before the first build) the page says that search needs real records.
 

@@ -51,9 +51,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     {data.sources.length > 1 && (
       <p class="ledger-note">
         {largest.length < data.sources.length
-          ? `The ${largest.length} largest of ${data.sources.length} sources, by number of results.`
-          : "All sources, by number of results."}{" "}
-        What counts as a result differs between sources.{" "}
+          ? `The ${largest.length} largest of ${data.sources.length} sources, by number of findings.`
+          : "All sources, by number of findings."}{" "}
+        What counts as a finding differs between sources.{" "}
         <a href="/sources/">See all sources →</a>
       </p>
     )}
@@ -61,7 +61,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
   <section aria-labelledby="t-growth">
     <div class="read">
-      <h2 id="t-growth">Results over time</h2>
+      <h2 id="t-growth">Findings over time</h2>
       <p class="lede">Each line is one source. {data.sources.length > HIGHLIGHTED && "The sources above are in colour; hover over or tap a grey line to see its name. "}The log scale keeps small sources readable; the linear one shows true proportions.</p>
     </div>
     <div class="plate">
@@ -79,7 +79,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
           <div
             id="growth"
             role="img"
-            aria-label={`Cumulative results per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
+            aria-label={`Cumulative findings per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
       </Figure>
@@ -101,7 +101,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     <section aria-labelledby="t-crossmatch">
       <div class="read">
         <h2 id="t-crossmatch">Latest crossmatches</h2>
-        <p class="lede">Results that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
+        <p class="lede">Findings that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
         <ul class="matches">
           {data.crossmatches.map((m) => (
             <li>
@@ -134,7 +134,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   .keep { white-space: nowrap; }
   .sub { margin-top: 18px; font-size: 1.3rem; font-style: italic; line-height: 1.45; color: var(--muted); }
 
-  .ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 2.5rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .ledger { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-block: 2.5rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
   .ledger div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px 0; }
   .ledger div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
   .ledger dt { display: flex; align-items: center; gap: 8px; }
@@ -173,7 +173,8 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     #events { grid-template-columns: 1fr; gap: 10px; }
     #events li { grid-template-columns: 18px 1fr; }
     #events a { grid-column: 2; }
-    .ledger { grid-template-columns: 1fr 1fr; }
+    .ledger { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .ledger div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .ledger div + div:nth-child(odd) { padding-left: 0; border-left: 0; }
     .ledger div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
   }

@@ -23,8 +23,16 @@ interface Panel {
   color: string;
   height: number;
 }
+// The figure keeps the same height (#daily's min-height) with or without follow-ups.
 const panels: Panel[] = [
-  { label: "Results", one: "result", many: "results", values: page.newResults, color: "var(--ink)", height: 240 },
+  {
+    label: "Findings",
+    one: "finding",
+    many: "findings",
+    values: page.newResults,
+    color: "var(--ink)",
+    height: page.followUps > 0 ? 240 : 400,
+  },
 ];
 if (page.followUps > 0) {
   panels.push({
@@ -90,7 +98,7 @@ function drawPanel({ label, one, many, values, color, height }: Panel, width: nu
   });
 }
 
-function drawContributors(width: number) {
+function drawContributors(width: number, height: number) {
   const points = page.contributors.map(({ date, count }) => ({
     date: noon(date),
     count,
@@ -98,7 +106,7 @@ function drawContributors(width: number) {
   }));
   return Plot.plot({
     width,
-    height: 220,
+    height: Math.max(220, height),
     marginLeft: 40,
     marginRight: 14,
     marginTop: 28,
@@ -114,16 +122,22 @@ function drawContributors(width: number) {
   });
 }
 
-/** Draws now, and again when the width changes. */
-function keepDrawn(id: string, draw: (width: number) => Element[]): void {
+/**
+ * Draws now, and again when the box changes size. The box is emptied first, so its
+ * height is the room the layout gives it (as beside a long list of areas), not the
+ * height of the last drawing.
+ */
+function keepDrawn(id: string, draw: (width: number, height: number) => Element[]): void {
   const box = document.getElementById(id);
   if (!box) return;
-  let lastWidth = 0;
+  let last = "";
   new ResizeObserver(() => {
-    if (box.clientWidth === lastWidth) return;
-    lastWidth = box.clientWidth;
-    box.replaceChildren(...draw(lastWidth));
+    const size = `${box.clientWidth}x${box.clientHeight}`;
+    if (size === last) return;
+    box.replaceChildren();
+    box.replaceChildren(...draw(box.clientWidth, box.clientHeight));
+    last = `${box.clientWidth}x${box.clientHeight}`;
   }).observe(box);
 }
 keepDrawn("daily", (width) => panels.map((panel) => drawPanel(panel, width)));
-keepDrawn("contributors", (width) => [drawContributors(width)]);
+keepDrawn("contributors", (width, height) => [drawContributors(width, height)]);

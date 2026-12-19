@@ -24,7 +24,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       field,
       homepage: "https://example.org/",
       about: "A made-up source, used to work on the layout of this page.",
-      counting: "One made-up item is one result.",
+      counting: "One made-up item is one finding.",
       licence: null,
       areas: null,
       snapshot: exampleOverview.snapshot,
@@ -43,7 +43,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
           }))
         : [],
       latest: Array.from({ length: Math.min(10, total) }, (_, i) => ({
-        title: `Example result ${total - i}`,
+        title: `Example finding ${total - i}`,
         url: "https://example.org/",
         date: exampleOverview.snapshot,
         followUps: rich ? i % 3 : 0,

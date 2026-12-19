@@ -2,7 +2,7 @@
 
 Checked on 2026-12-19, using the site's registry and methodology pages and its data file, `https://whataifound.org/data/entries.json`.
 
-**Result: it can be tracked from its data file alone, one request a day.**
+**Result: it could be tracked from its data file alone, one request a day. Removed the same day (2026-12-19): it is a catalogue of notable results, many of them published papers, not a place where work is posted (spec.md §4), so it is not a source.**
 
 ## What it is
 A registry of notable scientific and mathematical results that AI contributed to, across the sciences. Its editors choose each entry from what was posted elsewhere (papers, preprints, repositories, announcements) and grade it on how it was verified and how much the AI did. Corrections, independent checks and regradings are logged with each entry. Contributions come through pull requests to its GitHub repository.

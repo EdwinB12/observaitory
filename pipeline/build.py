@@ -353,7 +353,13 @@ def _write(path: Path, data: dict[str, Any]) -> None:
 
 
 def build(root: Path, sources: Mapping[str, Source]) -> None:
-    """Write the files for the site from everything stored under `root`."""
+    """Write the files for the site from everything stored under `root`.
+
+    A disabled source is left out, and its page removed; its snapshots stay (spec.md §4)."""
+    for key, source in sources.items():
+        if not source.enabled:
+            (root / "aggregates" / "sources" / f"{key}.json").unlink(missing_ok=True)
+    sources = {key: source for key, source in sources.items() if source.enabled}
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
     if not runs:
         return

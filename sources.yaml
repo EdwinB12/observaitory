@@ -186,7 +186,8 @@ whataifound:
   field: many
   homepage: https://whataifound.org
   since: 2026-07-20
-  enabled: true
+  # Not a source (spec.md §4): a catalogue of notable results, many of them published papers.
+  enabled: false
   about: >-
     A registry of notable scientific and mathematical results that AI contributed to, chosen by its
     editors from what was posted elsewhere, in mathematics, medicine, computer science, biology,

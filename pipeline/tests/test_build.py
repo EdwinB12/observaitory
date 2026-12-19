@@ -74,6 +74,23 @@ def test_overview_stops_at_the_last_full_day_of_every_source(tmp_path: Path) -> 
     ]
 
 
+def test_a_disabled_source_is_left_out(tmp_path: Path) -> None:
+    (tmp_path / "sources.yaml").write_text(SOURCES)
+    sources = load_sources(tmp_path / "sources.yaml")
+    for key in ("example", "other"):
+        write_snapshot(tmp_path, key, [record("a", source=key, record_id=f"{key}:a")], utc(5))
+        save_run(tmp_path, key, utc(5))
+    build(tmp_path, sources)
+    assert (tmp_path / "aggregates/sources/other.json").exists()
+    disabled = SOURCES.rpartition("enabled: true")
+    (tmp_path / "sources.yaml").write_text(disabled[0] + "enabled: false" + disabled[2])
+    build(tmp_path, load_sources(tmp_path / "sources.yaml"))
+    data = json.loads((tmp_path / "aggregates/overview.json").read_text())
+    assert [s["key"] for s in data["sources"]] == ["example"]
+    assert not (tmp_path / "aggregates/sources/other.json").exists()
+    assert any((tmp_path / "snapshots").rglob("other*.parquet"))
+
+
 def test_nothing_is_built_before_a_full_day(tmp_path: Path) -> None:
     (tmp_path / "sources.yaml").write_text(SOURCES)
     sources = load_sources(tmp_path / "sources.yaml")

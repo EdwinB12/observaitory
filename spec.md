@@ -230,6 +230,8 @@ Definitions must be shown on the site next to each figure. When sources count di
 
 The site is served at **https://observaitory.org** (GitHub Pages with a custom domain).
 
+**Wording.** What this spec calls a *result* is called a **finding** everywhere on the site: in headings, figures, tables, captions and each source's texts in `sources.yaml`. The pipeline keeps `result` in its code and data.
+
 ### 8.1 Pages
 | Route | Content |
 |---|---|

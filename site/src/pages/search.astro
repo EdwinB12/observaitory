@@ -32,7 +32,8 @@ import Page from "../layouts/Page.astro";
     <button id="more" class="more" type="button" hidden>Show more</button>
     <p class="note">
       Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Results are newest
-      first; a follow-up whose result also matches is counted under it. Each title links to its page on the source, where
+      first. A work posted on several sources is listed once, where it was posted first, with links to its other postings; a
+      follow-up whose result also matches is counted under it. Each title links to its page on the source, where
       its authors are named.
     </p>
   </div>
@@ -100,7 +101,7 @@ import Page from "../layouts/Page.astro";
     const rows = await index.rows(ids);
     if (mine !== run) return;
     for (const id of ids) {
-      const [title, url, day, others] = rows.get(id)!;
+      const [title, url, day, problem, postings] = rows.get(id)!;
       const info = [
         `<span>${escape(index.sourceName(id))}</span>`,
         `<span>${escape(index.fieldName(id))}</span>`,
@@ -109,9 +110,13 @@ import Page from "../layouts/Page.astro";
       if (index.isFollowUp(id)) info.push("<span>Follow-up</span>");
       const folded = hits.folded.get(id);
       if (folded) info.push(`<span>and ${plural(folded, "follow-up")}</span>`);
-      if (others.length) {
-        const names = others.map((n) => index.meta.sources[n].name).join(", ");
-        info.push(`<span class="also">Also on ${escape(names)}</span>`);
+      if (postings.length) {
+        const links = postings.map(([n, link]) => `<a href="${escape(link)}">${escape(index.meta.sources[n].name)}</a>`);
+        info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);
+      }
+      if (problem.length) {
+        const names = problem.map((n) => index.meta.sources[n].name).join(", ");
+        info.push(`<span class="also">Same problem on ${escape(names)}</span>`);
       }
       const li = document.createElement("li");
       li.innerHTML = `<a href="${escape(url)}">${await titleHtml(title)}</a><span class="info">${info.join("")}</span>`;
@@ -143,11 +148,14 @@ import Page from "../layouts/Page.astro";
     results.replaceChildren();
     const what = found.identifier ? ` with the identifier ${found.identifier}` : query ? ` for “${query}”` : "";
     const folded = [...found.folded.values()].reduce((a, b) => a + b, 0);
+    const under = [
+      ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other sources"] : []),
+      ...(folded ? [plural(folded, "follow-up")] : []),
+    ];
     status.textContent =
       found.ids.length === 0
-        ? `No contributions${what}${filtered ? " with these filters" : ""}.`
-        : `${formatCount(found.ids.length)} ${found.ids.length === 1 ? "contribution" : "contributions"}${what}` +
-          (folded ? `, and ${plural(folded, "follow-up")} under them` : "") + ".";
+        ? `No results${what}${filtered ? " with these filters" : ""}.`
+        : `${plural(found.ids.length, "result")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
     await showMore();
   }
 
@@ -196,6 +204,8 @@ import Page from "../layouts/Page.astro";
   .results :global(.katex) { font-size: 1.05em; }
   .results :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
   .results :global(.also) { color: var(--gold); }
+  .results :global(.also a) { color: var(--gold); text-decoration-color: var(--rule); }
+  .results :global(.also a:hover) { text-decoration-color: var(--gold); }
   .more {
     margin-top: 18px; font-family: var(--f-ui); font-size: 1rem; color: var(--ink); background: none;
     border: 1px solid var(--rule); border-radius: 4px; padding: 6px 14px; cursor: pointer;

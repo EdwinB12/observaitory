@@ -23,11 +23,15 @@ interface Facets {
   kind: string;
   several: string;
   foldUnder: Record<string, number>;
+  copyOf: Record<string, number>;
   days: [string, number][];
 }
 
-/** Title, link, day published, and the other sources with the same work or problem. */
-export type Row = [string, string, string, number[]];
+/**
+ * Title, link, day published, the other sources with the same problem, and, for the first
+ * posting of a work, its other postings as [source, link].
+ */
+export type Row = [string, string, string, number[], [number, string][]];
 
 export interface Filters {
   source?: string;
@@ -42,6 +46,8 @@ export interface Hits {
   ids: number[];
   /** For a listed result: how many of its follow-ups also match. */
   folded: Map<number, number>;
+  /** How many matching records are copies of a listed work, posted on another source. */
+  copies: number;
   /** The query was an identifier, looked up as such. */
   identifier: string | null;
 }
@@ -164,15 +170,15 @@ export class SearchIndex {
     return [lo, hi];
   }
 
-  private keep(id: number, f: Filters): boolean {
-    const { source, field, several, kind } = this.facets;
+  /** Source and field: checked on every posting of a work. */
+  private posting(id: number, f: Filters): boolean {
+    const { source, field } = this.facets;
     if (f.source && source[id] !== DIGITS[this.meta.sources.findIndex((s) => s.key === f.source)]) return false;
     if (f.field && field[id] !== DIGITS[this.meta.fields.findIndex((s) => s.key === f.field)]) return false;
-    if (f.several && several[id] !== "1") return false;
-    return kind[id] !== undefined;
+    return true;
   }
 
-  /** The records for a query and filters, newest first, with follow-ups folded. */
+  /** The records for a query and filters, newest first, with copies and follow-ups folded. */
   async search(query: string, filters: Filters = {}): Promise<Hits> {
     const identifier = this.identifier(query);
     let ids: number[] | null = null;
@@ -184,8 +190,19 @@ export class SearchIndex {
     }
     const [lo, hi] = this.range(filters.from, filters.to);
     if (ids === null) ids = Array.from({ length: Math.max(0, hi - lo) }, (_, i) => lo + i);
-    ids = ids.filter((id) => id >= lo && id < hi && this.keep(id, filters));
-    // A follow-up whose result is also listed is counted under it (spec.md §9).
+    // Copies of a work are listed once, under its first posting; dates and "on several
+    // sources" apply to that posting (spec.md §9).
+    const firsts = new Set<number>();
+    let copies = 0;
+    for (const id of ids) {
+      if (!this.posting(id, filters)) continue;
+      const first = this.facets.copyOf[id] ?? id;
+      if (first < lo || first >= hi || (filters.several && this.facets.several[first] !== "1")) continue;
+      if (first !== id) copies++;
+      firsts.add(first);
+    }
+    ids = [...firsts].sort((a, b) => a - b);
+    // A follow-up whose result is also listed is counted under it.
     const listed = new Set(ids);
     const folded = new Map<number, number>();
     ids = ids.filter((id) => {
@@ -194,7 +211,7 @@ export class SearchIndex {
       folded.set(top, (folded.get(top) ?? 0) + 1);
       return false;
     });
-    return { ids, folded, identifier };
+    return { ids, folded, copies, identifier };
   }
 
   isFollowUp(id: number): boolean {

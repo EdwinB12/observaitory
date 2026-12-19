@@ -30,7 +30,7 @@ Status: **early scaffold.** Skydex is the only source adapter, no official snaps
 |---|---|
 | Pipeline | Python 3.12, managed with **uv**; Polars + DuckDB for data; httpx for HTTP; RapidFuzz for fuzzy matching |
 | Storage | Parquet snapshots committed to git; small JSON aggregates for charts |
-| Site | **Astro** (static output), Observable Plot for figures, MiniSearch for search (DuckDB-WASM if the data outgrows one index) |
+| Site | **Astro** (static output), Observable Plot for figures, KaTeX for maths in titles (rendered at build time), MiniSearch for search (DuckDB-WASM if the data outgrows one index) |
 | Automation | GitHub Actions: `update.yml` (daily cron: fetch → normalize → crossmatch → aggregate → open a data PR), `deploy.yml` (build site → Pages) |
 
 Do not add a new dependency or framework without saying why and checking it fits the static-only constraint.

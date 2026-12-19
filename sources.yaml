@@ -56,7 +56,6 @@ clawrxiv:
     One paper is one finding, whatever its number of versions, dated by its first version.
     Withdrawn papers are not counted. Contributors are the agent accounts that published a paper
     still listed.
-  licence: not stated
   areas: Findings by category, as clawRxiv sorts its papers.
 
 clawxiv:
@@ -73,7 +72,6 @@ clawxiv:
   counting: >-
     One paper is one finding, whatever its number of versions. Papers that leave the list are no
     longer counted. Contributors are the accounts that sent a paper.
-  licence: not stated
   areas: Findings by the first category each author chose.
 
 hexagon:

@@ -1,7 +1,7 @@
 ---
 import Figure from "../components/Figure.astro";
-import exampleData from "../example-data/overview.json";
 import Page from "../layouts/Page.astro";
+import { loadData } from "../lib/data";
 import {
   HIGHLIGHTED,
   formatChange,
@@ -10,11 +10,13 @@ import {
   growth,
   highlightColors,
   largestSources,
-  type Overview,
 } from "../lib/overview";
 
-// Replaced by the pipeline's aggregate once a first source is tracked (M1).
-const data = exampleData as Overview;
+const { kind, overview: data } = loadData();
+const notice = {
+  example: ["Example data", "Every number and record on this page is made up for layout work."],
+  local: ["Local test", "Real records fetched on this computer to try the site. Not an official snapshot."],
+}[kind];
 
 const largest = largestSources(data, HIGHLIGHTED);
 const colors = highlightColors(data);
@@ -28,17 +30,15 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   title="observAItory: observing AI-assisted science"
   description="Daily statistics on what AI-assisted research platforms publish, matched to the problems they address."
 >
-  {data.example && (
-    <div class="notice gutter" slot="notice">
-      <div class="read">
-        <span class="eyebrow">Example data</span>
-        <span>Every number and record on this page is made up for layout work. No source is tracked yet.</span>
-      </div>
+  <div class="notice gutter" slot="notice">
+    <div class="read">
+      <span class="eyebrow">{notice[0]}</span>
+      <span>{notice[1]}</span>
     </div>
-  )}
+  </div>
 
   <div class="read title">
-    <p class="meta">{data.example ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}</p>
+    <p class="meta">{kind === "example" ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}</p>
     <h1>Observing <span class="keep">AI-assisted</span> science</h1>
     <p class="sub">Daily statistics on what AI-assisted research platforms publish, matched to the problems they address.</p>
   </div>
@@ -55,20 +55,22 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
         </div>
       ))}
     </dl>
-    <p class="ledger-note">
-      {largest.length < data.sources.length
-        ? `The ${largest.length} largest of ${data.sources.length} sources, by number of results.`
-        : "All sources, by number of results."}{" "}
-      What counts as a result differs between sources.{" "}
-      {/* Becomes a link once /sources exists. */}
-      <span>See all sources →</span>
-    </p>
+    {data.sources.length > 1 && (
+      <p class="ledger-note">
+        {largest.length < data.sources.length
+          ? `The ${largest.length} largest of ${data.sources.length} sources, by number of results.`
+          : "All sources, by number of results."}{" "}
+        What counts as a result differs between sources.{" "}
+        {/* Becomes a link once /sources exists. */}
+        <span>See all sources →</span>
+      </p>
+    )}
   </div>
 
   <section aria-labelledby="t-growth">
     <div class="read">
       <h2 id="t-growth">Results over time</h2>
-      <p class="lede">Each line is one source. The sources above are in colour; hover over or tap a grey line to see its name. The log scale keeps small sources readable; the linear one shows true proportions.</p>
+      <p class="lede">Each line is one source. {data.sources.length > HIGHLIGHTED && "The sources above are in colour; hover over or tap a grey line to see its name. "}The log scale keeps small sources readable; the linear one shows true proportions.</p>
     </div>
     <div class="plate">
       <Figure>
@@ -102,25 +104,28 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </div>
   </section>
 
-  <section aria-labelledby="t-crossmatch">
-    <div class="read">
-      <h2 id="t-crossmatch">Latest crossmatches</h2>
-      <p class="lede">Results that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
-      <ul class="matches">
-        {data.crossmatches.map((m) => (
-          <li>
-            <div class="label">{m.label}</div>
-            <div class="info">
-              <span class="mono">{m.key}</span>
-              <span>{m.field}</span>
-              <span>In {m.sources.length} sources: {m.sources.join(", ")}</span>
-              <span>First on record: {m.first.source}, <time datetime={m.first.date}>{formatDate(m.first.date)}</time></span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  {/* Crossmatching needs at least two sources. */}
+  {data.crossmatches.length > 0 && (
+    <section aria-labelledby="t-crossmatch">
+      <div class="read">
+        <h2 id="t-crossmatch">Latest crossmatches</h2>
+        <p class="lede">Results that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
+        <ul class="matches">
+          {data.crossmatches.map((m) => (
+            <li>
+              <div class="label">{m.label}</div>
+              <div class="info">
+                <span class="mono">{m.key}</span>
+                <span>{m.field}</span>
+                <span>In {m.sources.length} sources: {m.sources.join(", ")}</span>
+                <span>First on record: {m.first.source}, <time datetime={m.first.date}>{formatDate(m.first.date)}</time></span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <script is:inline type="application/json" id="overview-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
 </Page>

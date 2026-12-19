@@ -45,7 +45,6 @@ def files(
     """`board.json` and `works/<n>.json`, by path, for the active records up to `end`."""
     docs = [r for r in records if r.status == "active" and _published(r) <= end]
     by_id = {r.record_id: r for r in docs}
-    order = lambda r: (_published(r), r.record_id)  # noqa: E731
 
     # Postings of the same work are listed once, under the first (spec §9).
     first_of: dict[str, str] = {}
@@ -53,8 +52,8 @@ def files(
     for entity in entities:
         members = [by_id[rid] for rid in entity.record_ids if rid in by_id]
         if entity.kind == "work" and len(members) > 1:
-            first, *rest = sorted(members, key=order)
-            copies[first.record_id] = [r.record_id for r in sorted(rest, key=order)]
+            first, *rest = sorted(members, key=crossmatch.posted)
+            copies[first.record_id] = [r.record_id for r in sorted(rest, key=crossmatch.posted)]
             first_of.update({r.record_id: first.record_id for r in members})
 
     def top(record: Record) -> Record:
@@ -80,7 +79,7 @@ def files(
             tally = counts[n][record.source]
             tally[0] += 1
             tally[1] += record.kind == "follow_up"
-            if n not in first or order(record) < order(first[n]):
+            if n not in first or crossmatch.posted(record) < crossmatch.posted(first[n]):
                 first[n] = record
             if root.kind == "result":
                 key = first_of.get(root.record_id, root.record_id)
@@ -112,7 +111,7 @@ def files(
 
     def row(key: str, line: _Line) -> list[Any]:
         if line.steps:
-            latest = max(line.steps, key=order)
+            latest = max(line.steps, key=crossmatch.posted)
             name = key.split(":", 1)[1] if ":" in key else key
             return [name, latest.url, keys.index(latest.source), _published(latest).isoformat(),
                     len(line.steps), [], 1]  # fmt: skip

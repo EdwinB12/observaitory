@@ -242,7 +242,7 @@ Lowercase `namespace:id`. Each key a record yields has a **role**, `work` or `pr
 5. (Later) Embedding similarity of problem statements, computed in Actions and cached.
 
 ### 6.3 First on record
-For each entity, the earliest `published_at` among matched records. If a record has no `published_at`, use its first `fetched_at` and mark the date as "first seen" rather than "published".
+For each entity, the earliest `published_at` among matched records, by its full time, not only its day; a tie goes to the first record id. The front page, the source pages, the observations and the search all use this one rule. If a record has no `published_at`, use its first `fetched_at` and mark the date as "first seen" rather than "published".
 
 ## 7. Statistics
 

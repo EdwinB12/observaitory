@@ -42,6 +42,22 @@ def test_the_board_counts_sources_and_the_first_posting(tmp_path: Path) -> None:
     assert list(out) == ["board.json", "works/0.json"]
 
 
+def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> None:
+    same = {"identifiers": ["doi: 10.1234/abc"], "field": "mathematics"}
+    title = "Erdős problem #7"
+    records = [
+        at("example", "afternoon", title=title, published_at=utc(3, 18), **same),
+        at("other", "morning", title=title, published_at=utc(3, 9), **same),
+    ]
+    out = board(tmp_path, records)
+    assert out["board.json"]["problems"] == [[7, "2026-01-03", 1, [[0, 1, 0], [1, 1, 0]]]]
+    (work,) = out["works/0.json"]["7"]
+    assert (work[1], work[5]) == (
+        "https://example.org/morning",
+        [[0, "https://example.org/afternoon"]],
+    )
+
+
 def test_works_are_listed_newest_first_with_follow_ups_and_copies_folded(tmp_path: Path) -> None:
     same = {"identifiers": ["doi: 10.1234/abc"], "field": "mathematics"}
     records = [

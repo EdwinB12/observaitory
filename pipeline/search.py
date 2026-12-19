@@ -115,7 +115,8 @@ def index(
     """Build the search files for the active records published up to `end`."""
     docs = sorted(
         (r for r in records if r.status == "active" and _published(r) <= end),
-        key=lambda r: (-_published(r).toordinal(), r.record_id),
+        key=crossmatch.posted,
+        reverse=True,
     )
     number = {r.record_id: n for n, r in enumerate(docs)}
     by_id = {r.record_id: r for r in docs}

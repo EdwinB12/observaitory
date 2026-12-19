@@ -101,7 +101,13 @@ def test_withdrawn_records_are_not_searched(tmp_path: Path) -> None:
 
 def test_declared_ai_and_subfield_are_searched_but_not_unnamed_ai(tmp_path: Path) -> None:
     records = [
-        at("example", "a", subfield="Exoplanets", ai_models=["Claude Opus 4.7"]),
+        at(
+            "example",
+            "a",
+            subfield="Exoplanets",
+            ai_models=["Claude Opus 4.7"],
+            published_at=utc(2),
+        ),
         at("example", "b", ai_models=["AI, not named", "Other AI"]),
     ]
     files = index(sources(tmp_path), records, [], utc(4).date())
@@ -113,8 +119,20 @@ def test_declared_ai_and_subfield_are_searched_but_not_unnamed_ai(tmp_path: Path
 
 def test_identifiers_find_every_record_of_a_problem(tmp_path: Path) -> None:
     records = [
-        at("example", "a", identifiers=["OEIS: A393858"], field="mathematics"),
-        at("other", "b", title="A393858 has a closed form", field="mathematics"),
+        at(
+            "example",
+            "a",
+            identifiers=["OEIS: A393858"],
+            field="mathematics",
+            published_at=utc(3),
+        ),
+        at(
+            "other",
+            "b",
+            title="A393858 has a closed form",
+            field="mathematics",
+            published_at=utc(2),
+        ),
         at("other", "c", title="Unrelated", field="mathematics"),
     ]
     files = index(sources(tmp_path), records, match(records), utc(4).date())
@@ -170,7 +188,10 @@ def test_large_groups_of_words_are_split_by_their_third_letter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(search, "SPLIT_OVER", 20)
-    records = [at("example", n, title=t) for n, t in [("a", "co cobalt"), ("b", "comet code")]]
+    records = [
+        at("example", "a", title="co cobalt", published_at=utc(2)),
+        at("example", "b", title="comet code"),
+    ]
     files = index(sources(tmp_path), records, [], utc(4).date())
     assert files.files["meta.json"]["split"] == {"co": ["b", "d", "m"]}
     assert "words/co.json" in files.files and "words/com.json" in files.files
@@ -228,6 +249,17 @@ def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:
     assert rows[0][4] == []
     assert rows[1][3] == [] and rows[0][3] == []
     assert facets["several"] == "11"
+
+
+def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> None:
+    same = {"identifiers": ["doi: 10.1234/abc"], "field": "mathematics"}
+    records = [
+        at("example", "morning", published_at=utc(3, 9), **same),
+        at("other", "afternoon", published_at=utc(3, 18), **same),
+    ]
+    files = index(sources(tmp_path), records, match(records), utc(4).date())
+    assert [row[0] for row in files.files["records/0.json"]] == ["afternoon", "morning"]
+    assert files.files["facets.json"]["copyOf"] == {"0": 1}
 
 
 def test_the_data_is_chosen_as_the_site_chooses_it(tmp_path: Path) -> None:

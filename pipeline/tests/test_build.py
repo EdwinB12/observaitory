@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from pipeline.build import (
+    across_sources,
     build,
     contributors_on,
     daily_totals,
@@ -14,6 +15,8 @@ from pipeline.build import (
     source_page,
 )
 from pipeline.config import load_sources
+from pipeline.crossmatch import match
+from pipeline.records import Record
 from pipeline.store import save_run, write_snapshot
 from pipeline.tests.factory import record, utc
 
@@ -170,3 +173,73 @@ def test_the_front_page_says_when_the_data_was_fetched(tmp_path: Path) -> None:
     data = overview(sources, states, date(2026, 1, 3), fetched_at=utc(4))
     assert data is not None and data["fetchedAt"] == utc(4).isoformat()
     assert "fetchedAt" not in (overview(sources, states, date(2026, 1, 3)) or {})
+
+
+def test_across_sources_counts_copies_and_shared_problems() -> None:
+    def at(source: str, source_id: str, **changes: object) -> Record:
+        return record(
+            source_id,
+            record_id=f"{source}:{source_id}",
+            source=source,
+            source_id=source_id,
+            **changes,
+        )
+
+    sources = load_sources(Path("sources.yaml"))
+    entities = match(
+        [
+            at("hexagon", "2609.00001", published_at=utc(2)),
+            at("aixiv", "1", identifiers=["original: https://hexagonmath.org/2609.00001"]),
+            at("lefttosolve", "p", title="A000001", published_at=utc(1)),
+            at("aixiv", "2", title="On A000001", published_at=utc(3)),
+            at("palomar", "q", title="Erdős problem #5", published_at=utc(1)),
+            at("aixiv", "3", title="Erdős Problem #5", published_at=utc(1, 6)),
+        ]
+    )
+    assert across_sources("aixiv", sources, entities) == {
+        "copies": [{"source": "Hexagon", "count": 1}],
+        "sharedProblems": 2,
+        "firstOnProblems": 1,
+    }
+    assert across_sources("hexagon", sources, entities)["copies"] == [
+        {"source": "aiXiv", "count": 1}
+    ]
+    assert across_sources("skydex", sources, entities) == {
+        "copies": [],
+        "sharedProblems": 0,
+        "firstOnProblems": 0,
+    }
+
+
+def test_front_page_lists_the_latest_problems_on_two_sources() -> None:
+    def at(source: str, source_id: str, day: int, title: str) -> Record:
+        rid = f"{source}:{source_id}"
+        return record(
+            source_id,
+            record_id=rid,
+            source=source,
+            source_id=source_id,
+            title=title,
+            published_at=utc(day),
+        )
+
+    sources = load_sources(Path("sources.yaml"))
+    states = {
+        "lefttosolve": [
+            at("lefttosolve", "a", 1, "A000001"),
+            at("lefttosolve", "b", 2, "Erdős problem #7"),
+        ],
+        "aixiv": [at("aixiv", "c", 5, "A000001"), at("aixiv", "d", 3, "Erdős #7")],
+    }
+    entities = match(r for rs in states.values() for r in rs)
+    data = overview(sources, states, date(2026, 1, 6), entities=entities)
+    assert data is not None
+    assert data["crossmatchedProblems"] == 2
+    assert [m["key"] for m in data["crossmatches"]] == ["oeis:a000001", "erdos:7"]
+    assert data["crossmatches"][0] == {
+        "key": "oeis:a000001",
+        "label": "OEIS A000001",
+        "field": "Astronomy",
+        "sources": ["Left to Solve", "aiXiv"],
+        "first": {"source": "Left to Solve", "date": "2026-01-01"},
+    }

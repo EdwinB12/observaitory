@@ -100,12 +100,26 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 - Must work at phone width with no horizontal page scroll.
 - The approved visual prototype is the reference for layout: https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir
 
-## Working agreement
+## Making changes
 
-- **Every change goes through a pull request.** Never commit or push directly to `main`. Create a branch (`feat/…`, `fix/…`, `source/<name>`, `docs/…`), push it, and open a PR with `gh pr create`. Never merge a PR yourself; the maintainer merges.
-- This applies to automation too: `update.yml` commits data to a branch and opens a PR instead of pushing to `main`.
-- **Show before committing.** For anything visual or structural, present a preview or a summary of the change and wait for approval before committing.
-- Keep commits small and focused; one feature or source adapter per PR.
-- Run `ruff` and `pytest` (and `npm run build` for site changes) before proposing a commit; report failures honestly.
+- **Every change goes through a pull request.** Never commit or push directly to `main`. Create a branch first (`feat/…`, `fix/…`, `source/<name>`, `docs/…`), and keep each PR to one feature or source adapter.
+- **The maintainer merges.** Never merge a PR yourself. The one exception is the automated data PRs from `update.yml`, which auto-merge under the conditions in `spec.md` §10.
+- **Preview visual and structural changes before committing.** Show a preview or a summary and wait for approval. Other changes can be committed in small steps on a draft PR and reviewed there.
+- **The `CI` check must pass before a PR is merged** (`.github/workflows/ci.yml`, once it exists). Run `ruff`, `pytest` and, for site changes, `npm run build` locally before pushing, and report failures honestly. If you add a check to the workflow, keep the job's name `CI`, as branch protection will require that name.
+- **Every PR records the prompt that produced it**, except PRs opened by automation (daily data, weekly discovery):
+  1. Add a file to `changelog/` named `YYYY-MM-DD_HH-MM.md`, using the local date and time the PR is made (e.g. `changelog/2026-12-19_09-31.md`).
+  2. It contains the user's prompt(s) verbatim under `## Prompt`, then a short summary of the change under `## Summary`.
+  3. Include the same prompt(s) in the PR description.
+  4. This repository is public: replace secrets, personal details and unrelated pasted content with `[redacted: <reason>]`.
+  5. Commit the entry on the PR branch so it merges with the change.
 - When a source's data looks wrong or ambiguous, stop and ask rather than guessing a mapping.
 - Do not commit secrets, `.env` files or `.claude/settings.local.json`.
+
+## Commits
+
+- Work in small steps and commit each one as you go. Each commit holds one idea that a person can review on its own: an adapter with its fixtures, a page, the spec, or the changelog entry.
+- Each commit includes the tests for what it changes, and the tests pass at every commit.
+- Say what the commit does and why. Keep the first line short, and always add a body giving the reason in a few short, plain lines.
+- Push the branch and open the PR as a draft after the first commit, so the work can be followed. Mark it ready for review once `CI` passes.
+- When a change alters what the site or pipeline does, update `spec.md` in its own commit before the code, so the intended behaviour can be read first.
+- Do not rewrite commits that have been pushed. To fix an earlier step, add a new commit.

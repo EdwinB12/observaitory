@@ -22,6 +22,8 @@ class RawRecord:
     fetched_at: datetime
     withdrawn_at: datetime | None = None
     subfield: str | None = None
+    # Lines from elsewhere that may name the AI used, such as commit trailers. Never stored.
+    ai_lines: str = ""
 
 
 @dataclass(frozen=True, kw_only=True)

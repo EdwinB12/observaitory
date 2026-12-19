@@ -1,6 +1,7 @@
 """Tests against real Skydex files; see fixtures/skydex/README.md."""
 
 import json
+import subprocess
 from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import unquote
@@ -9,6 +10,8 @@ import httpx
 import pytest
 
 from pipeline.config import Source
+from pipeline.github import Repository
+from pipeline.github import added_by as read_added
 from pipeline.records import Record
 from pipeline.sources import skydex
 from pipeline.sources.base import Listing, RawRecord
@@ -48,6 +51,7 @@ class FakeGitHub:
             "exoplanets": ["tic-203332157-mid-ir-excess"],
         }
         self.authors = ["someone", "Someone", "someone-else"]
+        self.clones = 0
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
     def answer(self, request: httpx.Request) -> httpx.Response:
@@ -78,10 +82,28 @@ class FakeGitHub:
     def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
         return skydex.fetch(SOURCE, known or {}, self.client, NOW)
 
+    def added_by(self, repository: Repository, folder: str) -> dict[str, str]:
+        """Stands in for the clone: the saved log of the commits that added the files."""
+        self.clones += 1
+        assert (repository.commit, folder) == (COMMIT, "findings")
+        return read_added((FIXTURES / "added.log").read_text())
+
+
+@pytest.fixture(autouse=True)
+def no_clone(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never clone: a test that needs the commits gives them through FakeGitHub."""
+
+    def refuse(repository: Repository, folder: str) -> dict[str, str]:
+        raise AssertionError("a test tried to clone")
+
+    monkeypatch.setattr(Repository, "added_by", refuse)
+
 
 @pytest.fixture
-def github() -> FakeGitHub:
-    return FakeGitHub()
+def github(monkeypatch: pytest.MonkeyPatch) -> FakeGitHub:
+    fake = FakeGitHub()
+    monkeypatch.setattr(Repository, "added_by", lambda repo, folder: fake.added_by(repo, folder))
+    return fake
 
 
 @pytest.fixture
@@ -245,3 +267,37 @@ def test_declared_ai_comes_from_the_credit_lines_only() -> None:
     assert skydex._declared_ai({"found_by": "@x, with Muse Ember 1.1 (AI agent)"}) == [
         "AI, not named"
     ]
+
+
+def test_declared_ai_from_the_commit_that_added_the_file(records: dict[str, Record]) -> None:
+    # A later commit names another model; only the one that added the file counts.
+    assert records["fashi-zoa-465-galaxies"].ai_models == ["Claude Opus 5.5"]
+    # Its trailers name a tool and a person; only the tool is kept.
+    assert records["gaia-dr4-4046550789993469056"].ai_models == ["Claude Code"]
+    assert records["2006-rh120-2020-cd3-minimoon-returns"].ai_models == []
+
+
+def test_commits_are_read_only_when_files_change(github: FakeGitHub) -> None:
+    first = github.fetch()
+    assert github.clones == 1
+    github.fetch(dict(first.listed))
+    assert github.clones == 1
+
+
+def test_unreadable_commits_leave_the_credit_lines(
+    github: FakeGitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(repository: Repository, folder: str) -> dict[str, str]:
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(Repository, "added_by", fail)
+    listing = github.fetch()
+    assert any("commits could not be read" in warning for warning in listing.warnings)
+    assert len(listing.changed) == 8
+
+
+def test_trailers_are_read_from_the_oldest_adding_commit() -> None:
+    added = read_added((FIXTURES / "added.log").read_text())
+    assert added["findings/fashi-zoa-465-galaxies.md"].startswith("Co-Authored-By: Claude Opus 5.5")
+    assert added["findings/gaia-blackout-420.md"] == ""
+    assert "Generated with" in added["findings/gaia-dr4-4046550789993469056.md"]

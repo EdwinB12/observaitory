@@ -7,7 +7,7 @@
 #
 # Separators between parts of a name vary ("gpt-6.2-sol", "GPT 6.2 Sol"); `[-\s._]?` allows them.
 
-# Declared texts that say nothing about the AI.
+# Declared texts that say nothing about the AI: patterns, matched against a whole item.
 not_stated:
   - unknown
   - unlisted
@@ -23,6 +23,11 @@ not_stated:
   - see table
   - a model in a harness
   - unknown-runtime-id
+  - '.*\bnot (named|stated|given|disclosed|versioned)\b.*'
+  - '.*\bversions? not (named|stated)\b.*'
+  - 'no model name.*'
+  - 'generative ai'
+  - 'coding agents'
 
 # Software that sources list among the tools used but that is not AI: an item naming only these
 # is left out, not counted as an AI the list does not know.
@@ -80,9 +85,15 @@ models:
     GPT-6 Luna: {match: 'gpt[-\s._]?6[-\s._]?l+una'}
     GPT-6 Pro: {match: '(chat)?gpt[-\s._]?6[-\s._]?pro'}
     GPT-6: {match: 'gpt[-\s._]?6'}
+    GPT-5.6 Sol Pro: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol[-\s._]?pro'}
     GPT-5.6 Sol: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol'}
+    GPT-5.6 Pro: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?pro'}
+    GPT-5.6: {match: 'gpt[-\s._]?5[-\s._]6'}
+    GPT-5.2 Pro: {match: 'gpt[-\s._]?5[-\s._]2[-\s._]?pro'}
+    GPT-5.2: {match: 'gpt[-\s._]?5[-\s._]2'}
+    GPT-5: {match: 'gpt[-\s._]?5'}
     GPT-5 Codex: {match: 'gpt[-\s._]?5[-\s._]codex'}
-    OpenAI internal model (unreleased): {match: 'openai internal model \(unreleased\)'}
+    OpenAI internal model (unreleased): {match: 'openai internal model \(unreleased\)|unreleased internal openai model'}
     GPT Astra, version not stated: {match: 'astra', generic: family}
     GPT, version not stated: {match: 'gpt', generic: family}
     OpenAI, model not stated: {match: 'openai', generic: company}
@@ -131,6 +142,34 @@ models:
     Aristotle: {match: 'aristotle'}
   Axiom Math:
     AxiomProver: {match: 'axiom[-\s._]?prover'}
+  Google DeepMind:
+    AlphaProof: {match: 'alpha[-\s._]?proof'}
+    AlphaGeometry: {match: 'alpha[-\s._]?geometry([-\s._]?\d)?'}
+    AlphaFold: {match: 'alpha[-\s._]?fold([-\s._]?\d)?'}
+    AlphaTensor: {match: 'alpha[-\s._]?tensor'}
+    AlphaDev: {match: 'alpha[-\s._]?dev'}
+    AlphaQubit: {match: 'alpha[-\s._]?qubit'}
+    AlphaMissense: {match: 'alpha[-\s._]?missense'}
+    GNoME: {match: 'gnome'}
+    GraphCast: {match: 'graph[-\s._]?cast'}
+    FunSearch: {match: 'fun[-\s._]?search'}
+    AMIE: {match: 'amie'}
+  Meta:
+    Muse Spark: {match: '(meta[-\s._]?)?muse[-\s._]?spark'}
+  Microsoft:
+    MatterGen: {match: 'matter[-\s._]?gen'}
+  EvolutionaryScale:
+    ESM3: {match: 'esm[-\s._]?3'}
+  Arc Institute:
+    Evo: {match: 'evo([-\s._]?\d)?'}
+  Institute for Protein Design:
+    RFdiffusion: {match: 'rf[-\s._]?diffusion'}
+  Sakana AI:
+    The AI Scientist: {match: '(the )?ai[-\s._]?scientist'}
+  FutureHouse:
+    Robin: {match: 'robin(?= \(multi-agent\))'}
+  Math Inc:
+    Gauss: {match: 'gauss(?= \(autoformali[sz]ation)'}
   StepFun:
     Step 5 Preview: {match: 'step[-\s._]?5[-\s._]?preview'}
 

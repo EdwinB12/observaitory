@@ -178,3 +178,23 @@ palomar:
     Submitters are the GitHub accounts that own the registered repositories.
   licence: CC0 1.0
   areas: Contributions by category, from the first arXiv class of each entry.
+
+whataifound:
+  name: whataifound
+  adapter: whataifound
+  field: many
+  homepage: https://whataifound.org
+  since: 2026-07-20
+  enabled: true
+  about: >-
+    A registry of notable scientific and mathematical results that AI contributed to, chosen by its
+    editors from what was posted elsewhere, in mathematics, medicine, computer science, biology,
+    physics and other sciences.
+  counting: >-
+    One entry is one contribution, dated by the day whataifound listed it, not by the date of the
+    result itself. Corrections and regradings are not counted. Its editors choose the entries, so
+    no submitters are counted.
+  licence: CC BY 4.0
+  areas: Contributions by field, as whataifound sorts its entries.
+  ai: >-
+    whataifound gives the model or system behind each entry.

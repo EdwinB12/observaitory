@@ -25,6 +25,11 @@ FIELD_NAMES = {
     "economics": "Economics",
     "electrical_engineering": "Electrical engineering",
     "finance": "Finance",
+    "medicine": "Medicine",
+    "chemistry": "Chemistry",
+    "materials_science": "Materials science",
+    "archaeology": "Archaeology",
+    "neuroscience": "Neuroscience",
     "many": "Many fields",
 }
 

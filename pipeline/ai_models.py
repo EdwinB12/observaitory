@@ -48,7 +48,8 @@ class Name:
 @dataclass(frozen=True)
 class Catalogue:
     names: list[Name]
-    not_stated: frozenset[str]
+    # Declared texts that say nothing about the AI, as patterns matched against the whole text.
+    not_stated: re.Pattern[str] | None
     # Software that is not AI, such as Lean or Python: an item naming only these is left out.
     not_ai: re.Pattern[str] | None = None
 
@@ -81,7 +82,7 @@ def load(path: Path = CATALOGUE_FILE) -> Catalogue:
     )
     return Catalogue(
         names=names,
-        not_stated=frozenset(s.lower() for s in data.get("not_stated", [])),
+        not_stated=_whole(data.get("not_stated") or []),
         not_ai=not_ai,
     )
 
@@ -99,7 +100,7 @@ class Reader:
         kept: list[str] = []
         parts = (part for value in declared(values) for part in _LIST.split(value))
         for text in declared(parts):
-            if text.lower() in self.catalogue.not_stated:
+            if _says_nothing(self.catalogue, text):
                 continue
             spans = _spans(self.catalogue, text, free=False)
             if not spans and self.catalogue.not_ai and self.catalogue.not_ai.match(text):
@@ -138,7 +139,7 @@ def classify(catalogue: Catalogue, declared: Iterable[str]) -> Found:
     unknown = False
     for text in declared:
         text = text.strip()
-        if not text or text.lower() in catalogue.not_stated:
+        if not text or _says_nothing(catalogue, text):
             continue
         if text == NOT_NAMED:
             continue
@@ -160,6 +161,14 @@ def find_in_text(catalogue: Catalogue, text: str) -> list[str]:
     if spans:
         return list(dict.fromkeys(text[start:end] for start, end, _ in spans))
     return [NOT_NAMED] if _AI_HINT.search(text) else []
+
+
+def _whole(patterns: list[str]) -> re.Pattern[str] | None:
+    return re.compile(rf"^(?:{'|'.join(patterns)})$", re.I) if patterns else None
+
+
+def _says_nothing(catalogue: Catalogue, text: str) -> bool:
+    return bool(catalogue.not_stated and catalogue.not_stated.match(text))
 
 
 def _matches(catalogue: Catalogue, text: str, *, free: bool) -> list[Name]:

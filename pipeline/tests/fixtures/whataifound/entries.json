@@ -1,0 +1,498 @@
+[
+ {
+  "id": "2026-07-22-dinitz-garg-goemans",
+  "title": "Counterexample to the Dinitz–Garg–Goemans conjecture",
+  "claim": "[left out]",
+  "field": "computer-science",
+  "date": "2026-07-22",
+  "lab": "Independent",
+  "model": "GPT-5.6 Pro",
+  "humans": [
+   "person-1"
+  ],
+  "year_posed": 1999,
+  "verification": "formal",
+  "autonomy": "ai-led",
+  "detail": "[left out]",
+  "novelty_check": "[left out]",
+  "caveats": "[left out]",
+  "independent_checks": [
+   {
+    "who": "[left out]",
+    "url": "https://isa-afp.org/[left out]"
+   }
+  ],
+  "registrations": [
+   {
+    "registry": "mathdb",
+    "id": "316187",
+    "url": "https://mathdb.com/p/qd14437e30f4/dinitz-garg-goemans-conjecture"
+   },
+   {
+    "registry": "vibemathed",
+    "id": "dinitz-garg-goemans-unsplittable-flow",
+    "url": "https://vibemathed.com/problem/dinitz-garg-goemans-unsplittable-flow"
+   }
+  ],
+  "sources": [
+   {
+    "label": "[left out]",
+    "url": "https://x.com/[left out]",
+    "kind": "announcement"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://officechai.com/[left out]",
+    "kind": "coverage"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://isa-afp.org/[left out]",
+    "kind": "research"
+   }
+  ],
+  "discussion": [],
+  "tags": [
+   "combinatorial-optimization",
+   "network-flow",
+   "counterexample",
+   "unsplittable-flow"
+  ],
+  "added": "2026-07-24",
+  "revisions": [
+   {
+    "date": "2026-08-02",
+    "kind": "regraded",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-08-19",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-08-21",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-09-24",
+    "kind": "regraded",
+    "note": "[left out]"
+   }
+  ]
+ },
+ {
+  "id": "2026-10-12-dedekind-zeta-quasi-riemann",
+  "title": "No zeros of any Dedekind zeta function with real part above 31/32, machine-checked in Lean",
+  "claim": "[left out]",
+  "field": "mathematics",
+  "date": "2026-10-12",
+  "lab": "Axiom Math",
+  "model": "AxiomProver",
+  "humans": [
+   "person-1"
+  ],
+  "verification": "formal",
+  "autonomy": "collaborative",
+  "detail": "[left out]",
+  "novelty_check": "[left out]",
+  "caveats": "[left out]",
+  "registrations": [
+   {
+    "registry": "palomar",
+    "id": "PALOMAR-2026-10-13-000010",
+    "url": "https://palomar-registry.org/entry?id=PALOMAR-2026-10-13-000010&version=2"
+   }
+  ],
+  "sources": [
+   {
+    "label": "[left out]",
+    "url": "https://hexagonmath.org/2610.00200v2",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   }
+  ],
+  "tags": [
+   "number-theory",
+   "analytic-number-theory",
+   "zero-free-regions",
+   "lean",
+   "formalization",
+   "argument"
+  ],
+  "added": "2026-10-16",
+  "independent_checks": [],
+  "discussion": [],
+  "revisions": []
+ },
+ {
+  "id": "2026-10-06-openai-math-collection",
+  "title": "719 manuscripts in 372 result families from an unreleased OpenAI model",
+  "claim": "[left out]",
+  "field": "mathematics",
+  "date": "2026-10-06",
+  "lab": "OpenAI",
+  "model": "Unreleased internal OpenAI model, not named in the release",
+  "verification": "claimed",
+  "autonomy": "ai-led",
+  "detail": "[left out]",
+  "novelty_check": "[left out]",
+  "caveats": "[left out]",
+  "sources": [
+   {
+    "label": "[left out]",
+    "url": "https://github.com/openai/math",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/openai/math/blob/main/lean/formalization.yaml",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://openai.com/[left out]",
+    "kind": "announcement"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://agmai.org/[left out]",
+    "kind": "commentary"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://www.scientificamerican.com/[left out]",
+    "kind": "coverage"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://the-decoder.com/[left out]",
+    "kind": "coverage"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/openai/math/blob/main/history.md",
+    "kind": "announcement"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   }
+  ],
+  "discussion": [],
+  "tags": [
+   "lean",
+   "formalization",
+   "argument",
+   "number-theory",
+   "complexity-theory"
+  ],
+  "added": "2026-10-07",
+  "revisions": [
+   {
+    "date": "2026-10-12",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-10-22",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-10-26",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-11-02",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "correction",
+    "note": "[left out]"
+   }
+  ],
+  "contributors": [
+   {
+    "name": "Will Cook · plectistoolsagent",
+    "github": "wcook04",
+    "note": "Dated the outside-checks assessment and added primary checker reports; prepared with Codex."
+   }
+  ],
+  "humans": [],
+  "independent_checks": [],
+  "registrations": []
+ },
+ {
+  "id": "2026-07-19-jacobian-conjecture",
+  "title": "Counterexample to the Jacobian conjecture in dimension three",
+  "claim": "[left out]",
+  "field": "mathematics",
+  "date": "2026-07-19",
+  "lab": "Anthropic",
+  "model": "Claude Fable 5",
+  "humans": [
+   "person-1"
+  ],
+  "year_posed": 1939,
+  "verification": "formal",
+  "autonomy": "collaborative",
+  "detail": "[left out]",
+  "novelty_check": "[left out]",
+  "caveats": "[left out]",
+  "independent_checks": [
+   {
+    "who": "[left out]",
+    "url": null
+   },
+   {
+    "who": "[left out]",
+    "url": "https://news.ycombinator.com/[left out]"
+   },
+   {
+    "who": "[left out]",
+    "url": "https://arxiv.org/abs/2609.17795"
+   }
+  ],
+  "registrations": [
+   {
+    "registry": "mathdb",
+    "id": "315779",
+    "url": "https://mathdb.com/p/l6f01d8a0ee4/jacobian-conjecture"
+   },
+   {
+    "registry": "vibemathed",
+    "id": "jacobian-conjecture",
+    "url": "https://vibemathed.com/problem/jacobian-conjecture"
+   },
+   {
+    "registry": "palomar",
+    "id": "PALOMAR-2026-08-21-000006",
+    "url": "https://palomar-registry.org/entry?id=PALOMAR-2026-08-21-000006&version=1"
+   },
+   {
+    "registry": "palomar",
+    "id": "PALOMAR-2026-08-27-000013",
+    "url": "https://palomar-registry.org/entry?id=PALOMAR-2026-08-27-000013&version=1"
+   }
+  ],
+  "sources": [
+   {
+    "label": "[left out]",
+    "url": "https://jacobianfun.org/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://www.ulam.ai/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://alexisgallagher.com/[left out]",
+    "kind": "commentary"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://news.ycombinator.com/[left out]",
+    "kind": "commentary"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://arxiv.org/abs/2609.05746",
+    "kind": "challenge"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://arxiv.org/abs/2609.17795",
+    "kind": "commentary"
+   }
+  ],
+  "tags": [
+   "algebraic-geometry",
+   "counterexample",
+   "polynomial-maps"
+  ],
+  "added": "2026-07-20",
+  "revisions": [
+   {
+    "date": "2026-08-19",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-08-21",
+    "kind": "correction",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-08-25",
+    "kind": "check",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-08-31",
+    "kind": "check",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-09-14",
+    "kind": "challenge",
+    "note": "[left out]"
+   },
+   {
+    "date": "2026-10-27",
+    "kind": "check",
+    "note": "[left out]"
+   }
+  ],
+  "discussion": []
+ },
+ {
+  "id": "2026-01-erdos-728",
+  "title": "Erdős problem #728 resolved and formalized in Lean",
+  "claim": "[left out]",
+  "field": "mathematics",
+  "date": "2026-01-13",
+  "lab": "OpenAI / Harmonic",
+  "model": "GPT-5.2 Pro + Aristotle",
+  "verification": "formal",
+  "autonomy": "autonomous",
+  "detail": "[left out]",
+  "novelty_check": "[left out]",
+  "caveats": "[left out]",
+  "independent_checks": [
+   {
+    "who": "[left out]",
+    "url": "https://arxiv.org/abs/2601.07421"
+   },
+   {
+    "who": "[left out]",
+    "url": "https://github.com/[left out]"
+   }
+  ],
+  "sources": [
+   {
+    "label": "[left out]",
+    "url": "https://arxiv.org/abs/2601.07421",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://github.com/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://the-decoder.com/[left out]",
+    "kind": "coverage"
+   }
+  ],
+  "tags": [
+   "number-theory",
+   "erdos",
+   "lean",
+   "formalization"
+  ],
+  "added": "2026-07-20",
+  "registrations": [
+   {
+    "registry": "mathdb",
+    "id": "315787",
+    "url": "https://mathdb.com/p/q7169610ded9/erdos-problem-728"
+   }
+  ],
+  "revisions": [
+   {
+    "date": "2026-08-21",
+    "kind": "correction",
+    "note": "[left out]"
+   }
+  ],
+  "humans": [],
+  "discussion": []
+ },
+ {
+  "id": "2020-02-20-halicin",
+  "title": "Halicin, an antibiotic found by a neural network screening a compound library",
+  "claim": "[left out]",
+  "field": "medicine",
+  "date": "2020-02-20",
+  "lab": "MIT / Broad Institute",
+  "model": "Directed message-passing graph neural network (Chemprop)",
+  "humans": [
+   "person-1"
+  ],
+  "verification": "peer-reviewed",
+  "autonomy": "search-scaffold",
+  "detail": "[left out]",
+  "novelty_check": "[left out]",
+  "caveats": "[left out]",
+  "independent_checks": [
+   {
+    "who": "[left out]",
+    "url": "https://doi.org/10.3390/antibiotics10121480"
+   },
+   {
+    "who": "[left out]",
+    "url": "https://doi.org/10.1097/corr.0000000000002251"
+   }
+  ],
+  "sources": [
+   {
+    "label": "[left out]",
+    "url": "https://www.cell.com/[left out]",
+    "kind": "research"
+   },
+   {
+    "label": "[left out]",
+    "url": "https://news.mit.edu/[left out]",
+    "kind": "announcement"
+   }
+  ],
+  "discussion": [],
+  "tags": [
+   "antibiotics",
+   "drug-repurposing",
+   "graph-neural-network"
+  ],
+  "added": "2026-07-29",
+  "revisions": [
+   {
+    "date": "2026-09-24",
+    "kind": "check",
+    "note": "[left out]"
+   }
+  ],
+  "registrations": []
+ }
+]

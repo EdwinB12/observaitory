@@ -1,0 +1,38 @@
+{
+ "findings": {
+  "gaia-blackout-420": {
+   "at": "2026-12-09T04:55:06Z",
+   "sha": "6e2aa6b"
+  },
+  "fashi-zoa-465-galaxies": {
+   "at": "2026-12-09T16:30:39Z",
+   "sha": "23e903c"
+  },
+  "elg-2-j141627": {
+   "at": "2026-12-10T11:45:28Z",
+   "sha": "a65bde0"
+  },
+  "gaia-dr4-4046550789993469056": {
+   "at": "2026-12-11T16:27:55Z",
+   "sha": "c1b7cfc"
+  },
+  "2006-rh120-2020-cd3-minimoon-returns": {
+   "at": "2026-12-14T23:38:24Z",
+   "sha": "31748bb"
+  },
+  "jwst-hst-muse-cool-j0335-1927": {
+   "at": "2026-12-16T21:03:34Z",
+   "sha": "03aae54"
+  },
+  "tic-203332157-mid-ir-excess": {
+   "at": "2026-12-13T21:45:38Z",
+   "sha": "86b8da3"
+  }
+ },
+ "followups": {
+  "2006-rh120-2020-cd3-minimoon-returns/capture-frame-check": {
+   "at": "2026-12-15T05:23:59Z",
+   "sha": "06ab5ff"
+  }
+ }
+}

@@ -33,19 +33,20 @@ const facts = [
   ...(latestContributors ? [[formatCount(latestContributors.count), "submitters"]] : []),
   ...(before ? [[formatChange(newContributors), "submitters in 7 days"]] : []),
 ];
-// A long list of areas is cut to the largest, with the rest on one line, so the figure stays short.
+// A long list of categories is cut to the largest, with the rest on one line, so the figure stays short.
 const AREAS_SHOWN = 20;
 const areas =
   page.subfields.length > AREAS_SHOWN
     ? [
         ...page.subfields.slice(0, AREAS_SHOWN - 1),
         {
-          name: `${page.subfields.length - AREAS_SHOWN + 1} other areas`,
+          name: `${page.subfields.length - AREAS_SHOWN + 1} other categories`,
           count: page.subfields.slice(AREAS_SHOWN - 1).reduce((sum, s) => sum + s.count, 0),
         },
       ]
     : page.subfields;
-const largestArea = Math.max(...areas.map((s) => s.count));
+const noCategory = page.withoutCategory ?? 0;
+const largestArea = Math.max(...areas.map((s) => s.count), noCategory);
 const areasFigure = page.contributors.length > 0 ? 3 : 2;
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
@@ -69,7 +70,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
 
   <section aria-labelledby="t-daily">
     <div class="read">
-      <h2 id="t-daily">Published each day</h2>
+      <h2 id="t-daily">Contributions each day</h2>
       <p class="lede">
         The first contribution appeared on {formatDate(page.dates[0])}.
       </p>
@@ -77,10 +78,10 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     <div class="plate">
       <Figure number={1} example={example}>
         <div slot="content">
-          <div id="daily" role="img" aria-label={`Contributions${page.followUps > 0 ? ", and the follow-ups among them," : ""} published each day, with a 3-day average, from ${formatDate(page.dates[0])} to ${formatDate(page.snapshot)}.`}></div>
+          <div id="daily" role="img" aria-label={`New contributions${page.followUps > 0 ? ", and the follow-ups among them," : ""} each day, with a 3-day average, from ${formatDate(page.dates[0])} to ${formatDate(page.snapshot)}.`}></div>
           <noscript>The figure needs JavaScript.</noscript>
         </div>
-        Contributions published each day{page.followUps > 0 && ", with the follow-ups among them below"}. The gold line is the average of each day and the two before it.{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}
+        New contributions each day{page.followUps > 0 && ", with the follow-ups among them below"}. The gold line is the average of each day and the two before it.{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}
       </Figure>
       {page.events.length > 0 && (
         <ol id="events">
@@ -98,7 +99,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {page.contributors.length > 0 && (
           <Figure number={2} example={example}>
             <div slot="content" id="contributors" role="img" aria-label={`Number of submitters over time, reaching ${formatCount(latestContributors!.count)}.`}></div>
-            Submitters so far, counted by account.
+            Number of submitters so far.
           </Figure>
         )}
         {page.subfields.length > 0 && (
@@ -110,8 +111,14 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
                   <dd><i style={`width:${(count / largestArea) * 100}%`}></i><span>{formatCount(count)}</span></dd>
                 </div>
               ))}
+              {noCategory > 0 && (
+                <div class="none">
+                  <dt>No category</dt>
+                  <dd><i style={`width:${(noCategory / largestArea) * 100}%`}></i><span>{formatCount(noCategory)}</span></dd>
+                </div>
+              )}
             </dl>
-            {page.areas ?? "Contributions by area."}
+            {page.areas ?? "Contributions by category."}{page.followUps > 0 && " Follow-ups take the category of what they follow up."}{noCategory > 0 && ` "No category": none given by ${page.name}${page.followUps > 0 ? ", or following a withdrawn contribution" : ""}.`}
           </Figure>
         )}
       </div>
@@ -179,6 +186,9 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   .areas div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 10px; align-items: center; }
   .areas dd { display: flex; align-items: center; gap: 8px; margin: 0; padding-right: 3rem; color: var(--muted); }
   .areas i { flex: none; height: 16px; border-radius: 2px; background: var(--ink); opacity: 0.55; }
+  /* Set apart below a hairline, in a muted colour. */
+  .areas .none { padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); }
+  .areas .none i { background: var(--muted); }
   .areas span { font-variant-numeric: tabular-nums lining-nums; }
 
   .latest { margin: 24px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }

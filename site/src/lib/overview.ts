@@ -52,6 +52,8 @@ export interface SourcePage {
   followUps: number;
   contributors: { date: string; count: number }[];
   subfields: { name: string; count: number }[];
+  /** Contributions with no category, even from what they follow up: a bar of their own. */
+  withoutCategory?: number;
   latest: { title: string; url: string; date: string; followUps: number }[];
 }
 

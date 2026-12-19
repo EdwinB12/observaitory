@@ -49,8 +49,9 @@ _WORD = re.compile(r"[^\W_]+")
 
 def fold(text: str) -> str:
     """Lower case, with accents removed: "Erdős" becomes "erdos"."""
-    text = unicodedata.normalize("NFKD", text.lower())
-    text = "".join(c for c in text if not unicodedata.combining(c))
+    # Lower case comes last: "𝔽" has none of its own, and only becomes "F" once normalised.
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c)).lower()
     return "".join(LETTERS.get(c, c) for c in text)
 
 
@@ -93,17 +94,18 @@ class Files:
     files: dict[str, Any]
 
     def write(self, out: Path) -> None:
-        """Write every file, then remove the ones left from an earlier index.
+        """Remove the files left from an earlier index, then write every file.
 
-        Files are overwritten in place rather than the folder replaced: a running dev server
-        can lose track of files that are deleted and written again at once."""
+        In that order, as on a Mac `Op.json` and `op.json` are the same file. Files are
+        overwritten in place rather than the folder replaced: a running dev server can lose
+        track of files that are deleted and written again at once."""
+        for old in list(out.rglob("*.json")) if out.exists() else []:
+            if old.relative_to(out).as_posix() not in self.files:
+                old.unlink()
         for path, data in self.files.items():
             target = out / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
-        for old in out.rglob("*.json") if out.exists() else []:
-            if old.relative_to(out).as_posix() not in self.files:
-                old.unlink()
 
 
 def index(

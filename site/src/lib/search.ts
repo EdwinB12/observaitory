@@ -4,6 +4,8 @@
  * Words are read with the same rules as the pipeline; its stop words and letters come in meta.json.
  */
 
+import { fold } from "./fold";
+
 export interface Meta {
   count: number;
   until: string;
@@ -122,8 +124,7 @@ export class SearchIndex {
   }
 
   fold(text: string): string {
-    const plain = text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
-    return [...plain].map((c) => this.meta.letters[c] ?? c).join("");
+    return fold(text, this.meta.letters);
   }
 
   words(text: string): string[] {

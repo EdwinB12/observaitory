@@ -255,21 +255,26 @@ def test_declared_ai_counts_models_and_tools_per_contribution() -> None:
         record("c", ai_models=["Other AI"]),
         record("d", ai_models=["AI, not named"]),
         record("e"),
+        record("f", ai_models=["codex"]),
     ]
     found = declared_ai(records, catalogue)
     assert found == {
-        "total": 5,
-        "stated": 3,
+        "total": 6,
+        "stated": 4,
         "models": [
             {"name": "Claude Opus 5.5", "company": "Anthropic", "count": 2},
             {"name": "GPT-6.2 Sol", "company": "OpenAI", "count": 1},
         ],
         "tools": [
+            {"name": "Codex", "company": "OpenAI", "count": 2},
             {"name": "Claude Code", "company": "Anthropic", "count": 1},
-            {"name": "Codex", "company": "OpenAI", "count": 1},
         ],
         "other": 1,
+        # d says AI was used without naming it; f names only a tool.
         "noModel": 2,
-        "noTool": 3,
+        # c names an AI we do not know, d an unnamed one: neither names a tool.
+        "noTool": 2,
+        # e mentions no AI.
+        "noAi": 1,
     }
     assert declared_ai([record("e")], catalogue) is None

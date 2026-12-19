@@ -307,10 +307,11 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
     """Contributions by the models and tools they name (spec §7.1), or None if none names any.
 
     A contribution naming two counts for each. One naming an AI the list does not know counts as
-    "Other" among the models."""
+    "Other" among the models. Of those naming no model (or tool), some still say AI was used
+    (`noModel`, `noTool`) and the rest mention no AI at all (`noAi`)."""
     models: Counter[tuple[str, str]] = Counter()
     tools: Counter[tuple[str, str]] = Counter()
-    no_model = no_tool = other = total = stated = 0
+    no_model = no_tool = no_ai = other = total = stated = 0
     for record in records:
         total += 1
         found = ai_models.classify(catalogue, record.ai_models or [])
@@ -319,8 +320,12 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
         models.update((n.name, n.company) for n in found.names if n.kind == "model")
         tools.update((n.name, n.company) for n in found.names if n.kind == "tool")
         other += found.unknown
-        no_model += "model" not in kinds and not found.unknown
-        no_tool += "tool" not in kinds
+        mentioned = (
+            bool(found.names) or found.unknown or ai_models.NOT_NAMED in (record.ai_models or [])
+        )
+        no_ai += not mentioned
+        no_model += mentioned and "model" not in kinds and not found.unknown
+        no_tool += mentioned and "tool" not in kinds
     if not models and not tools and not other:
         return None
 
@@ -338,6 +343,7 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
         "other": other,
         "noModel": no_model,
         "noTool": no_tool,
+        "noAi": no_ai,
     }
 
 

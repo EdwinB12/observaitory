@@ -120,3 +120,13 @@ def test_phrases_that_name_nothing_are_not_stated(catalogue: Catalogue) -> None:
         "OpenAI"
     ]
     assert reader.unknown == {}
+
+
+def test_phrases_saying_an_ai_was_used_give_ai_not_named() -> None:
+    reader = ai_models.Reader(ai_models.load())
+    assert reader.fields(["not named in the release"]) == ["AI, not named"]
+    assert reader.fields(["version not stated"]) == ["AI, not named"]
+    # Saying nothing is not saying that an AI was used.
+    assert reader.fields(["not stated"]) == []
+    assert reader.fields(["unknown"]) == []
+    assert reader.unknown == {}

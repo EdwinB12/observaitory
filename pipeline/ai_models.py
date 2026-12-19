@@ -50,6 +50,8 @@ class Catalogue:
     names: list[Name]
     # Declared texts that say nothing about the AI, as patterns matched against the whole text.
     not_stated: re.Pattern[str] | None
+    # Declared texts that say an AI was used without naming it ("version not stated").
+    not_named: re.Pattern[str] | None = None
     # Software that is not AI, such as Lean or Python: an item naming only these is left out.
     not_ai: re.Pattern[str] | None = None
 
@@ -83,6 +85,7 @@ def load(path: Path = CATALOGUE_FILE) -> Catalogue:
     return Catalogue(
         names=names,
         not_stated=_whole(data.get("not_stated") or []),
+        not_named=_whole(data.get("not_named") or []),
         not_ai=not_ai,
     )
 
@@ -98,9 +101,13 @@ class Reader:
     def fields(self, values: Iterable[object]) -> list[str]:
         """The names in fields that only name the AI, such as a model field."""
         kept: list[str] = []
+        unnamed = False
         parts = (part for value in declared(values) for part in _LIST.split(value))
         for text in declared(parts):
             if _says_nothing(self.catalogue, text):
+                continue
+            if self.catalogue.not_named and self.catalogue.not_named.match(text):
+                unnamed = True
                 continue
             spans = _spans(self.catalogue, text, free=False)
             if not spans and self.catalogue.not_ai and self.catalogue.not_ai.match(text):
@@ -110,7 +117,7 @@ class Reader:
             for name in [text[start:end] for start, end, _ in spans] or [OTHER]:
                 if name not in kept:
                     kept.append(name)
-        return kept
+        return kept or ([NOT_NAMED] if unnamed else [])
 
     def text(self, text: str) -> list[str]:
         """The names in free text that may also name people."""

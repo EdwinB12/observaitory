@@ -55,6 +55,7 @@ class FakeAdapter:
     def __init__(self, **content: str) -> None:
         self.content = content
         self.extra: dict[str, str | None] = {}
+        self.unknown_ai: dict[str, int] = {}
 
     def fetch(
         self, source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
@@ -67,7 +68,12 @@ class FakeAdapter:
             for key, version in self.content.items()
             if known.get(f"example:{key}") != version
         ]
-        return Listing(listed=listed | self.extra, changed=changed, warnings=["look at this"])
+        return Listing(
+            listed=listed | self.extra,
+            changed=changed,
+            warnings=["look at this"],
+            unknown_ai=self.unknown_ai,
+        )
 
     def to_records(self, source: Source, raw: RawRecord) -> Iterator[Record]:
         yield record(raw.source_id, fingerprint=raw.fingerprint, fetched_at=raw.fetched_at)
@@ -123,3 +129,24 @@ def test_the_summary_gives_each_source_before_and_after(
     failed = json.loads(summary.read_text())["example"]
     assert (failed["before"], failed["after"], failed["changed"]) == (1, 1, 0)
     assert "do not match" in failed["error"]
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_unknown_ai_names_are_listed_by_local_runs_only(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], local: bool
+) -> None:
+    adapter = FakeAdapter(a="v1")
+    adapter.unknown_ai = {"grace": 2, "codex (account-9)": 1}
+    sources = write(tmp_path, SOURCE.format(enabled="true"))
+    assert (
+        main(["--all", *(["--local"] if local else [])], sources, tmp_path, {"example": adapter})
+        == 0
+    )
+    out = capsys.readouterr()
+    assert "2 declared AI names are not in ai_models.yaml" in out.err
+    assert "saved in" in out.out and "ai-names-unknown" not in out.out
+    listed = tmp_path / "local-data" / "ai-names-unknown" / "example.json"
+    assert listed.exists() == local
+    assert not (tmp_path / "data" / "ai-names-unknown").exists()
+    if local:
+        assert json.loads(listed.read_text()) == {"grace": 2, "codex (account-9)": 1}

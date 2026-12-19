@@ -21,8 +21,8 @@ A collection of mathematics manuscripts written by an unreleased internal OpenAI
 
 - **Manuscripts** each have a folder `preprints/<Title>-<Month>-<Day>-<Year>/` with a PDF, sources and a README. The date in the name is when it was written, not when it was published.
 - **Families** group "a principal result, companion arguments, consequences, or alternative proofs". Their numbers stay, but their contents can change: family 379 was one manuscript, "VP and VNP are different", on 24 November, and seven manuscripts on "Euclidean tensor geometry" the next day.
-- **Versions.** A new version is a new folder with a new date; its README has a version note linking to the previous folder, which stays.
-- **Withdrawn** manuscripts keep their folder, with a withdrawal notice as README. Three were withdrawn on 7 October, before the first release, and were never listed.
+- **Versions.** A new version is a new folder with a new date; its README has a version note linking to the previous folder, which stays. 27 manuscripts were listed in a first version on 6 October and replaced by a new one on 8 October.
+- **Withdrawn** manuscripts keep their folder, with a withdrawal notice as README. Three were listed in the first release, on 6 October, and dropped from the list on 8 October.
 - **Subsumed** manuscripts leave the list: "VP and VNP are different" was listed on 24 November and replaced by family 379's new manuscripts the next day.
 
 ## What we count
@@ -32,10 +32,11 @@ A collection of mathematics manuscripts written by an unreleased internal OpenAI
 - Not stored: whether a manuscript has a Lean formalization (a stage of verification), and the reasons for withdrawals.
 
 ## Dates
-- The repository has 19 commits: an initial one and one per release, each merged to `main` through a pull request. A manuscript is published when the release that first lists it in `CONTENTS.md` reaches `main`.
-- Manuscripts by first release (UTC): 8 Oct 719, 26 Oct 2, 24 Nov 1 (later subsumed), 25 Nov 9, 5 Dec 6, 12 Dec 12, 15 Dec 4.
+- The repository has 19 commits. The initial commit is the first release; each later release is one commit, merged to `main` through a pull request. A manuscript is dated by the commit that first lists it in `CONTENTS.md`. That commit is public on a branch of the repository from the start, and was merged minutes later in the releases we looked at.
+- The first release is the initial commit, on 6 October 2026 at 21:58 UTC, which listed 722 manuscripts.
+- Manuscripts by first release (UTC): 6 Oct 722 (3 withdrawn on 8 Oct), 26 Oct 2, 24 Nov 1 (later subsumed), 25 Nov 9, 5 Dec 6, 12 Dec 12, 15 Dec 4.
 - Some manuscripts are dated in September in their folder names. The repository was created on 6 October; we found no earlier public release.
-- The first run reads `CONTENTS.md` at each release once; after that, the history is not needed.
+- The first run reads `CONTENTS.md` at each release once, and records the manuscripts withdrawn before it as withdrawn. After that, the history is only read when something is new or gone. A first run cannot record a manuscript that was listed and has since left without a withdrawal notice ("VP and VNP are different"), so it is not counted on the day it was listed.
 
 ## How to fetch
 Each day: `CONTENTS.md` (the list), `overview.tex` (the subject of each family) and the folder list of `preprints/` (one tree request), plus the README of each new folder, to follow its version note. About four requests a day.

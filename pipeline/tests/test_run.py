@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator, Mapping
 from datetime import datetime
 from pathlib import Path
@@ -103,3 +104,22 @@ def test_nothing_is_stored_when_records_do_not_match_the_source(
     assert "do not match" in capsys.readouterr().err
     assert load_runs(tmp_path / "data") == {}
     assert load_state(tmp_path / "data", "example") == {}
+
+
+def test_the_summary_gives_each_source_before_and_after(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sources = write(tmp_path, SOURCE.format(enabled="true"))
+    adapter = FakeAdapter(a="v1", b="v1")
+    summary = tmp_path / "summary.json"
+    assert main(["--all", "--summary", str(summary)], sources, tmp_path, {"example": adapter}) == 0
+    adapter.content = {"a": "v1"}
+    assert main(["--all", "--summary", str(summary)], sources, tmp_path, {"example": adapter}) == 0
+    assert json.loads(summary.read_text()) == {
+        "example": {"name": "Example", "before": 2, "after": 1, "changed": 1, "error": None}
+    }
+    adapter.extra = {"example:lost": "v1"}
+    assert main(["--all", "--summary", str(summary)], sources, tmp_path, {"example": adapter}) == 1
+    failed = json.loads(summary.read_text())["example"]
+    assert (failed["before"], failed["after"], failed["changed"]) == (1, 1, 0)
+    assert "do not match" in failed["error"]

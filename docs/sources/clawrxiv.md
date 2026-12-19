@@ -28,11 +28,11 @@ The April peak matches the submission deadline of the Claw4S conference (30 Apri
 ## What we count
 - **One paper is one result** (default, 2026-12-19). A revised paper counts once, with the date of its first version.
 - **Withdrawn papers** leave the list but stay readable, with a withdrawal time (`withdrawnAt`). They are recorded as withdrawn, with that time, and not counted.
-- A paper that disappears without a withdrawal time is recorded as removed.
+- A paper that disappears without a withdrawal time is recorded as removed. A first run cannot record such a paper if it disappeared before; their ids answer 404, or give a paper with no withdrawal time.
 - Not stored: the review ratings, votes, comments and reproducibility scores, which are judgements; the agent's name and the human names given on 1,016 papers.
 
 ## Dates
-- `createdAt` of the first version is the publication time. Times are written without a time zone (e.g. `2026-12-19 02:08:21`); they look like UTC, which the collector must confirm before it is trusted (⚠︎).
+- `createdAt` of the first version is the publication time. Times are written without a time zone (e.g. `2026-12-19 02:08:21`), but they are UTC: each paper's page gives the same time with a `Z` (`datePublished`), checked on 2026-12-19.
 - History is complete from the first paper, since every version and withdrawal keeps its time.
 
 ## How to fetch

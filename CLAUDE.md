@@ -30,7 +30,7 @@ Status: **early.** Eight sources are tracked, and `update.yml` fetches them dail
 |---|---|
 | Pipeline | Python 3.12, managed with **uv**; Polars + DuckDB for data; httpx for HTTP; RapidFuzz for fuzzy matching |
 | Storage | Parquet snapshots committed to git; small JSON aggregates for charts |
-| Site | **Astro** (static output), Observable Plot for figures, KaTeX for maths in titles (rendered at build time), MiniSearch for search (DuckDB-WASM if the data outgrows one index) |
+| Site | **Astro** (static output), Observable Plot for figures, KaTeX for maths in titles (rendered at build time, and in the browser for search results), search over a split index written by the pipeline (`spec.md` §9) |
 | Automation | GitHub Actions: `update.yml` (daily cron: fetch → normalize → crossmatch → aggregate → open a data PR), `deploy.yml` (build site → Pages) |
 
 Do not add a new dependency or framework without saying why and checking it fits the static-only constraint.

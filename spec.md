@@ -280,7 +280,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | Route | Content |
 |---|---|
 | `/` | Overview: the snapshot's date, when the data was last fetched and that it updates daily; the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, highlights chosen per source and left out when a source has no data for them (Skydex: its number of contributors; Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5), hidden when the page opens, that a switch shows titled vertically on the chart (on narrow screens: numbers, with the list below); every source is a thick line in its own colour, named at its end (names that would overlap are spread apart, with a short leader to their line; on narrow screens, a key under the figure names them instead), with the colours of the five sources above matching their cells; colours repeat beyond eight sources, and the names tell the lines apart; a caption, like every other figure); the latest crossmatches, as a list of the 8 problems most recently addressed by a second source, newest first: problem, key, field, sources in order of first appearance, and which source was first on record, with a count of all problems on two or more sources. A breakdown by field is left out for now. |
-| `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
+| `/search` | Search box, filters (source, field, date range, on several sources), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
 | `/sources` | First of a row of tabs, "All sources", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, contributions, change over 1 and 7 days, submitters (a dash where the source gives none), date of the first contribution, sorted by that date, oldest first. Access method and health come later. |
 | `/sources/<source>` | One source: what it is, with a link; a bar of key numbers (contributions, follow-ups included; change over 1 and 7 days; withdrawn; how many of the contributions are follow-ups; contributors; new contributors in 7 days), on one line where the screen allows; Figure 1, headed "Contributions each day": all new contributions each day and, below, the follow-ups among them, as bars, each with a centred 3-day average (the day before, the day itself and the day after, so a busy day peaks on that day; the line starts a day after the first bar and ends a day before the last), with the AI news events (§5.5) from the source's first day on and the last one before it, always shown, titled on the chart (on narrow screens: numbers, with the list below); two smaller figures, contributors over time and contributions by **category** (the source's own grouping; the site never says "area"), where a follow-up without a category of its own takes the category of what it follows up, and every contribution still without one (none given by the source, or following a withdrawn contribution) is in a "No category" bar, so the figure adds up to the total; each source's caption says how its categories are sorted (a source with more than 20 categories shows its 19 largest and the rest on one line), side by side with one height; "Across sources", shown only when the source has crossmatches: how many of its contributions are also listed on each other tracked source (same work, §6), and how many problems it shares with other sources and was first on record for (same problem); "Declared AI" (§7.1), shown only when the source declares any: contributions by model and by tool, side by side, largest first, each bar marked with its company, with "Other", "No model named" (or "No tool named") and "No AI stated" as muted bars, and a caption saying where the source declares it; the 10 latest results, with any TeX in their titles (`$…$`) set as maths at build time; "What is counted", with the last fetch, the credit and the licence. Anything a source has no data for is left out. |
@@ -295,16 +295,27 @@ Every page carries Open Graph and Twitter card tags (`og:title`, `og:description
 
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.
-- Search index loaded lazily on `/search`; under 5 MB compressed in v1. Above that, switch to DuckDB-WASM over Parquet with HTTP range requests.
+- Search: a query transfers under 1 MB compressed (typically a few hundred KB), however large the data grows (§9).
 - Lighthouse accessibility score ≥ 95.
 
 ## 9. Search
 
-- Index built by `pipeline/build.py` into `site/public/data/search/`.
-- Indexed fields: title, identifiers, source, field, subfield, models.
-- Stored fields for display: title, url, source, field, published_at, entity key, number of sources.
-- Identifier queries (`A393858`, `erdos 548`, a DOI) resolve directly to the matching `/problem/<key>` page.
-- Tech: MiniSearch in v1; DuckDB-WASM if the budget in §8.3 is exceeded.
+Decided 2026-12-19. A single MiniSearch index of every record measured about 6 MB compressed for 101,637 records, over budget and growing by about 3,000 records a week, so the index is split into small files and a query fetches only the ones it needs. No search library is used.
+
+- **What is searched:** every active record, results and follow-ups, from enabled sources, up to the last full day. Words come from the title, the subfield and the declared AI. Identifiers come from the canonical keys of §6.1 (not title keys), and from the key and aliases of every work or problem the record belongs to, so an identifier finds every record of that problem, across sources.
+- **Words:** letters folded to plain Latin (Erdős → erdos), lower case, split on anything not a letter or digit; words of one character and a short list of common English words (the, of, and…) are left out. The pipeline and the page use the same rules.
+- **Queries:** every word must match, each as the start of a word ("erdo" finds "Erdős"); there is no typo tolerance. A query that is an identifier (`A393858`, `erdos 548`, a DOI, an arXiv id, `oeis:A393858`) is looked up as that identifier only.
+- **Order:** newest first, by `published_at`. A follow-up whose result also matches is folded under that result ("and N follow-ups"), so a proof's many steps do not fill the list.
+- **Results show:** the title (TeX rendered), source, field, date, whether it is a follow-up, and the other sources that have the same work or problem; the title links to the source.
+- **Filters:** source, field, date range, and "on several sources" (the record shares a work or problem with another source). Query and filters are kept in the URL hash.
+- **Files,** written by `python -m pipeline.search` into `site/public/data/search/` (ignored by git, rebuilt before each site build, never committed to `data/`):
+  - `meta.json`: sources, fields, record count, how the word files are split;
+  - `facets.json`: for every record, in order, its source, field, kind, the result it folds under and whether it is on several sources, and the first record of each day;
+  - `words/<prefix>.json`: each word with the records it is in, grouped by its first two characters, or three when a group is over 150 KB;
+  - `keys/<nn>.json`: identifiers with their records, grouped by a hash of the identifier;
+  - `records/<n>.json`: the shown fields, 1,000 records a file.
+- Records are numbered newest first, so a record list in id order is already sorted by date, and a date range is a range of ids.
+- Without search files (example data, or before the first build) the page says that search needs real records.
 
 ## 10. Automation and hosting
 

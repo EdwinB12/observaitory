@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from pipeline import github
 from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import lefttosolve
@@ -22,6 +23,7 @@ SOURCE = Source(
     homepage="https://lefttosolve.com",
     enabled=True,
 )
+REDUCTION = "Erdos940.erdos_940.variants.three_powerful"
 STEP = "Erdos559.erdos_559.variants.draganic_petrova.R2.H2.R2.H2"
 OPEN_STEP = "Erdos99.erdos_99.R3.H3.R1.H2.R2.H1"
 
@@ -36,6 +38,10 @@ class FakeLeftToSolve:
 
     def answer(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
+        if str(request.url) == github.GRAPHQL:
+            assert request.headers["Authorization"] == "Bearer test-token"
+            assert b"number: 34621" in request.content
+            return httpx.Response(200, text=(FIXTURES / "pull_requests.json").read_text())
         assert str(request.url) == lefttosolve.SOLVED
         return httpx.Response(200, json=self.data)
 
@@ -44,7 +50,8 @@ class FakeLeftToSolve:
 
 
 @pytest.fixture
-def site() -> FakeLeftToSolve:
+def site(monkeypatch: pytest.MonkeyPatch) -> FakeLeftToSolve:
+    monkeypatch.setenv("GITHUB_TOKEN", "test-token")
     return FakeLeftToSolve()
 
 
@@ -54,9 +61,10 @@ def records(listing: Listing) -> dict[str, Record]:
 
 def test_every_proof_is_listed_from_one_request(site: FakeLeftToSolve) -> None:
     listing = site.fetch()
-    assert len(listing.listed) == 8
-    assert len(listing.changed) == 8
-    assert len(site.requests) == 1
+    assert len(listing.listed) == 9
+    assert len(listing.changed) == 9
+    # The list, and one query for the pull request of the one reduction.
+    assert len(site.requests) == 2
 
 
 def test_proof_becomes_a_result(site: FakeLeftToSolve) -> None:
@@ -121,7 +129,8 @@ def test_a_proof_ending_like_a_step_stays_itself() -> None:
 
 def test_nothing_about_people_or_reviews_is_kept(site: FakeLeftToSolve) -> None:
     for raw in site.fetch().changed:
-        assert set(json.loads(raw.text)) == {"id", "title", "accepted", "step", "ai"}
+        # A reduction also keeps the link to its pull request, to read the AI from it.
+        assert set(json.loads(raw.text)) - {"pull"} == {"id", "title", "accepted", "step", "ai"}
         assert "account-" not in raw.text
 
 
@@ -136,23 +145,23 @@ def test_unchanged_proofs_are_not_kept_again(site: FakeLeftToSolve) -> None:
 
 def test_contributors_are_counted_by_account(site: FakeLeftToSolve) -> None:
     listing = site.fetch()
-    assert listing.contributors == 7
+    assert listing.contributors == 8
     history = listing.contributor_history
     assert min(history) == date(2026, 11, 29)
     assert history[date(2026, 11, 29)] == 1
-    assert history[date(2026, 12, 19)] == 7
+    assert history[date(2026, 12, 19)] == 8
 
 
 def test_a_short_list_is_refused(site: FakeLeftToSolve) -> None:
-    site.data["count"] = 9
-    with pytest.raises(ValueError, match="listed 8 proofs, but Left to Solve reports 9"):
+    site.data["count"] = 10
+    with pytest.raises(ValueError, match="listed 9 proofs, but Left to Solve reports 10"):
         site.fetch()
 
 
 def test_a_repeated_proof_is_refused(site: FakeLeftToSolve) -> None:
     site.data["solved"].append(site.data["solved"][0])
-    site.data["count"] = 9
-    with pytest.raises(ValueError, match="listed 9 proofs"):
+    site.data["count"] = 10
+    with pytest.raises(ValueError, match="listed 10 proofs"):
         site.fetch()
 
 
@@ -165,3 +174,33 @@ def test_declared_ai_keeps_known_names_only(site: FakeLeftToSolve) -> None:
     assert found["Arxiv.2001.02665.kotzig_conjecture_large"].ai_models == []
     # The account after the tool's name is not kept.
     assert found["Erdos99.erdos_99.R3.H3.R1.H2.R2.H1"].ai_models == ["claude-opus-5-5", "codex"]
+
+
+def test_reduction_names_the_ai_of_its_pull_request(site: FakeLeftToSolve) -> None:
+    assert records(site.fetch())[REDUCTION].ai_models == ["gpt-6", "codex"]
+
+
+def test_reduction_is_not_read_again(site: FakeLeftToSolve) -> None:
+    first = site.fetch()
+    again = site.fetch(dict(first.listed))
+    assert again.changed == []
+    assert len(site.requests) == 3  # two the first time, the list the second
+
+
+def test_unreadable_pull_request_is_read_on_the_next_run(
+    site: FakeLeftToSolve, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GITHUB_TOKEN")
+    first = site.fetch()
+    assert any("could not be read" in warning for warning in first.warnings)
+    assert records(first)[REDUCTION].ai_models == []
+    monkeypatch.setenv("GITHUB_TOKEN", "test-token")
+    again = site.fetch(dict(first.listed))
+    assert [raw.source_id for raw in again.changed] == [REDUCTION]
+    assert records(again)[REDUCTION].ai_models == ["gpt-6", "codex"]
+
+
+def test_declared_lines_are_read_with_markdown() -> None:
+    reader = lefttosolve.Reader()
+    body = "**Agent:** `claude-code`\n- Model: claude-opus-5-5\nModel: gpt-6\n"
+    assert lefttosolve._declared_in(body, reader) == ["claude-opus-5-5", "claude-code"]

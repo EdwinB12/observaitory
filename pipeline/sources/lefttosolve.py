@@ -16,11 +16,17 @@ import httpx
 
 from pipeline.ai_models import Reader
 from pipeline.config import Source
+from pipeline.github import pull_request_bodies
 from pipeline.http import get
 from pipeline.records import Record
 from pipeline.sources.base import Listing, RawRecord
 
 SOLVED = "https://lefttosolve.com/api/solved"
+# A problem proved by reduction to its steps is listed with this agent and no model; its pull
+# request, which made the reduction, declares them in "Agent:" and "Model:" lines.
+REDUCTION = "reduction"
+_DECLARED = re.compile(r"^[\s>*_`-]*(agent|model)[*_`]*\s*:[*_`\s]*(.+?)[*_`\s]*$", re.I | re.M)
+UNREAD = ":unread"  # ends the fingerprint of a reduction whose pull request could not be read
 # Where a problem comes from, by the start of its id, case ignored. Anything else is "Other".
 AREAS = (
     ("mo-", "MathOverflow"),
@@ -52,13 +58,28 @@ def fetch(
     proofs, accounts = _list_proofs(client, reader)
 
     listed: dict[str, str | None] = {}
-    changed: list[RawRecord] = []
+    new = [p for p in proofs if known.get(f"{source.key}:{p['id']}") != _fingerprint(p)]
+    warnings: list[str] = []
+    bodies: dict[str, str] | None = {}
+    if pulls := [p["pull"] for p in new if p.get("pull")]:
+        try:
+            bodies = pull_request_bodies(client, pulls)
+        except (httpx.HTTPError, RuntimeError) as error:
+            warnings.append(f"reductions' pull requests could not be read: {error}")
+            bodies = None
     for proof in proofs:
+        listed[f"{source.key}:{proof['id']}"] = _fingerprint(proof)
+    changed: list[RawRecord] = []
+    for proof in new:
         fingerprint = _fingerprint(proof)
+        if proof.get("pull"):
+            if bodies is None:
+                # Read again on the next run: the fingerprint will not match.
+                fingerprint += UNREAD
+            else:
+                proof["ai"] = _declared_in(bodies.get(proof["pull"], ""), reader)
         record_id = f"{source.key}:{proof['id']}"
         listed[record_id] = fingerprint
-        if known.get(record_id) == fingerprint:
-            continue
         changed.append(
             RawRecord(
                 source_id=proof["id"],
@@ -75,6 +96,7 @@ def fetch(
         contributors=len({account for account, _ in accounts}),
         # Only a first run needs the past; every list has what it takes.
         contributor_history={} if known else _contributor_history(accounts, now),
+        warnings=warnings,
         unknown_ai=dict(reader.unknown),
     )
 
@@ -114,15 +136,16 @@ def _list_proofs(
     proofs: list[dict[str, Any]] = []
     accounts: list[tuple[str, date]] = []
     for row in data["solved"]:
-        proofs.append(
-            {
-                "id": row["problem_id"],
-                "title": row["title"],
-                "accepted": row["created_at"],
-                "step": bool(row["step"]),
-                "ai": reader.fields([row.get("model"), row.get("agent")]),
-            }
-        )
+        proof = {
+            "id": row["problem_id"],
+            "title": row["title"],
+            "accepted": row["created_at"],
+            "step": bool(row["step"]),
+            "ai": reader.fields([row.get("model"), row.get("agent")]),
+        }
+        if str(row.get("agent") or "").lower() == REDUCTION and not row.get("model"):
+            proof["pull"] = row.get("pr_url") or ""
+        proofs.append(proof)
         if row.get("handle"):
             accounts.append((row["handle"].lower(), _utc(row["created_at"]).date()))
     # A list cut short would look like proofs being removed, so it is refused instead.
@@ -169,6 +192,14 @@ def _contributor_history(accounts: Iterable[tuple[str, date]], now: datetime) ->
         history[day] = total
         day += timedelta(days=1)
     return history
+
+
+def _declared_in(body: str, reader: Reader) -> list[str]:
+    """The known names in a pull request's first "Model:" and "Agent:" lines (spec.md §7.1)."""
+    lines: dict[str, str] = {}
+    for key, value in _DECLARED.findall(body):
+        lines.setdefault(key.lower(), value)
+    return reader.fields([lines.get("model"), lines.get("agent")])
 
 
 def _fingerprint(proof: Mapping[str, Any]) -> str:

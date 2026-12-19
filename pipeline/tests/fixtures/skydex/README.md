@@ -5,3 +5,5 @@ Taken from [macrogrants/skydex](https://github.com/macrogrants/skydex) at commit
 Changed for the tests: only the header fields we need are kept, text and authors' names are removed, and the lists of files are shortened. The `---` stuck to the end of a line in `jwst-hst-muse-cool-j0335-1927.md` is in the original file.
 
 `added.log` is the output of `git log --diff-filter=A --format=%x00%B%x01 --name-only -- findings/` for these files, from a clone of the same commit. Commit texts and people's names are replaced; the AI trailers are as written. The first commit, which adds `fashi-zoa-465-galaxies.md` again, is made up, to show that only the oldest adding commit is read.
+
+`code.json` lists two of the folders in `findings/code/` (hashes made up), and `code-fashi.json` the files of one. `files/findings/code/fashi-zoa-465-galaxies/catalog.csv` keeps the first 3 of its 465 rows. The `coords` of three findings are as in the original files.

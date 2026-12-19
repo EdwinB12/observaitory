@@ -41,6 +41,10 @@ class FakeGitHub:
         self.files = {
             "findings": json.loads((FIXTURES / "findings.json").read_text()),
             "findings/followups": json.loads((FIXTURES / "followups.json").read_text()),
+            "findings/code": json.loads((FIXTURES / "code.json").read_text()),
+            "findings/code/fashi-zoa-465-galaxies": json.loads(
+                (FIXTURES / "code-fashi.json").read_text()
+            ),
         }
         self.timestamps = json.loads((FIXTURES / "files/findings/_timestamps.json").read_text())
         self.topics = {
@@ -192,8 +196,8 @@ def test_only_changes_are_downloaded(github: FakeGitHub) -> None:
     listing = github.fetch(edited)
     assert [raw.source_id for raw in listing.changed] == ["gaia-blackout-420"]
     assert listing.listed == known
-    # The newest commit, two folders, the timestamps, the changed file and six pages of the site.
-    assert len(github.requests) == 11
+    # The newest commit, three folders, the timestamps, the changed file and six pages of the site.
+    assert len(github.requests) == 12
 
 
 def test_record_without_a_time_waits_for_the_next_run(github: FakeGitHub) -> None:
@@ -325,3 +329,57 @@ def test_agent_trailers_are_read() -> None:
     assert skydex._declared_ai({}, added["findings/a.md"]) == ["gpt-6.3-astra", "Codex"]
     assert skydex._declared_ai({}, added["findings/b.md"]) == ["Antigravity"]
     assert "Billing" not in added["findings/a.md"]
+
+
+def test_position_of_the_object(records: dict[str, Record]) -> None:
+    assert records["tic-203332157-mid-ir-excess"].position == [198.412502, -19.634674]
+    # Some findings write `ra` and `dec` rather than `ra_deg` and `dec_deg`.
+    assert records["gaia-dr4-4046550789993469056"].position == [278.74895, -31.94278]
+    assert records["gaia-blackout-420"].position is None
+
+
+def test_objects_of_a_batch_come_from_its_table(records: dict[str, Record]) -> None:
+    assert records["fashi-zoa-465-galaxies"].objects == [
+        [0.23407, 48.82615],
+        [1.13198, 48.79303],
+        [2.41333, 53.73668],
+    ]
+    # A finding that is not a batch has no table read, even with a code folder.
+    assert records["tic-203332157-mid-ir-excess"].objects == []
+
+
+def test_tables_are_read_only_for_batches(github: FakeGitHub) -> None:
+    github.fetch()
+    tables = [r.url.path for r in github.requests if r.url.path.endswith(".csv")]
+    assert tables == [
+        f"/macrogrants/skydex/{COMMIT}/findings/code/fashi-zoa-465-galaxies/catalog.csv"
+    ]
+
+
+def test_a_changed_code_folder_is_a_change(github: FakeGitHub) -> None:
+    known = github.fetch().listed
+    github.files["findings/code"]["tree"][0]["sha"] = "changed"
+    changed = [raw.source_id for raw in github.fetch(known).changed]
+    assert changed == ["fashi-zoa-465-galaxies"]
+
+
+@pytest.mark.parametrize(
+    ("table", "batch", "objects"),
+    [
+        (
+            ("catalog.csv", "name,RAJ2000,DEJ2000\na,10,-5\nb,20,5\n"),
+            2,
+            [[10.0, -5.0], [20.0, 5.0]],
+        ),
+        (("catalog.psv", "id|ra_deg|dec_deg\n# note\na|10|-5\n"), 3, [[10.0, -5.0]]),
+        (("catalog.tsv", "ra\tdec\n10\t-5\n12:00:00\t-5\n400\t1\n"), 3, [[10.0, -5.0]]),
+        # More rows than the batch: the searched sample, not the result.
+        (("catalog.csv", "ra,dec\n1,1\n2,2\n3,3\n"), 2, []),
+        (("catalog.csv", "name,mag\na,3\n"), 1, []),
+        (None, 3, []),
+    ],
+)
+def test_objects_from_tables(
+    table: tuple[str, str] | None, batch: int, objects: list[list[float]]
+) -> None:
+    assert skydex._objects(table, batch) == objects

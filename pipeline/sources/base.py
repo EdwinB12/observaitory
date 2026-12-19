@@ -24,6 +24,8 @@ class RawRecord:
     subfield: str | None = None
     # Lines from elsewhere that may name the AI used, such as commit trailers. Never stored.
     ai_lines: str = ""
+    # A data table that comes with the record, as (file name, text), such as a batch's objects.
+    table: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)

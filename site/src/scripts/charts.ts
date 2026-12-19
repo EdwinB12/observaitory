@@ -1,9 +1,9 @@
 /** Draws Figure 1 from the JSON embedded in the page. */
 import * as Plot from "@observablehq/plot";
-import { formatCount, formatDate, highlightColors, type Overview } from "../lib/overview";
+import { formatCount, formatDate, sourceColors, type Overview } from "../lib/overview";
 
 const data: Overview = JSON.parse(document.getElementById("overview-data")!.textContent!);
-const colors = highlightColors(data);
+const colors = sourceColors(data);
 const style = {
   background: "transparent",
   color: "var(--muted)",
@@ -33,8 +33,6 @@ const points: Point[] = data.sources.flatMap(({ name, cumulative }) =>
       : [],
   ),
 );
-const highlighted = points.filter((p) => colors.has(p.source));
-const others = points.filter((p) => !colors.has(p.source));
 const max = Math.max(...points.map((p) => p.results));
 const powersOfTen = Array.from({ length: Math.floor(Math.log10(max)) + 1 }, (_, i) => 10 ** i);
 
@@ -52,7 +50,7 @@ let showEvents = false;
 function lineLabels(marginTop: number) {
   const plotHeight = HEIGHT - marginTop - MARGIN.bottom;
   const last = data.sources
-    .filter((s) => colors.has(s.name))
+    .filter((s) => s.cumulative.at(-1)! > 0)
     .map((s) => ({ name: s.name, results: s.cumulative.at(-1)! }))
     .sort((a, b) => b.results - a.results);
   let previous = -Infinity;
@@ -188,7 +186,7 @@ function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: boolean)
 
 function drawGrowth(box: HTMLElement): void {
   const width = box.clientWidth;
-  const longestName = Math.max(...[...colors.keys()].map((name) => name.length));
+  const longestName = Math.max(...data.sources.map((s) => s.name.length));
   const marginRight = longestName * 6.5 + 12;
   const withTitles = width >= TITLES_MIN_WIDTH;
   const events = showEvents ? placeEvents(width - MARGIN.left - marginRight, withTitles) : [];
@@ -222,16 +220,7 @@ function drawGrowth(box: HTMLElement): void {
     },
     marks: [
       ...eventMarks(events, withTitles),
-      Plot.lineY(others, {
-        x: "date",
-        y: "results",
-        z: "source",
-        ariaLabel: "source",
-        stroke: "var(--muted)",
-        strokeOpacity: 0.4,
-        strokeWidth: 1,
-      }),
-      Plot.lineY(highlighted, {
+      Plot.lineY(points, {
         x: "date",
         y: "results",
         z: "source",
@@ -248,15 +237,6 @@ function drawGrowth(box: HTMLElement): void {
   });
   // The list holds the same links for keyboards and screen readers.
   plot.querySelectorAll("a").forEach((link) => link.setAttribute("tabindex", "-1"));
-  // Brighten the grey line under the pointer, so it can be followed across the chart.
-  plot.addEventListener("input", () => {
-    const hovered = (plot.value as Point | null)?.source;
-    plot.querySelectorAll<SVGPathElement>("path[aria-label]").forEach((line) => {
-      const active = line.getAttribute("aria-label") === hovered;
-      line.style.stroke = active ? "var(--text)" : "";
-      line.style.strokeOpacity = active ? "1" : "";
-    });
-  });
   box.replaceChildren(plot);
 }
 

@@ -9,14 +9,14 @@ import {
   formatCount,
   formatDate,
   growth,
-  highlightColors,
+  sourceColors,
   largestSources,
 } from "../lib/overview";
 
 const data = loadOverview();
 
 const largest = largestSources(data, HIGHLIGHTED);
-const colors = highlightColors(data);
+const colors = sourceColors(data);
 const range = `${formatDate(data.dates[0])} to ${formatDate(data.dates.at(-1)!)}`;
 const summary = (items: { name: string; count: number }[]) =>
   items.map((i) => `${i.name} ${formatCount(i.count)}`).join(", ");
@@ -62,7 +62,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   <section aria-labelledby="t-growth">
     <div class="read">
       <h2 id="t-growth">Findings over time</h2>
-      <p class="lede">Each line is one source. {data.sources.length > HIGHLIGHTED && "The sources above are in colour; hover over or tap a grey line to see its name. "}The log scale keeps small sources readable; the linear one shows true proportions.</p>
+      <p class="lede">Each line is one source, named at its end, in the colour shown above for the largest. The log scale keeps small sources readable; the linear one shows true proportions.</p>
     </div>
     <div class="plate">
       <Figure>

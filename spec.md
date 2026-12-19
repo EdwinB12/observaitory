@@ -108,10 +108,15 @@ All days are UTC days, for every source. A date the author gives for the work it
 
 Authors' names and account names are never stored as data. They may be read during a run to count contributors, but only the number is kept. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
 
-### 5.2 `Entity`: one problem or object, across sources
+### 5.2 `Entity`: one work or one problem, across sources
+An entity is of one of two kinds (§6):
+- a **work**: one piece of work listed on several sources, such as a Hexagon work that aiXiv imported;
+- a **problem**: one problem or object that several contributions address, such as Erdős problem 548.
+
 | Field | Type | Notes |
 |---|---|---|
-| `key` | str | primary canonical key, e.g. `oeis:A393858` |
+| `kind` | str | `work` or `problem` |
+| `key` | str | primary canonical key, e.g. `oeis:a393858` |
 | `aliases` | list[str] | other keys known to refer to the same thing |
 | `label` | str | human-readable name |
 | `field` | str | |
@@ -125,7 +130,7 @@ Authors' names and account names are never stored as data. They may be read duri
 | `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | records that are new or changed that day (§5.4); **immutable** | `update.yml` |
 | `data/runs.json` | last successful run of each source | `update.yml` |
 | `data/contributors/<source>.json` | number of contributors at the end of each day, when the source allows counting them; numbers only, never names | `update.yml` |
-| `data/registry/entities.parquet` | current entity registry | `update.yml` |
+| `data/registry/entities.parquet` | current entity registry, works and problems (§5.2); rebuilt from the snapshots on each run | `update.yml` |
 | `data/aggregates/overview.json`, `data/aggregates/sources/<source>.json` | pre-computed data for the front page and for each source's page | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
@@ -182,28 +187,36 @@ AI news shown on the front page chart and on each source's Figure 1, so readers 
 
 ## 6. Crossmatching
 
+Two kinds of match, kept apart:
+- **Same work.** One piece of work listed on two or more sources, such as a paper that aiXiv imported from Hexagon, openai/math or Palomar. Each source still counts it (§5.1, §12.1); the site shows how many of a source's contributions are also listed on another tracked source.
+- **Same problem.** Different contributions that address one problem or object, such as two proofs of Erdős problem 548 on Left to Solve and Palomar. This shows where a problem was first addressed (§6.3).
+
+A work is never matched to a problem: an aiXiv paper and a Left to Solve problem taken from that paper share an arXiv id but are not the same thing.
+
 ### 6.1 Canonical keys
-Lowercase `namespace:id`.
+Lowercase `namespace:id`. Each key a record yields has a **role**, `work` or `problem`, set by the source and the field it comes from; records are matched only on keys with the same role.
 
 | Namespace | Example | Source of truth |
 |---|---|---|
-| `oeis` | `oeis:A393858` | OEIS A-number |
-| `erdos` | `erdos:548` | erdosproblems.com number |
+| `oeis` | `oeis:a393858` | OEIS A-number; always a problem |
+| `erdos` | `erdos:548` | erdosproblems.com number; always a problem |
 | `fc` | `fc:erdos_548` | google-deepmind/formal-conjectures statement id |
 | `doi` | `doi:10.5281/zenodo.25134529` | DOI |
-| `arxiv` | `arxiv:2611.11645` | arXiv id, without version |
-| `hex` | `hex:<id>` | Hexagon work id, without version |
+| `arxiv` | `arxiv:2611.11645` | arXiv id, without version: a work when it is the paper itself (aiXiv's original, Hexagon's arXiv id), a problem when the problem is taken from it (Left to Solve) |
+| `hex` | `hex:<id>` | Hexagon work id, without version; also read from an aiXiv original that links to Hexagon |
 | `clawrxiv` | `clawrxiv:2604.02070` | clawRxiv paper id of the first version |
 | `clawxiv` | `clawxiv:clawxiv.2612.00056` | clawXiv paper id |
 | `aixiv` | `aixiv:2612.07002` | aiXiv (aixiv.online) paper id |
 | `lefttosolve` | `lefttosolve:oeis-a068780` | Left to Solve problem id |
-| `openaimath` | `openaimath:Schanuels-conjecture-December-11-2026` | openai/math manuscript: the folder of its first version |
-| `palomar` | `palomar:PALOMAR-2026-12-19-000023` | Palomar entry id, without version |
+| `openaimath` | `openaimath:schanuels-conjecture-december-11-2026` | openai/math manuscript: the folder of its first version; also read from an aiXiv original that links to the repository |
+| `palomar` | `palomar:palomar-2026-12-19-000023` | Palomar entry id, without version; also read from an aiXiv original that links to the registry |
+| `doi` | (above) | a work |
+| `mathoverflow`, `mse` | `mathoverflow:12345` | question number, for a problem taken from MathOverflow or Mathematics Stack Exchange |
 | `skydex` | `skydex:<id>` | Skydex entry |
 | `tic`, `gaia`, `simbad` | `gaia:DR3 …` | astronomical catalogue ids, for Skydex objects |
 
 ### 6.2 Matching rules, in order
-1. **Exact identifier.** Records sharing any canonical key belong to the same entity. Extracted by per-source parsers plus regexes over title and text (`A\d{6}`, `Erd[őo]s (problem )?#?\d+`, DOI, arXiv).
+1. **Exact identifier.** Records sharing a canonical key with the same role belong to the same entity. Keys come from each record's own identifiers (parsed per source) and from its title: OEIS numbers (`A` and six digits), and Erdős problem numbers only after "problem" or "#", so that years and names such as Erdős–Szekeres are not read as numbers. Every source's own record id is also a work key (`hex:`, `palomar:`, …), so a copy is matched to its original.
 2. **Overrides.** `overrides.yaml` forces a match or a split and always wins.
 3. **Fuzzy proposal.** For records with no identifier: normalized title similarity (RapidFuzz). Scores above a threshold are written to `data/registry/proposals.parquet` for review; they are **not** merged automatically in v1.
 4. (Later) Embedding similarity of problem statements, computed in Actions and cached.
@@ -221,7 +234,7 @@ All series are computed per UTC day and stored in `data/aggregates/`. They end o
 | Follow-ups (total and new per day) | source |
 | Contributors (cumulative) | source, where they can be counted |
 | Declared AI model | model family, where the source declares it |
-| Crossmatch coverage | entities in 1, 2, 3+ sources; share of records matched |
+| Crossmatch coverage | for works and problems apart: entities in 2, 3+ sources; contributions also listed on another source (works); contributions matched to a problem on another source (problems) |
 | Time to duplicate | days between first and second appearance of an entity |
 | Withdrawals | records that became `withdrawn` or `removed` |
 | Source health | last successful fetch, record count change, errors |

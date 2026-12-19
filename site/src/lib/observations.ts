@@ -15,4 +15,9 @@ export const OBSERVATIONS: { label: string; href: string; about: string }[] = [
     href: "/observations/sky/",
     about: "Where on the sky the objects of AI-assisted astronomy are, coloured by category or catalogue, with the work on each.",
   },
+  {
+    label: "Which AI, over time",
+    href: "/observations/ai/",
+    about: "Week by week, which companies' AI models the contributions name, per source and with each source counting once.",
+  },
 ];

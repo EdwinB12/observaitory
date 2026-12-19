@@ -1,0 +1,307 @@
+---
+import "katex/dist/katex.min.css";
+import Figure from "../../components/Figure.astro";
+import Notice from "../../components/Notice.astro";
+import Page from "../../layouts/Page.astro";
+import { dataKind, loadOverview } from "../../lib/data";
+import { loadBoard } from "../../lib/erdos";
+import { formatCount, formatDate, sourceColors } from "../../lib/overview";
+
+// spec.md §8.4. Never show whether a problem is solved: erdosproblems.com chose not to.
+const board = loadBoard();
+const colors = sourceColors(loadOverview());
+const onSeveral = (k: number) => board.problems.filter((p) => p[3].length >= k).length;
+const facts = [
+  [board.problems.length, "problems with AI-assisted work"],
+  [onSeveral(2), "on two or more sources"],
+  [onSeveral(3), "on three or more"],
+] as const;
+const data = {
+  ...board,
+  colors: board.sources.map((s) => colors.get(s.name) ?? "var(--ink)"),
+  example: dataKind === "example",
+};
+---
+
+<Page
+  title="The Erdős board: observAItory"
+  description="Every Erdős problem, shaded by how many AI-assisted research platforms have posted work on it."
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <p class="eyebrow"><a href="/observations/">Observations</a></p>
+    <h1>The Erdős board</h1>
+    <p class="lede">
+      Every Erdős problem, by its number on <a href="https://www.erdosproblems.com/">erdosproblems.com</a>, shaded by how many of
+      the sources we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its works
+      below the figure.
+    </p>
+    <dl class="facts">
+      {facts.map(([value, text]) => (
+        <div>
+          <dd>{formatCount(value)}</dd>
+          <dt>{text}</dt>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <div class="plate">
+    <Figure number={1} example={dataKind === "example"}>
+      <Fragment slot="content">
+        <div class="controls" role="group" aria-label="Colour by">
+          <span>Colour by</span>
+          <button type="button" data-mode="sources" aria-pressed="true">Number of sources</button>
+          <button type="button" data-mode="first" aria-pressed="false">First source</button>
+          <button type="button" data-mode="month" aria-pressed="false">Month first posted</button>
+        </div>
+        <div class="board" id="board" role="group" aria-label="Erdős problems"></div>
+        <div class="legend" id="legend"></div>
+      </Fragment>
+      Erdős problems 1 to {formatCount(board.last)}, the highest number any source has addressed; empty squares have no work on
+      the sources we follow. A problem counts for a source when one of its contributions names it, in its identifiers or its
+      title; follow-ups, such as the steps of a reduction, are included. "First" is the earliest posting among the sources we
+      follow, not the first anywhere. The board shows where work was posted, not whether a problem is solved. Data up to
+      {" "}{formatDate(board.until)}.
+    </Figure>
+  </div>
+
+  <section class="read works" id="works" hidden aria-live="polite"></section>
+  <div id="tip" role="tooltip"></div>
+  <script type="application/json" id="board-data" set:html={JSON.stringify(data)} />
+</Page>
+
+<script>
+  import { formatCount, formatDate, plural } from "../../lib/overview";
+  import type { Board, Problem } from "../../lib/erdos";
+
+  type Row = [string, string, number, string, number, [number, string][], 0 | 1];
+  const data: Board & { colors: string[]; example: boolean } = JSON.parse(
+    document.getElementById("board-data")!.textContent!,
+  );
+  const problems = new Map<number, Problem>(data.problems.map((p) => [p[0], p]));
+  const name = (i: number) => data.sources[i].name;
+  const $ = (id: string) => document.getElementById(id)!;
+  const board = $("board");
+  const legend = $("legend");
+  const tip = $("tip");
+  const works = $("works");
+
+  const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+  let render: (title: string) => string = escape;
+  /** KaTeX is fetched only once a title with TeX is shown. */
+  async function titleHtml(title: string): Promise<string> {
+    if (render === escape && /\$/.test(title)) render = (await import("../../lib/math")).renderTitle;
+    return render(title);
+  }
+
+  const month = (day: string) => day.slice(0, 7);
+  const monthName = (m: string) =>
+    new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const months = [...new Set(data.problems.map((p) => month(p[1])))].sort();
+  // The latest months get the brightest colours; older ones share the last.
+  const MONTHS = ["var(--rust)", "var(--gold)", "var(--sage)", "var(--teal)", "var(--sky)", "var(--lavender)"];
+  const monthColor = (m: string) => MONTHS[Math.min(months.length - 1 - months.indexOf(m), MONTHS.length - 1)];
+  const COUNTS = ["", "var(--one)", "var(--teal)", "var(--gold)", "var(--rust)"];
+
+  type Mode = { color: (p: Problem) => string; legend: () => [string, string][] };
+  const modes: Record<string, Mode> = {
+    sources: {
+      color: (p) => COUNTS[Math.min(p[3].length, 4)],
+      legend: () => [[COUNTS[1], "1 source"], [COUNTS[2], "2"], [COUNTS[3], "3"], [COUNTS[4], "4 or more"]],
+    },
+    first: {
+      color: (p) => data.colors[p[2]],
+      legend: () => [...new Set(data.problems.map((p) => p[2]))].sort().map((i) => [data.colors[i], name(i)]),
+    },
+    month: {
+      color: (p) => monthColor(month(p[1])),
+      legend: () => months.map((m) => [monthColor(m), monthName(m)]),
+    },
+  };
+  let mode = "sources";
+  let chosen = 0;
+
+  function summary(p: Problem): string {
+    const [n, day, first, counts] = p;
+    const parts = counts.map(([i, c]) => `${name(i)} ${formatCount(c)}`).join(", ");
+    return `Erdős problem ${n}: ${plural(counts.length, "source")}. ${parts}. First: ${name(first)}, ${formatDate(day)}.`;
+  }
+
+  /** Narrow boards run downwards, 20 problems a row, so the squares stay large enough to tap. */
+  const perRow = () => (board.clientWidth < 640 ? 20 : 50);
+  let laidOut = 0;
+  function layout(): void {
+    const k = perRow();
+    laidOut = k;
+    board.style.setProperty("--per-row", String(k));
+    board.classList.toggle("narrow", k < 50);
+    const parts: string[] = [];
+    for (let n = 1; n <= data.last; n++) {
+      if ((n - 1) % k === 0) parts.push(`<span class="row" aria-hidden="true">${n}</span>`);
+      const p = problems.get(n);
+      parts.push(
+        p
+          ? `<span class="cell" data-n="${n}" tabindex="0" role="button" aria-label="${escape(summary(p))}"></span>`
+          : `<span class="cell"></span>`,
+      );
+    }
+    board.innerHTML = parts.join("");
+    paint();
+  }
+
+  function paint(): void {
+    for (const cell of board.querySelectorAll<HTMLElement>(".cell[data-n]")) {
+      const n = Number(cell.dataset.n);
+      cell.style.background = modes[mode].color(problems.get(n)!);
+      cell.classList.toggle("chosen", n === chosen);
+    }
+    legend.innerHTML =
+      modes[mode].legend().map(([c, t]) => `<span><i style="background:${c}"></i>${escape(t)}</span>`).join("") +
+      `<span><i class="none"></i>none</span>`;
+  }
+
+  function show(cell: HTMLElement, x: number, y: number): void {
+    const [n, day, first, counts] = problems.get(Number(cell.dataset.n))!;
+    const lines = counts.map(
+      ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, "follow-up")}</small>` : ""}`,
+    );
+    tip.innerHTML = `<b>Erdős problem #${n}</b><small>${plural(counts.length, "source")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}`;
+    tip.style.display = "block";
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, x + 12))}px`;
+    tip.style.top = `${y + h + 20 > innerHeight ? y - h - 12 : y + 14}px`;
+  }
+  const hide = () => (tip.style.display = "none");
+
+  const files = new Map<number, Promise<Record<string, Row[]> | null>>();
+  function worksOf(n: number): Promise<Row[] | null> {
+    const file = Math.floor(n / 100);
+    if (!files.has(file)) {
+      files.set(
+        file,
+        data.example
+          ? Promise.resolve(null)
+          : fetch(`/data/erdos/works/${file}.json`).then((r) => (r.ok ? r.json() : null), () => null),
+      );
+    }
+    return files.get(file)!.then((rows) => (rows ? (rows[n] ?? []) : null));
+  }
+
+  const PAGE = 20;
+  async function list(n: number): Promise<void> {
+    chosen = n;
+    paint();
+    works.hidden = false;
+    works.innerHTML = `<h2>Erdős problem #${n}</h2><p class="status">Loading…</p>`;
+    const rows = await worksOf(n);
+    if (chosen !== n) return;
+    const results = rows?.filter((r) => !r[6]).length ?? 0;
+    const steps = rows?.filter((r) => r[6]).reduce((a, r) => a + r[4], 0) ?? 0;
+    const counted = [results && plural(results, "work"), steps && `${plural(steps, "step")} towards open versions`]
+      .filter(Boolean)
+      .join(" and ");
+    works.innerHTML = `<h2>Erdős problem #${n}</h2>
+      <p class="links"><span>${rows ? counted : "Example data: there are no works to list."}</span>
+      <a href="https://www.erdosproblems.com/${n}">The problem on erdosproblems.com</a>
+      <a href="/search/#q=erdos%3A${n}">All of them in the search</a></p>
+      <ul></ul><button type="button" class="more" hidden>Show more</button>`;
+    const ul = works.querySelector("ul")!;
+    const more = works.querySelector<HTMLButtonElement>(".more")!;
+    let shown = 0;
+    const add = async () => {
+      for (const [title, url, s, day, f, also, group] of (rows ?? []).slice(shown, shown + PAGE)) {
+        const info = [`<span>${escape(name(s))}</span>`];
+        info.push(group ? `<span>latest step ${formatDate(day)}</span>` : `<time datetime="${day}">${formatDate(day)}</time>`);
+        if (!group && f) info.push(`<span>and ${plural(f, "follow-up")}</span>`);
+        if (also.length) {
+          const links = also.map(([i, link]) => `<a href="${escape(link)}">${escape(name(i))}</a>`);
+          info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);
+        }
+        const li = document.createElement("li");
+        li.innerHTML = group
+          ? `<a href="${escape(url)}">${plural(f, "step")} towards <code>${escape(title)}</code></a><div class="info">${info.join("")}</div>`
+          : `<a href="${escape(url)}">${await titleHtml(title)}</a><div class="info">${info.join("")}</div>`;
+        ul.append(li);
+      }
+      shown += PAGE;
+      more.hidden = shown >= (rows?.length ?? 0);
+    };
+    more.addEventListener("click", add);
+    await add();
+    works.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  const cellAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".cell[data-n]");
+  board.addEventListener("pointermove", (e) => {
+    const cell = cellAt(e);
+    if (cell) show(cell, e.clientX, e.clientY);
+    else hide();
+  });
+  board.addEventListener("pointerleave", hide);
+  board.addEventListener("focusin", (e) => {
+    const cell = cellAt(e);
+    if (!cell) return;
+    const r = cell.getBoundingClientRect();
+    show(cell, r.right, r.bottom);
+  });
+  board.addEventListener("focusout", hide);
+  board.addEventListener("click", (e) => {
+    const cell = cellAt(e);
+    if (cell) list(Number(cell.dataset.n));
+  });
+  board.addEventListener("keydown", (e) => {
+    const cell = cellAt(e);
+    if (cell && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      list(Number(cell.dataset.n));
+    }
+  });
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".controls button")) {
+    button.addEventListener("click", () => {
+      mode = button.dataset.mode!;
+      for (const b of document.querySelectorAll(".controls button")) b.setAttribute("aria-pressed", String(b === button));
+      paint();
+    });
+  }
+  new ResizeObserver(() => {
+    if (perRow() !== laidOut) layout();
+  }).observe(board);
+</script>
+
+<style>
+  .head { padding-top: 2.5rem; }
+  .head .eyebrow a { color: inherit; text-decoration: none; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
+  .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }
+  .facts dt { font-size: 0.9rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
+  .controls button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 3px 10px; cursor: pointer; }
+  .controls button[aria-pressed="true"] { border-color: var(--gold); color: var(--text); }
+  .board, .legend { --one: color-mix(in srgb, var(--ink) 33%, transparent); }
+  .board { display: grid; grid-template-columns: 2.6rem repeat(var(--per-row, 50), 1fr); gap: 2px; margin-top: 16px; align-items: center; min-height: 12rem; }
+  .board.narrow { grid-template-columns: 2.2rem repeat(var(--per-row), 1fr); gap: 3px; }
+  .board :global(.row) { font-family: var(--f-mono); font-size: 0.62rem; color: var(--muted); text-align: right; padding-right: 6px; }
+  .board :global(.cell) { aspect-ratio: 1; border-radius: 1.5px; box-shadow: inset 0 0 0 1px var(--rule); }
+  .board :global(.cell[data-n]) { cursor: pointer; box-shadow: none; }
+  .board :global(.cell[data-n]:hover), .board :global(.cell[data-n]:focus-visible) { outline: 1px solid var(--text); outline-offset: 1px; }
+  .board :global(.cell.chosen) { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 14px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
+  .legend :global(i) { display: inline-block; width: 11px; height: 11px; border-radius: 1.5px; margin-right: 6px; vertical-align: -1px; }
+  .legend :global(i.none) { box-shadow: inset 0 0 0 1px var(--ink); opacity: 0.4; }
+  #tip { position: fixed; z-index: 2; display: none; max-width: 19rem; padding: 8px 10px; pointer-events: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--f-ui); font-size: 0.88rem; line-height: 1.4; }
+  #tip :global(small) { display: block; color: var(--muted); }
+  .works { margin-top: 3rem; }
+  .works :global(.links) { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .works :global(.status) { color: var(--muted); font-family: var(--f-ui); }
+  .works :global(ul) { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+  .works :global(li) { padding: 10px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; overflow-wrap: anywhere; }
+  .works :global(li > a) { color: var(--text); }
+  .works :global(code) { font-family: var(--f-mono); font-size: 0.85em; }
+  .works :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.9rem; color: var(--muted); }
+  .works :global(.also), .works :global(.also a) { color: var(--gold); }
+  .works :global(.more) { margin-top: 12px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
+</style>

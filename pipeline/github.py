@@ -1,5 +1,6 @@
 """Read a public GitHub repository at one fixed commit."""
 
+import json
 import os
 import re
 import subprocess
@@ -9,7 +10,7 @@ from urllib.parse import quote
 
 import httpx
 
-from pipeline.http import USER_AGENT, get
+from pipeline.http import USER_AGENT, get, post
 
 API = "https://api.github.com"
 SITE = "https://github.com"
@@ -22,6 +23,9 @@ _TRAILER = re.compile(
 # Links and e-mail addresses in trailers name no AI, and some name people.
 _ADDRESS = re.compile(r"<[^>]*>|\(?https?://[^\s)]*\)?")
 RAW = "https://raw.githubusercontent.com"
+GRAPHQL = f"{API}/graphql"
+PULLS_AT_ONCE = 50
+_PULL = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)$")
 
 
 class Repository:
@@ -95,3 +99,30 @@ def added_by(log: str) -> dict[str, str]:
             if name.strip():
                 added.setdefault(name.strip(), trailers)
     return added
+
+
+def pull_request_bodies(client: httpx.Client, urls: list[str]) -> dict[str, str]:
+    """Return the description of each pull request, by its address, 50 to a query.
+
+    GitHub's query API answers only with a token. A pull request that is gone is left out.
+    """
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise RuntimeError("reading pull requests needs GITHUB_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"}
+    wanted = [(url, m) for url in dict.fromkeys(urls) if (m := _PULL.match(url))]
+    bodies: dict[str, str] = {}
+    for start in range(0, len(wanted), PULLS_AT_ONCE):
+        batch = wanted[start : start + PULLS_AT_ONCE]
+        fields = " ".join(
+            f"p{i}: repository(owner: {json.dumps(m[1])}, name: {json.dumps(m[2])}) "
+            f"{{ pullRequest(number: {m[3]}) {{ body }} }}"
+            for i, (_, m) in enumerate(batch)
+        )
+        query = "{" + fields + "}"
+        data = post(client, GRAPHQL, json={"query": query}, headers=headers).json()
+        for i, (url, _) in enumerate(batch):
+            pull = ((data.get("data") or {}).get(f"p{i}") or {}).get("pullRequest")
+            if pull is not None:
+                bodies[url] = pull.get("body") or ""
+    return bodies

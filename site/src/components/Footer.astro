@@ -1,0 +1,27 @@
+---
+import Brand from "./Brand.astro";
+---
+
+<footer class="gutter">
+  <div class="plate cols">
+    <div>
+      <span class="name"><Brand /></span>
+      <p>An open record of AI-assisted science.</p>
+    </div>
+    <div class="links">
+      <span class="eyebrow">Project</span>
+      <a href="https://github.com/Romain-Thomas-Shef/observaitory">GitHub</a>
+      <a href="https://github.com/Romain-Thomas-Shef/observaitory/issues">Suggest a source</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { margin-top: clamp(5rem, 14vh, 9rem); border-top: 1px solid var(--rule); font-family: var(--f-ui); }
+  .cols { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-block: 36px; }
+  .name { font-size: 1.15rem; }
+  p { color: var(--muted); }
+  .links { display: flex; flex-direction: column; gap: 6px; }
+  .links a { text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+</style>

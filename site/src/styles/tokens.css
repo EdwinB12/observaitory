@@ -1,0 +1,30 @@
+/* Design tokens (CLAUDE.md, "Site design system"). The site is dark only.
+   Components never use literal colours. */
+:root {
+  color-scheme: dark;
+  --paper: #0a0f1e;
+  --card: #111831;
+  --wash: #172042;
+  --text: #ebe7df;
+  --ink: #a9b4c9;
+  --muted: #a8998a;
+  --teal: #7fb3bf;
+  --gold: #d3a865;
+  --rust: #d58a72;
+  --rule: #a9b4c933;
+
+  /* Highlighted chart series */
+  --s1: var(--ink);
+  --s2: var(--teal);
+  --s3: var(--gold);
+  --s4: var(--rust);
+
+  --f-head: "Quattrocento", Georgia, serif;
+  --f-body: "Newsreader", Georgia, serif;
+  --f-ui: "Alegreya", Georgia, serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --read: 44rem;
+  --plate: 64rem;
+  --radius: 4px;
+}

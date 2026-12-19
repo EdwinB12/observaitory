@@ -1,0 +1,25 @@
+---
+/** The planet bot. `site/public/favicon.svg` draws the same shape. */
+interface Props {
+  size?: number;
+}
+const { size = 30 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+  <mask id="planet-bot-face" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="26">
+    <rect width="24" height="26" fill="white" />
+    <path d="M3.6 17A11 3.4 0 0 0 20.4 17" fill="none" stroke="black" stroke-width="3.8" stroke-linecap="round" />
+    <rect x="8.1" y="9.6" width="2.7" height="4.6" rx="1.35" fill="black" />
+    <rect x="13.2" y="9.6" width="2.7" height="4.6" rx="1.35" fill="black" />
+  </mask>
+  <g transform="translate(0 -2) rotate(-12 12 14)">
+    <circle class="planet" cx="12" cy="14" r="7.6" mask="url(#planet-bot-face)" />
+    <path class="ring" d="M4 12.7A11 3.4 0 0 0 1 15A11 3.4 0 0 0 23 15A11 3.4 0 0 0 20 12.7" fill="none" stroke-width="1.7" stroke-linecap="round" />
+  </g>
+</svg>
+
+<style>
+  .planet { fill: var(--ink); }
+  .ring { stroke: var(--gold); }
+</style>

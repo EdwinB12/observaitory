@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**observAItory** ("Tracking AI-assisted science across every repository") is a static website, hosted on GitHub Pages, that:
+**observAItory** ("Observing AI-assisted science") is a static website, hosted on GitHub Pages, that:
 
 1. records historical statistics from AI-assisted research platforms (Hexagon, Left to Solve, Skydex, openai/math, JAIGP, …) and from individual GitHub/Zenodo collections;
 2. crossmatches results that address the same problem across sources;
@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early scaffold.** The Python commands below work, but no source adapter exists yet. The `site/` commands are still intended ones; update this file when they exist. The site is not deployed for now (`spec.md` §12.1).
+Status: **early scaffold.** The commands below work, but no source adapter exists yet. The site has only its front page, which shows labelled example data from `site/src/example-data/`. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -81,22 +81,23 @@ cd site && npm run build                  # static build → site/dist
 
 The visual style follows a research-journal look (reference: lightconeresearch.org/blog/astra-v0-1). Keep these tokens in one place (`site/src/styles/tokens.css`) and use them everywhere.
 
-| Token | Light | Use |
+| Token | Value | Use |
 |---|---|---|
-| `--paper` | `#F5F6FA` | page background, cool blue-white (dark theme: navy `#0A0F1E`) |
-| `--card` | `#ffffff` | figure panels (dark theme: `#111831`) |
-| `--wash` | `#ECEEF5` | code blocks, subtle fills (dark theme: `#172042`) |
-| `--text` | `#221f20` | body text |
-| `--ink` | `#4e5a70` | headings, links, primary (dark theme: `#a9b4c9`) |
-| `--muted` | `#8b7d70` | captions, metadata |
-| `--teal` | `#3f7280` | secondary; Lean-checked |
-| `--gold` | `#a67c3c` | accent; moderated, "first on record" |
-| `--rule` | `#4e5a702e` | hairline borders |
+| `--paper` | `#0A0F1E` | page background, dark navy |
+| `--card` | `#111831` | figure panels |
+| `--wash` | `#172042` | code blocks, subtle fills |
+| `--text` | `#ebe7df` | body text |
+| `--ink` | `#a9b4c9` | headings, links, primary |
+| `--muted` | `#a8998a` | captions, metadata |
+| `--teal` | `#7fb3bf` | secondary; Lean-checked |
+| `--gold` | `#d3a865` | accent; moderated, "first on record" |
+| `--rust` | `#d58a72` | extra chart series |
+| `--rule` | `#a9b4c933` | hairline borders |
 
 - Fonts (Google Fonts): **Quattrocento** for headings, **Newsreader** for body, **Alegreya** for UI and navigation, **JetBrains Mono** for identifiers, labels and code.
 - Large titles with tight tracking (`letter-spacing: -0.035em`, line-height ~1.02); narrow reading column (~44rem) with wider figure plates (~64rem).
-- Every chart is a numbered figure with a caption ("**Figure N:** …"). Hairline rules, 4px radius, no heavy shadows.
-- Provide a matching dark theme through the same tokens; never use literal colours in components.
+- Every chart is a numbered figure with a caption ("**Figure N:** …"), except the front page chart, which is explained by the text above it. Hairline rules, 4px radius, no heavy shadows.
+- The site is dark only; there is no light theme. Never use literal colours in components.
 - Must work at phone width with no horizontal page scroll.
 - The approved visual prototype is the reference for layout: https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir
 

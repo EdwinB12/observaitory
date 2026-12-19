@@ -12,9 +12,10 @@ from pipeline.build import (
     overview,
     source_page,
 )
-from pipeline.config import load_sources
+from pipeline.config import Source, load_sources
 from pipeline.crossmatch import match
 from pipeline.records import Record
+from pipeline.search import build_search
 from pipeline.store import save_run, write_snapshot
 from pipeline.tests.factory import record, utc
 
@@ -54,15 +55,22 @@ def test_days_are_utc_days() -> None:
     assert daily_totals([record("a", published_at=late)], days) == [0, 1]
 
 
+def pages(root: Path, sources: dict[str, Source]) -> None:
+    """Write the pages' files, as before a site build."""
+    build_search(root, sources, root / "search", "local")
+
+
 def test_overview_stops_at_the_last_full_day_of_every_source(tmp_path: Path) -> None:
     (tmp_path / "sources.yaml").write_text(SOURCES)
     sources = load_sources(tmp_path / "sources.yaml")
     write_snapshot(tmp_path, "example", [record("a"), record("b", published_at=utc(4))], utc(5))
-    write_snapshot(tmp_path, "other", [record("c", published_at=utc(2))], utc(4))
+    other = record("c", source="other", record_id="other:c", published_at=utc(2))
+    write_snapshot(tmp_path, "other", [other], utc(4))
     save_run(tmp_path, "example", utc(5))
     save_run(tmp_path, "other", utc(4))
-    build(tmp_path, sources)
-    data = json.loads((tmp_path / "aggregates/overview.json").read_text())
+    pages(tmp_path, sources)
+    data = json.loads((tmp_path / "pages/overview.json").read_text())
+    assert data["data"] == "local"
     assert data["dates"] == ["2026-01-01", "2026-01-02", "2026-01-03"]
     assert data["sources"] == [
         {"key": "example", "name": "Example", "field": "Astronomy", "cumulative": [1, 1, 1]},
@@ -76,25 +84,42 @@ def test_a_disabled_source_is_left_out(tmp_path: Path) -> None:
     for key in ("example", "other"):
         write_snapshot(tmp_path, key, [record("a", source=key, record_id=f"{key}:a")], utc(5))
         save_run(tmp_path, key, utc(5))
-    build(tmp_path, sources)
-    assert (tmp_path / "aggregates/sources/other.json").exists()
+    pages(tmp_path, sources)
+    assert (tmp_path / "pages/sources/other.json").exists()
     disabled = SOURCES.rpartition("enabled: true")
     (tmp_path / "sources.yaml").write_text(disabled[0] + "enabled: false" + disabled[2])
-    build(tmp_path, load_sources(tmp_path / "sources.yaml"))
-    data = json.loads((tmp_path / "aggregates/overview.json").read_text())
+    pages(tmp_path, load_sources(tmp_path / "sources.yaml"))
+    data = json.loads((tmp_path / "pages/overview.json").read_text())
     assert [s["key"] for s in data["sources"]] == ["example"]
-    assert not (tmp_path / "aggregates/sources/other.json").exists()
+    assert not (tmp_path / "pages/sources/other.json").exists()
     assert any((tmp_path / "snapshots").rglob("other*.parquet"))
 
 
 def test_nothing_is_built_before_a_full_day(tmp_path: Path) -> None:
     (tmp_path / "sources.yaml").write_text(SOURCES)
     sources = load_sources(tmp_path / "sources.yaml")
-    build(tmp_path, sources)
+    pages(tmp_path, sources)
     write_snapshot(tmp_path, "example", [record("a", published_at=utc(5))], utc(5))
     save_run(tmp_path, "example", utc(5))
+    pages(tmp_path, sources)
+    assert not list((tmp_path / "pages").rglob("*.json"))
+
+
+def test_build_writes_the_registry_and_no_page_data(tmp_path: Path) -> None:
+    (tmp_path / "sources.yaml").write_text(SOURCES)
+    sources = load_sources(tmp_path / "sources.yaml")
     build(tmp_path, sources)
-    assert not (tmp_path / "aggregates").exists()
+    assert not (tmp_path / "registry").exists()
+    for key in ("example", "other"):
+        same = record(
+            "a", source=key, record_id=f"{key}:a", field="mathematics", identifiers=["erdos: 1"]
+        )
+        write_snapshot(tmp_path, key, [same], utc(5))
+        save_run(tmp_path, key, utc(5))
+    build(tmp_path, sources)
+    names = {p.name for p in tmp_path.rglob("*.*") if p.is_file()}
+    assert {"entities.parquet", "proposals.parquet"} <= names
+    assert "overview.json" not in names
 
 
 def test_source_page(tmp_path: Path) -> None:

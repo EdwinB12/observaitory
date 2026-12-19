@@ -64,8 +64,8 @@ const topBars = (bars: { name: string; company: string; count: number }[], what:
     : bars;
 const aiPanels = ai
   ? [
-      { key: "models", title: "model", bars: topBars(ai.models, "models"), muted: [["Other", ai.other], ["No model named", ai.noModel], ["No AI stated", ai.noAi ?? 0]] as [string, number][] },
-      { key: "tools", title: "tool", bars: topBars(ai.tools, "tools"), muted: [["No tool named", ai.noTool], ["No AI stated", ai.noAi ?? 0]] as [string, number][] },
+      { key: "models", title: "model", bars: topBars(ai.models, "models"), muted: [["Other", ai.other], ["No model named", ai.noModel], ["No AI stated", ai.noAi]] as [string, number][] },
+      { key: "tools", title: "tool", bars: topBars(ai.tools, "tools"), muted: [["No tool named", ai.noTool], ["No AI stated", ai.noAi]] as [string, number][] },
     ].filter((p) => p.bars.length > 0)
   : [];
 const aiFigure = areasFigure + (page.subfields.length > 0 ? 1 : 0);
@@ -177,7 +177,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
               Contributions by the {panel.title} they name. One naming two counts for each.
               {panel.key === "models" && ai.other > 0 && ` "Other": an AI our list does not know yet.`}
               {panel.key === "models" ? ` "No model named": they say AI was used without naming it, or name only a tool.` : ` "No tool named": they name only a model, or say AI was used without naming it.`}
-              {(ai.noAi ?? 0) > 0 && ` "No AI stated": nothing names the AI or says whether one was used.`}
+              {ai.noAi > 0 && ` "No AI stated": nothing names the AI or says whether one was used.`}
             </Figure>
           );
         })}

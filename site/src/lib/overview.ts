@@ -1,4 +1,4 @@
-/** Shape of the aggregate behind the front page, and the text derived from it. */
+/** Shape of the data behind the front page, and the text derived from it. */
 import type { NewsEvent } from "./events";
 
 export interface Overview {
@@ -15,7 +15,7 @@ export interface Overview {
     /** Left out when the source gives no count of contributors. */
     contributors?: number;
   }[];
-  /** In date order; not in the aggregate, read from `data/events.yaml` (spec.md §5.5). */
+  /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
   crossmatchedProblems: number;
   crossmatches: {
@@ -27,7 +27,7 @@ export interface Overview {
   }[];
 }
 
-/** Shape of the aggregate behind one source's page. */
+/** Shape of the data behind one source's page. */
 export interface SourcePage {
   key: string;
   name: string;
@@ -73,8 +73,8 @@ export interface SourcePage {
     /** Contributions that say AI was used but name no model (or tool). */
     noModel: number;
     noTool: number;
-    /** Contributions that mention no AI. Missing in data built before it was added. */
-    noAi?: number;
+    /** Contributions that mention no AI. */
+    noAi: number;
     /** Where the source declares it, for the caption. */
     where?: string | null;
   };

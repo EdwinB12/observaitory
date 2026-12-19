@@ -6,7 +6,6 @@ on:
     # approval, which blocks auto-merge; update.yml starts this workflow on them instead.
     paths-ignore:
       - "data/snapshots/**"
-      - "data/aggregates/**"
       - "data/contributors/**"
       - "data/registry/**"
       - "data/runs.json"
@@ -58,11 +57,11 @@ jobs:
       - name: Build site
         run: npm run build
         working-directory: site
-      # The build writes the search files first (spec.md §9); a site with official data
-      # must not be built without them.
-      - name: Check the search files
+      # The build writes these files first (spec.md §7, §9); a site with official data must
+      # not be built without them.
+      - name: Check the search and page files
         run: |
-          if [ -f data/aggregates/overview.json ] && [ ! -f site/dist/data/search/meta.json ]; then
-            echo "::error::The site was built from official data without its search files."
+          if [ -f data/runs.json ] && { [ ! -f site/dist/data/search/meta.json ] || [ ! -f site/dist/data/pages/overview.json ]; }; then
+            echo "::error::The site was built from official data without its search or page files."
             exit 1
           fi

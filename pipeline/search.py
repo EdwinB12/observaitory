@@ -1,7 +1,8 @@
 """Write the site's search files: an index split into small files (spec.md §9).
 
-The files of the observations (spec.md §8.4) are written next to them, in `erdos/` and `oeis/`,
-from the same records.
+The data of the front page and source pages (spec.md §7, in `pages/`) and of the observations
+(spec.md §8.4, in `erdos/`, `oeis/`, `sky/` and `ai/`) is written next to them, from the same
+records.
 
 A query fetches only the files for its words, plus the records it shows, so the transfer stays
 small however many records there are. The page (`site/src/lib/search.ts`) reads words with the
@@ -22,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import ai_models, ai_weeks, crossmatch, erdos, oeis, sky
-from pipeline.build import FIELD_NAMES, _published, last_full_day
+from pipeline.build import FIELD_NAMES, _published, last_full_day, page_files
 from pipeline.config import SOURCES_FILE, Source, load_sources
 from pipeline.records import Record
 from pipeline.store import load_runs, load_state
@@ -36,6 +37,8 @@ STOP_WORDS = sorted(
 )
 # Letters that Unicode does not split into a plain letter and an accent.
 LETTERS = {"ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th"}
+# The folders written next to the search files.
+FOLDERS = ("pages", "erdos", "oeis", "sky", "ai")
 CHUNK = 1000  # records in one records/<n>.json file
 SPLIT_OVER = 150_000  # bytes: a group of words larger than this is split by its third character
 KEY_FILES = 256
@@ -259,24 +262,27 @@ def index(
     return Files(files)
 
 
-def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> int:
-    """Write the search files for the records under `root`, and the observations' files in the
-    folders `erdos`, `oeis`, `sky` and `ai` next to them; return how many records are searched.
+def build_search(
+    root: Path, sources: Mapping[str, Source], out: Path = OUT, kind: str = "official"
+) -> int:
+    """Write the search files for the records under `root`, and the files of the pages
+    and observations in `FOLDERS` next to them; return how many records are searched.
 
-    With no records, the files of an earlier index and observations are removed."""
+    With no records, the files of an earlier build are removed."""
     sources = {key: source for key, source in sources.items() if source.enabled}
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
     if not runs:
-        for folder in (out, *(out.parent / name for name in ("erdos", "oeis", "sky", "ai"))):
+        for folder in (out, *(out.parent / name for name in FOLDERS)):
             Files({}).write(folder)
         return 0
     end = last_full_day(runs.values())
     records = [r for key in runs for r in load_state(root, key).values()]
-    # The same works and problems as the site's pages (pipeline/build.py).
     overrides = crossmatch.load_overrides(root / "overrides.yaml")
     entities = crossmatch.match([r for r in records if _published(r) <= end], overrides)
     files = index(sources, records, entities, end)
     files.write(out)
+    pages = page_files(root, sources, runs, records, entities, end, kind)
+    Files(pages).write(out.parent / "pages")
     Files(erdos.files(sources, records, entities, end)).write(out.parent / "erdos")
     Files(oeis.files(sources, records, end)).write(out.parent / "oeis")
     Files(sky.files(sources, records, entities, end)).write(out.parent / "sky")
@@ -289,7 +295,7 @@ def data_kind(asked: str | None, repository: Path = REPOSITORY) -> str:
     `local` or `example` is asked for, or there is no official data yet."""
     if asked == "local":
         return "local"
-    official = (repository / "data" / "aggregates" / "overview.json").exists()
+    official = (repository / "data" / "runs.json").exists()
     return "official" if asked != "example" and official else "example"
 
 
@@ -310,15 +316,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     kind = data_kind(args.data)
     if kind == "example":
-        for folder in (
-            args.out,
-            *(args.out.parent / name for name in ("erdos", "oeis", "sky", "ai")),
-        ):
+        for folder in (args.out, *(args.out.parent / name for name in FOLDERS)):
             Files({}).write(folder)
         print("Example data: no search files.")
         return 0
     root = REPOSITORY / ("local-data" if kind == "local" else "data")
-    count = build_search(root, load_sources(SOURCES_FILE), args.out)
+    count = build_search(root, load_sources(SOURCES_FILE), args.out, kind)
     if not count:
         print(f"No records under {root}; no search files written.", file=sys.stderr)
         return 0

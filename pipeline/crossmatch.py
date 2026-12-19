@@ -46,6 +46,8 @@ _ORIGINALS = (
     ),
     (re.compile(r"(?:doi\.org/|^)(10\.\d{4,9}/[^\s?#]+)", re.I), "doi"),
     (re.compile(r"zenodo\.org/records?/(\d+)", re.I), "zenodo"),
+    # A finding's page; the site's other pages (/t/, /u/, …) have a slash in their address.
+    (re.compile(r"skydex\.org/([a-z0-9][\w.-]*)/?(?:[?#]|$)", re.I), "skydex"),
 )
 
 # Identifiers that name a problem, as the adapters label them.

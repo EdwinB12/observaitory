@@ -242,3 +242,12 @@ def test_close_titles_are_proposed_not_matched() -> None:
     assert found["score"].min() >= 90
     decided = [Override("split", ["aixiv:1", "palomar:2"])]
     assert proposals(records, entities, decided)["record_a"].to_list() == ["aixiv:3"]
+
+
+def test_skydex_site_pages_are_not_findings() -> None:
+    linked = at(
+        "askully",
+        "ASK-1",
+        identifiers=["original: https://skydex.org/t/stars", "original: https://skydex.org/abc"],
+    )
+    assert {k for _, k in keys(linked) if k.startswith("skydex:")} == {"skydex:abc"}

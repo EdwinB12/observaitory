@@ -77,9 +77,9 @@ export interface SourcePage {
   latest: { title: string; url: string; date: string; followUps: number }[];
 }
 
-/** Average of each day and the two before it. The first two days have none. */
+/** Average of each day with the day before and the day after. The first and last days have none. */
 export const threeDayAverage = (values: number[]): (number | null)[] =>
-  values.map((v, i) => (i < 2 ? null : (v + values[i - 1] + values[i - 2]) / 3));
+  values.map((v, i) => (i < 1 || i >= values.length - 1 ? null : (values[i - 1] + v + values[i + 1]) / 3));
 
 export const plural = (n: number, one: string, many = `${one}s`): string =>
   `${formatCount(n)} ${n === 1 ? one : many}`;

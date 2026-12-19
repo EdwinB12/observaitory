@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **planning / pre-implementation.** Commands below are the intended ones; update this file when they actually exist.
+Status: **early scaffold.** The Python commands below work, but no source adapter exists yet. The `site/` commands are still intended ones; update this file when they exist. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -54,7 +54,7 @@ sources.yaml          tracked sources and adapter settings
 spec.md
 ```
 
-## Commands (intended)
+## Commands
 
 ```bash
 uv sync                                   # install pipeline deps

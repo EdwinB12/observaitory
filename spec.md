@@ -217,7 +217,7 @@ Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHi
 |---|---|---|
 | `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch → aggregate → commit to branch `data/<date>` → open PR |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
-| `deploy.yml` | push to `main` | build Astro site → deploy to GitHub Pages |
+| `deploy.yml` (on hold, see §12.1) | push to `main` | build Astro site → deploy to GitHub Pages |
 | `ci.yml` | every PR | ruff, pytest, schema checks on any new snapshot, `npm run build` |
 
 Rules:
@@ -244,6 +244,7 @@ Rules:
 | Q2 | **Left to Solve: look for a data dump or a site API first.** Backfilling through ~300k GitHub issues (5,000 requests/hour) is the fallback only. |
 | Q5 | **Data PRs auto-merge** when `ci.yml` passes and no source's record count dropped by more than 10%. A larger drop leaves the PR open for manual review. |
 | Q6 | **Custom domain: `observaitory.org`**, served by GitHub Pages (`CNAME` file in `site/public/`, DNS pointing to GitHub Pages, HTTPS enforced). |
+| Deployment | **The site is not deployed for now.** We build and preview it locally. `deploy.yml` and the custom domain wait until the maintainer decides to go live. |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 
 ### 12.2 Open
@@ -260,8 +261,8 @@ Rules:
 
 | Milestone | Scope | Done when |
 |---|---|---|
-| **M0: Scaffold** | uv project, Astro project with design tokens, CI, `sources.yaml`, protected `main`, `LICENSE` files, custom domain | `ci.yml` green on an empty pipeline; blank site deploys to https://observaitory.org |
-| **M1: First source end to end** | Skydex adapter (smallest, GitHub-native), one snapshot, Figure 1 for one source | Live site shows real Skydex numbers with provenance |
+| **M0: Scaffold** | uv project, Astro project with design tokens, CI, `sources.yaml`, protected `main`, `LICENSE` files | `ci.yml` green on an empty pipeline; blank site builds and runs locally |
+| **M1: First source end to end** | Skydex adapter (smallest, GitHub-native), one snapshot, Figure 1 for one source | Local site shows real Skydex numbers with provenance |
 | **M2: Core sources** | openai/math, Left to Solve, Hexagon adapters; backfill from launch dates; overview and source pages | All four platforms tracked daily with history |
 | **M3: Crossmatch** | Identifier extraction, entity registry, overrides, `/problem/<key>` pages | Entities with 2+ sources appear with correct first-on-record |
 | **M4: Search** | Index build, `/search`, identifier jump | Search over all records within budget |

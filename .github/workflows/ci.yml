@@ -55,3 +55,11 @@ jobs:
       - name: Build site
         run: npm run build
         working-directory: site
+      # The build writes the search files first (spec.md §9); a site with official data
+      # must not be built without them.
+      - name: Check the search files
+        run: |
+          if [ -f data/aggregates/overview.json ] && [ ! -f site/dist/data/search/meta.json ]; then
+            echo "::error::The site was built from official data without its search files."
+            exit 1
+          fi

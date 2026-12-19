@@ -22,10 +22,34 @@ def get(
     sleep: Callable[[float], None] = time.sleep,
 ) -> httpx.Response:
     """Fetch a URL. Temporary failures are retried; anything else raises an error."""
+    return _send(client, "GET", url, headers=headers, sleep=sleep)
+
+
+def post(
+    client: httpx.Client,
+    url: str,
+    *,
+    json: object,
+    headers: dict[str, str] | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> httpx.Response:
+    """Send a query, such as to GitHub's GraphQL API, retried like `get`."""
+    return _send(client, "POST", url, json=json, headers=headers, sleep=sleep)
+
+
+def _send(
+    client: httpx.Client,
+    method: str,
+    url: str,
+    *,
+    json: object = None,
+    headers: dict[str, str] | None,
+    sleep: Callable[[float], None],
+) -> httpx.Response:
     for attempt in range(1, ATTEMPTS + 1):
         wait = 2.0**attempt
         try:
-            response = client.get(url, headers=headers)
+            response = client.request(method, url, json=json, headers=headers)
         except httpx.TransportError:
             if attempt == ATTEMPTS:
                 raise

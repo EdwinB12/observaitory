@@ -3,7 +3,9 @@ import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import SourceTabs from "../../components/SourceTabs.astro";
 import Page from "../../layouts/Page.astro";
+import "katex/dist/katex.min.css";
 import { dataKind, loadSourcePages } from "../../lib/data";
+import { renderTitle } from "../../lib/math";
 import { formatChange, formatCount, formatDate, growth, plural, type SourcePage } from "../../lib/overview";
 
 export const getStaticPaths = () =>
@@ -98,7 +100,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
       <ul class="latest">
         {page.latest.map((r) => (
           <li>
-            <a href={r.url}>{r.title}</a>
+            <a href={r.url} set:html={renderTitle(r.title)} />
             <span class="info"><time datetime={r.date}>{formatDate(r.date)}</time>{r.followUps > 0 && <span>{plural(r.followUps, "follow-up")}</span>}</span>
           </li>
         ))}
@@ -124,6 +126,8 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
 </script>
 
 <style>
+  /* KaTeX sets maths at 1.21em; in a title it should match the words around it. */
+  .latest :global(.katex) { font-size: 1.05em; }
   .head { padding-block: clamp(2rem, 5vh, 3rem) 2rem; }
   .meta { margin-bottom: 14px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
   h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }

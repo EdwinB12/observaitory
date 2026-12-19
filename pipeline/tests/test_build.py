@@ -2,7 +2,7 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from pipeline.build import build, daily_totals, source_page
+from pipeline.build import build, contributors_on, daily_totals, source_page
 from pipeline.config import load_sources
 from pipeline.store import save_run, write_snapshot
 from pipeline.tests.factory import record, utc
@@ -90,3 +90,10 @@ def test_source_page(tmp_path: Path) -> None:
     assert [c["count"] for c in page["contributors"]] == [2, 5]
     assert page["subfields"] == [{"name": "Stars", "count": 2}]
     assert [(r["title"], r["followUps"]) for r in page["latest"]] == [("b", 0), ("a", 2)]
+
+
+def test_contributors_on_takes_the_last_count_up_to_the_day() -> None:
+    counts = {date(2026, 1, 1): 3, date(2026, 1, 3): 7}
+    assert contributors_on(counts, date(2026, 1, 2)) == 3
+    assert contributors_on(counts, date(2026, 1, 5)) == 7
+    assert contributors_on(counts, date(2025, 12, 31)) is None

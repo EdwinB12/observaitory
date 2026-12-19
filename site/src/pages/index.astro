@@ -4,7 +4,6 @@ import exampleData from "../example-data/overview.json";
 import Page from "../layouts/Page.astro";
 import {
   HIGHLIGHTED,
-  VERIFICATION,
   formatChange,
   formatCount,
   formatDate,
@@ -110,10 +109,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
       <ul class="matches">
         {data.crossmatches.map((m) => (
           <li>
-            <div class="top">
-              <span class="label">{m.label}</span>
-              <span class="status" style={`color:${VERIFICATION[m.verification].color}`}>{VERIFICATION[m.verification].label}</span>
-            </div>
+            <div class="label">{m.label}</div>
             <div class="info">
               <span class="mono">{m.key}</span>
               <span>{m.field}</span>
@@ -171,12 +167,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
   .matches { margin: 24px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
   .matches li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
   .label { font-size: 1.08rem; line-height: 1.4; }
   .info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 4px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
   .info .mono { color: var(--text); }
-  .status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
-  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
   @media (max-width: 760px) {
     #events { grid-template-columns: 1fr; gap: 10px; }

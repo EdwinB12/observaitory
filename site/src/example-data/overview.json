@@ -127,7 +127,6 @@
       "key": "example:1",
       "label": "A congruence for an integer sequence",
       "field": "Mathematics",
-      "verification": "lean_checked",
       "sources": [
         "Example E",
         "Example B"
@@ -141,7 +140,6 @@
       "key": "example:2",
       "label": "A lower bound for a packing problem",
       "field": "Theoretical CS",
-      "verification": "moderated",
       "sources": [
         "Example A",
         "Example D"
@@ -155,7 +153,6 @@
       "key": "example:3",
       "label": "A periodic signal in a stellar light curve",
       "field": "Astronomy",
-      "verification": "unchecked",
       "sources": [
         "Example C",
         "Example E"

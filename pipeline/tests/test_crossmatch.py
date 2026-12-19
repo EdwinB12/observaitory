@@ -1,4 +1,16 @@
-from pipeline.crossmatch import keys, match, to_frame
+from pathlib import Path
+
+import pytest
+
+from pipeline.crossmatch import (
+    Override,
+    keys,
+    load_overrides,
+    match,
+    normal_title,
+    proposals,
+    to_frame,
+)
 from pipeline.records import Record
 from pipeline.tests.factory import record, utc
 
@@ -145,3 +157,88 @@ def test_registry_table() -> None:
     ]
     assert frame.height == 1
     assert to_frame([]).height == 0
+
+
+LONG = "A linear bound for piercing axis-parallel rectangles"
+
+
+def test_titles_are_normalised_keeping_tex_content() -> None:
+    assert normal_title("Existence of the $q$-Colorability Threshold") == (
+        "existence of the q colorability threshold"
+    )
+    assert normal_title("Counting is $\\#\\mathsf{P}$-complete") == "counting is p complete"
+
+
+def test_identical_long_titles_are_one_work() -> None:
+    a = at("aixiv", "1", title=LONG)
+    b = at("palomar", "2", title=LONG.upper() + ".")
+    [work] = match([a, b])
+    assert work.key == "palomar:2"
+    assert work.aliases == []
+    assert work.match_rules == ["exact:title", "exact:palomar,title"]
+
+
+def test_short_titles_and_non_paper_sources_are_not_matched_by_title() -> None:
+    title = "Notes on Erdős Problem #254"
+    short = [at("aixiv", "1", title=title), at("palomar", "2", title=title)]
+    assert [e.kind for e in match(short)] == ["problem"]
+    assert match([at("aixiv", "1", title=LONG), at("lefttosolve", "2", title=LONG)]) == []
+
+
+def test_overrides_match_a_work_and_a_problem() -> None:
+    a = at("aixiv", "1", title="One title for this")
+    b = at("hexagon", "2", title="Another title for that")
+    c = at("lefttosolve", "3", identifiers=["OEIS: A000001"])
+    overrides = [
+        Override("match", ["aixiv:1", "hexagon:2"]),
+        Override("match", ["aixiv:1", "lefttosolve:3"], "oeis:a000001"),
+    ]
+    entities = {e.kind: e for e in match([a, b, c], overrides)}
+    assert entities["work"].record_ids == ["aixiv:1", "hexagon:2"]
+    assert entities["work"].match_rules == ["override", "override"]
+    assert entities["problem"].key == "oeis:a000001"
+    assert dict(
+        zip(entities["problem"].record_ids, entities["problem"].match_rules, strict=True)
+    ) == {
+        "aixiv:1": "override",
+        "lefttosolve:3": "exact:oeis",
+    }
+
+
+def test_a_split_takes_records_out_of_a_match() -> None:
+    a = at("aixiv", "1", title=LONG)
+    b = at("palomar", "2", title=LONG)
+    assert match([a, b], [Override("split", ["aixiv:1", "palomar:2"])]) == []
+
+
+def test_overrides_are_read_from_yaml(tmp_path: Path) -> None:
+    assert load_overrides(tmp_path / "missing.yaml") == []
+    path = tmp_path / "overrides.yaml"
+    path.write_text("- action: match\n  records: [a:1, b:2]\n  key: OEIS:A000001\n  reason: x\n")
+    assert load_overrides(path) == [Override("match", ["a:1", "b:2"], "oeis:a000001")]
+    path.write_text("- action: merge\n  records: [a:1, b:2]\n")
+    with pytest.raises(ValueError, match="match or a split"):
+        load_overrides(path)
+
+
+def test_close_titles_are_proposed_not_matched() -> None:
+    a = at(
+        "aixiv", "1", title="Strict Dirichlet Pólya inequality on simply connected planar domains"
+    )
+    b = at(
+        "palomar",
+        "2",
+        title="Strict Dirichlet Pólya Inequality for Simply Connected Planar Domains",
+    )
+    c = at(
+        "aixiv", "3", title="Strict Dirichlet Pólya inequality for simply connected planar domain"
+    )
+    records = [a, b, c]
+    entities = match(records)
+    assert entities == []
+    found = proposals(records, entities)
+    assert found["record_a"].to_list() == ["aixiv:3", "aixiv:1"]
+    assert set(found["record_b"].to_list()) == {"palomar:2"}
+    assert found["score"].min() >= 90
+    decided = [Override("split", ["aixiv:1", "palomar:2"])]
+    assert proposals(records, entities, decided)["record_a"].to_list() == ["aixiv:3"]

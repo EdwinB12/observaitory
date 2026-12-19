@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 
 import httpx
@@ -21,6 +21,7 @@ class RawRecord:
     published_at: datetime
     fetched_at: datetime
     withdrawn_at: datetime | None = None
+    subfield: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -31,6 +32,10 @@ class Listing:
     listed: dict[str, str | None]
     # Only the new and changed ones.
     changed: list[RawRecord]
+    # How many people have contributed so far, if the source says. Never who they are.
+    contributors: int | None = None
+    # On a first run, the same count at the end of each past day, if it can be worked out.
+    contributor_history: dict[date, int] = field(default_factory=dict)
     # Anything a person should look at.
     warnings: list[str] = field(default_factory=list)
 

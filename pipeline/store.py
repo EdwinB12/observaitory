@@ -3,7 +3,7 @@
 import json
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -72,6 +72,41 @@ def write_snapshot(root: Path, source: str, changes: list[Record], now: datetime
     to_frame(changes).write_parquet(partial)
     partial.rename(path)
     return path
+
+
+def load_contributors(root: Path, source: str) -> dict[date, int]:
+    """Return the number of contributors at the end of each day we know of."""
+    path = root / "contributors" / f"{source}.json"
+    if not path.exists():
+        return {}
+    days = json.loads(path.read_text(encoding="utf-8"))["days"]
+    return {date.fromisoformat(day): count for day, count in days.items()}
+
+
+def save_contributors(
+    root: Path, source: str, count: int | None, history: Mapping[date, int], now: datetime
+) -> None:
+    """Add the count for the last full day. Days already stored are not changed.
+
+    A source may count people slightly differently from the history we work out for the past. The
+    difference on the first run is kept and taken off, so the series has no jump.
+    """
+    if count is None:
+        return
+    path = root / "contributors" / f"{source}.json"
+    today = now.astimezone(UTC).date()
+    if path.exists():
+        difference = json.loads(path.read_text(encoding="utf-8"))["difference"]
+        days = load_contributors(root, source)
+    else:
+        difference = count - history[today] if history else 0
+        days = {day: n for day, n in history.items() if day < today}
+    days.setdefault(today - timedelta(days=1), count - difference)
+    text = json.dumps(
+        {"difference": difference, "days": {d.isoformat(): days[d] for d in sorted(days)}}, indent=2
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 def load_runs(root: Path) -> dict[str, datetime]:

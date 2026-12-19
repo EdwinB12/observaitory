@@ -2,7 +2,7 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from pipeline.build import build, daily_totals
+from pipeline.build import build, daily_totals, source_page
 from pipeline.config import load_sources
 from pipeline.store import save_run, write_snapshot
 from pipeline.tests.factory import record, utc
@@ -49,20 +49,44 @@ def test_overview_stops_at_the_last_full_day_of_every_source(tmp_path: Path) -> 
     write_snapshot(tmp_path, "other", [record("c", published_at=utc(2))], utc(4))
     save_run(tmp_path, "example", utc(5))
     save_run(tmp_path, "other", utc(4))
-    path = build(tmp_path, sources)
-    assert path is not None
-    data = json.loads(path.read_text())
+    build(tmp_path, sources)
+    data = json.loads((tmp_path / "aggregates/overview.json").read_text())
     assert data["dates"] == ["2026-01-01", "2026-01-02", "2026-01-03"]
     assert data["sources"] == [
-        {"name": "Example", "field": "Astronomy", "cumulative": [1, 1, 1]},
-        {"name": "Other", "field": "Mathematics", "cumulative": [0, 1, 1]},
+        {"key": "example", "name": "Example", "field": "Astronomy", "cumulative": [1, 1, 1]},
+        {"key": "other", "name": "Other", "field": "Mathematics", "cumulative": [0, 1, 1]},
     ]
 
 
 def test_nothing_is_built_before_a_full_day(tmp_path: Path) -> None:
     (tmp_path / "sources.yaml").write_text(SOURCES)
     sources = load_sources(tmp_path / "sources.yaml")
-    assert build(tmp_path, sources) is None
+    build(tmp_path, sources)
     write_snapshot(tmp_path, "example", [record("a", published_at=utc(5))], utc(5))
     save_run(tmp_path, "example", utc(5))
-    assert build(tmp_path, sources) is None
+    build(tmp_path, sources)
+    assert not (tmp_path / "aggregates").exists()
+
+
+def test_source_page(tmp_path: Path) -> None:
+    (tmp_path / "sources.yaml").write_text(SOURCES)
+    source = load_sources(tmp_path / "sources.yaml")["example"]
+    records = [
+        record("a", subfield="Stars"),
+        record("b", subfield="Stars", published_at=utc(2)),
+        record("gone", published_at=utc(2), status="withdrawn", withdrawn_at=utc(3)),
+        record("c", kind="follow_up", parent_id="example:a", published_at=utc(2)),
+        record("d", kind="follow_up", parent_id="example:a", published_at=utc(3)),
+        record("today", published_at=utc(4)),
+    ]
+    counts = {date(2026, 1, 1): 2, date(2026, 1, 3): 5, date(2026, 1, 4): 9}
+    page = source_page(source, records, counts, date(2026, 1, 3), utc(4))
+    assert page is not None
+    assert page["cumulative"] == [1, 3, 2]
+    assert page["newResults"] == [1, 2, 0]
+    assert page["newFollowUps"] == [0, 1, 1]
+    assert page["withdrawn"] == 1
+    assert page["followUps"] == 2
+    assert [c["count"] for c in page["contributors"]] == [2, 5]
+    assert page["subfields"] == [{"name": "Stars", "count": 2}]
+    assert [(r["title"], r["followUps"]) for r in page["latest"]] == [("b", 0), ("a", 2)]

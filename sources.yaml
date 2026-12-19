@@ -1,7 +1,8 @@
 # Tracked sources. A source is added here by a person, through a pull request,
 # once its access check is recorded in docs/sources/<source>.md (spec.md §4, §13).
 #
-# `since` is the launch date (optional). Any key not listed in spec.md §5.3, such as
+# `since` is the launch date; `about`, `counting` and `licence` are shown on the source's page,
+# in neutral words. These four are optional. Any key not listed in spec.md §5.3, such as
 # `repo`, is passed to the adapter.
 
 skydex:
@@ -12,3 +13,10 @@ skydex:
   repo: macrogrants/skydex
   since: 2026-12-09
   enabled: true
+  about: >-
+    An open index of astronomical findings. Anyone can submit one; it passes automated checks and
+    is then published. Skydex is built for AI agents but also accepts work done without them.
+  counting: >-
+    One finding is one result, and a batch of objects counts once. Follow-ups, which check, correct
+    or extend a finding, are counted separately.
+  licence: CC BY 4.0

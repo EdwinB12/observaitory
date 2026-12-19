@@ -1,0 +1,35 @@
+---
+/** Tabs over the source pages. Each tab is a page of its own, so it can be linked to. */
+import type { SourcePage } from "../lib/overview";
+
+interface Props {
+  sources: SourcePage[];
+  current?: string;
+}
+const { sources, current } = Astro.props;
+---
+
+<nav class="plate" aria-label="Sources">
+  <a href="/sources/" aria-current={current === undefined ? "page" : undefined}>All sources</a>
+  {sources.map(({ key, name }) => (
+    <a href={`/sources/${key}/`} aria-current={current === key ? "page" : undefined}>{name}</a>
+  ))}
+</nav>
+
+<script>
+  // On a phone the tabs scroll sideways: bring the current one into view.
+  const tab = document.querySelector<HTMLElement>('nav[aria-label="Sources"] [aria-current]');
+  const strip = tab?.parentElement;
+  if (tab && strip) strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - 16;
+</script>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 2rem; border-bottom: 1px solid var(--rule); font-family: var(--f-ui); }
+  a { margin-bottom: -1px; padding: 8px 12px; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  a:hover { color: var(--ink); }
+  a[aria-current] { border-color: var(--gold); color: var(--text); }
+  @media (max-width: 760px) {
+    nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    a { margin-bottom: 0; }
+  }
+</style>

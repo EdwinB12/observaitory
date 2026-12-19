@@ -25,6 +25,9 @@ class Source:
     homepage: str
     enabled: bool
     since: date | None = None
+    about: str | None = None
+    counting: str | None = None
+    licence: str | None = None
     settings: dict[str, Any] = field(default_factory=dict)
 
 
@@ -35,6 +38,9 @@ _REQUIRED: dict[str, type] = {
     "homepage": str,
     "enabled": bool,
 }
+
+# Text for the source's page.
+_OPTIONAL_TEXT = ("about", "counting", "licence")
 
 
 def load_sources(path: Path = SOURCES_FILE) -> dict[str, Source]:
@@ -61,11 +67,16 @@ def _parse_source(key: object, entry: object) -> Source:
     # A YAML timestamp loads as datetime, which is a subclass of date.
     if since is not None and type(since) is not date:
         raise ConfigError(f"{key}: 'since' must be a date (YYYY-MM-DD)")
+    for name in _OPTIONAL_TEXT:
+        if not isinstance(entry.get(name, ""), str):
+            raise ConfigError(f"{key}: '{name}' must be text")
     # Anything else (e.g. `repo`) is passed to the adapter untouched.
-    settings = {k: v for k, v in entry.items() if k not in _REQUIRED and k != "since"}
+    ours = {*_REQUIRED, *_OPTIONAL_TEXT, "since"}
+    settings = {k: v for k, v in entry.items() if k not in ours}
     return Source(
         key=key,
         since=since,
         settings=settings,
         **{name: entry[name] for name in _REQUIRED},
+        **{name: entry[name].strip() for name in _OPTIONAL_TEXT if name in entry},
     )

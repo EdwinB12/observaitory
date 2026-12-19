@@ -37,10 +37,14 @@ An open index of astronomical findings, sent as pull requests to a public GitHub
 2. Compare the hashes with those stored from the last run.
 3. Download only new or changed findings and follow-ups, and the timestamps file (0.4 MB).
 
+4. Read the five topic pages (`/t/<topic>`) for the area of each finding, and the authors page (`/u`) for the number of contributors. Neither is in the files, so this is the only part read from web pages.
+
 The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images, code and data tables are never downloaded.
 
 ## What we store
-Identifier, title, link, publication date, field, object identifiers, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
+Identifier, title, link, publication date, field, area, object identifiers, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
+
+We also store the number of contributors at the end of each day.
 
 ## Crossmatching
 97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched.
@@ -49,4 +53,5 @@ Identifier, title, link, publication date, field, object identifiers, batch size
 - One finding file has a malformed header. We read what we can and report it, rather than skip it.
 - A finding that is renamed looks like one removed and one added. Both count for the days before the rename, so those totals can be one too high. This has happened about ten times, mostly on the first day.
 - The withdrawal date comes from the file's git history, so findings withdrawn before our first run are dated correctly.
-- Contributors: the authors page (`/u`) lists 192. We could save that number without any names, but only from the day we start.
+- Areas: Skydex sorts each listed finding into one of five. Withdrawn and unlisted findings have none. If the topic pages cover less than 90% of the findings, the run stops, as the pages have probably changed.
+- Contributors: for the days before our first run, we count the accounts credited in findings and follow-ups. After that, we follow the number on the authors page. That page lists a few more people (192 against 183 on 18 December), so the difference on the first run is taken off to avoid a jump. Accounts are only read to count them and are never stored.

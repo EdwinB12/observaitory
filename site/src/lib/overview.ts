@@ -4,7 +4,7 @@ export interface Overview {
   snapshot: string;
   /** One entry per daily snapshot; each source's counts follow the same order. */
   dates: string[];
-  sources: { name: string; field: string; cumulative: number[] }[];
+  sources: { key: string; name: string; field: string; cumulative: number[] }[];
   /** In date order; spec.md §5.5. */
   events: { date: string; kind: "model" | "milestone" | "tool" | "counting"; title: string; url: string }[];
   crossmatchedProblems: number;
@@ -16,6 +16,38 @@ export interface Overview {
     first: { source: string; date: string };
   }[];
 }
+
+/** Shape of the aggregate behind one source's page. */
+export interface SourcePage {
+  key: string;
+  name: string;
+  field: string;
+  homepage: string;
+  about: string | null;
+  counting: string | null;
+  licence: string | null;
+  /** The last full day. */
+  snapshot: string;
+  fetchedAt: string;
+  /** Every day since the first result. The three lists below follow the same order. */
+  dates: string[];
+  cumulative: number[];
+  newResults: number[];
+  newFollowUps: number[];
+  /** Results withdrawn or removed so far. They are not in the total. */
+  withdrawn: number;
+  followUps: number;
+  contributors: { date: string; count: number }[];
+  subfields: { name: string; count: number }[];
+  latest: { title: string; url: string; date: string; followUps: number }[];
+}
+
+/** Average of each day and the two before it. The first two days have none. */
+export const threeDayAverage = (values: number[]): (number | null)[] =>
+  values.map((v, i) => (i < 2 ? null : (v + values[i - 1] + values[i - 2]) / 3));
+
+export const plural = (n: number, one: string, many = `${one}s`): string =>
+  `${formatCount(n)} ${n === 1 ? one : many}`;
 
 export const formatCount = (n: number): string => n.toLocaleString("en-GB");
 

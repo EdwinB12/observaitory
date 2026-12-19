@@ -73,6 +73,7 @@ models:
   xAI:
     Grok 4.7: {match: 'grok[-\s._]?4[-\s._]7'}
     Grok 4.6: {match: 'grok[-\s._]?4[-\s._]6'}
+    Grok, version not stated: {match: 'grok(?![-\s._]?bot)', generic: family}
   DeepSeek:
     DeepSeek V4.1 Flash: {match: '(deepseek[-\s._/]*)?v4[-\s._]?1[-\s._]?flash|deepseek[-\s._]?(latest[-\s._]?)?flash|ds flash 4\.1'}
     DeepSeek, version not stated: {match: 'deepseek', generic: family}
@@ -107,7 +108,7 @@ tools:
     Codex: {match: 'codex([-\s._]?cli)?'}
     ChatGPT: {match: 'chatgpt([-\s._]?(web|work)([-\s._]?pro)?)?'}
   Google:
-    Antigravity: {match: '(google[-\s._]?)?antigravity([-\s._]?cli)?'}
+    Antigravity: {match: '(google[-\s._]?)?antigravity(\d+|[-\s._]?cli)?'}
     Gemini CLI: {match: 'gemini[-\s._]?cli'}
   Cursor:
     Cursor: {match: 'cursor([-\s._]?(cloud|agent|auto))?'}

@@ -88,7 +88,7 @@ What counts:
 | `url` | str | link to the record at the source |
 | `title` | str | |
 | `field` | str | controlled list: `mathematics`, `theoretical_cs`, `astronomy`, `physics`, … |
-| `subfield` | str? | e.g. MSC code or arXiv category when available |
+| `subfield` | str? | the area the source itself sorts the record into, e.g. a Skydex topic, when available |
 | `kind` | str | `result` or `follow_up` |
 | `parent_id` | str? | for a follow-up: the `record_id` it responds to |
 | `batch_size` | int? | number of objects, when the source gives one; never added up |
@@ -102,7 +102,7 @@ What counts:
 
 All days are UTC days, for every source. A date the author gives for the work itself is not used.
 
-Authors' names and account names are never stored as data. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
+Authors' names and account names are never stored as data. They may be read during a run to count contributors, but only the number is kept. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
 
 ### 5.2 `Entity`: one problem or object, across sources
 | Field | Type | Notes |
@@ -120,8 +120,9 @@ Authors' names and account names are never stored as data. Snapshots and git his
 |---|---|---|
 | `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | records that are new or changed that day (§5.4); **immutable** | `update.yml` |
 | `data/runs.json` | last successful run of each source | `update.yml` |
+| `data/contributors/<source>.json` | number of contributors at the end of each day, when the source allows counting them; numbers only, never names | `update.yml` |
 | `data/registry/entities.parquet` | current entity registry | `update.yml` |
-| `data/aggregates/*.json` | pre-computed series for the site | `update.yml` |
+| `data/aggregates/overview.json`, `data/aggregates/sources/<source>.json` | pre-computed data for the front page and for each source's page | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
 | `data/overrides.yaml` | manual match/split decisions | maintainer, via PR |
@@ -137,6 +138,9 @@ skydex:
   repo: macrogrants/skydex
   since: 2026-12-09
   enabled: true
+  about: What the source is, in neutral words.        # these three are shown on its page
+  counting: What one result is.
+  licence: CC BY 4.0
 ```
 
 Example `overrides.yaml` entry:
@@ -201,12 +205,15 @@ All series are computed per UTC day and stored in `data/aggregates/`. They end o
 | Metric | Breakdown |
 |---|---|
 | Results (cumulative and new per day/week) | source, field |
-| Follow-ups | source |
+| Follow-ups (total and new per day) | source |
+| Contributors (cumulative) | source, where they can be counted |
 | Declared AI model | model family, where the source declares it |
 | Crossmatch coverage | entities in 1, 2, 3+ sources; share of records matched |
 | Time to duplicate | days between first and second appearance of an entity |
 | Withdrawals | records that became `withdrawn` or `removed` |
 | Source health | last successful fetch, record count change, errors |
+
+New results per day count everything published that day, even if withdrawn since, so past days never change. Added up, they can therefore exceed the total, which leaves withdrawn results out.
 
 Definitions must be shown on the site next to each figure. When sources count differently (e.g. Left to Solve "solved" vs "open problems solved"), we show the source's own definition and do not reconcile silently.
 
@@ -220,8 +227,8 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 | `/` | Overview: the four largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, an optional space for highlights that differ per source (to be defined, Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the four sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
 | `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
-| `/sources` | Table of all tracked sources with counts, what each one counts as a result, how it publishes (in neutral words), change over 1 and 7 days, access method, last fetch, health. |
-| `/sources/<source>` | Per-source page: description, figures for that source, definitions, recent records. |
+| `/sources` | First of a row of tabs, "All sources", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, results, change over 1 and 7 days, date of the first result. Access method and health come later. |
+| `/sources/<source>` | One source: what it is, with a link; key numbers; Figure 1, results and follow-ups published each day as bars, each with a 3-day average; two smaller figures, contributors over time and results by area; the 10 latest results; "What is counted", with the last fetch, the credit and the licence. Anything a source has no data for is left out. |
 | `/method` | How data is collected, matched and counted; known limitations; how to suggest a source or report an error. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 

@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early scaffold.** Skydex is the only source adapter, no official snapshot has been taken, and nothing runs on a schedule. The site has only its front page, which shows labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
+Status: **early scaffold.** Skydex is the only source adapter, no official snapshot has been taken, and nothing runs on a schedule. The site has its front page and the source pages, which show labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -51,6 +51,7 @@ pipeline/
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
   snapshots/<date>/   immutable Parquet per source: what changed that day
+  contributors/       number of contributors per day and source, never names
   registry/           canonical entities (problem keys)
   candidates.yaml     discovered sources awaiting review
   overrides.yaml      manual crossmatch fixes (force-match / force-split)

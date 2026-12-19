@@ -52,6 +52,7 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 |---|---|---|---|---|---|
 | **Hexagon** (hexagonmath.org) | Mathematics, TCS | A work (versions are revisions and count once) | Read API `/api/v1/works`, listed in full daily | First publication time of each work | Checked: `docs/sources/hexagon.md`. Opened 2026-09-28; first work 2026-09-01. |
 | **Left to Solve** (lefttosolve.com) | Mathematics | An open problem listed as solved | GitHub issues in `lefttosolve2/open-math-agents` ⚠︎, or site API if one exists | Issue timestamps | ~60k problems, ~2.6k+ solved; 90% OEIS. Issue numbers above 300,000 ⚠︎, which matters for rate limits (see §12). Launched 2026-11-26. |
+| **Palomar** (palomar-registry.org) | Mathematics (Lean formalizations) | An entry, i.e. one formalization (versions are revisions and count once) | Listing API at `data.palomar-registry.org`, listed in full daily | Day of first registration, in each entry's id | Checked: `docs/sources/palomar.md`. Opened 2026-08-08. Metadata under CC0. |
 | **Skydex** (skydex.org) | Astronomy | A finding (one file; a batch counts once) | Files in `macrogrants/skydex` | Publication timestamps kept by Skydex | Checked: `docs/sources/skydex.md`. First finding 2026-12-09. |
 | **openai/math** | Mathematics | A manuscript (grouped into families) | Repository files + formalization catalog | Commit history | ~721 manuscripts, ~373 families ⚠︎. |
 | **GitHub collections** | Any | A result in a personal repository | Repository files, README tables | Commit history | One adapter, configured per repository. Discovered by §4.3. |
@@ -186,6 +187,7 @@ Lowercase `namespace:id`.
 | `doi` | `doi:10.5281/zenodo.25134529` | DOI |
 | `arxiv` | `arxiv:2611.11645` | arXiv id, without version |
 | `hex` | `hex:<id>` | Hexagon work id, without version |
+| `palomar` | `palomar:PALOMAR-2026-12-19-000023` | Palomar entry id, without version |
 | `skydex` | `skydex:<id>` | Skydex entry |
 | `tic`, `gaia`, `simbad` | `gaia:DR3 …` | astronomical catalogue ids, for Skydex objects |
 
@@ -296,6 +298,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Q1 | **Hexagon has an open read API** (`/api/v1/works`), allowed by its robots.txt, with no documented rate limit. We send one request per second. |
 | Hexagon | **A work counts once**; later versions are revisions. Works published before the opening on 2026-09-28 count. Contributors are counted by submitting account, not stored. The source's field is Mathematics. Its areas are the three groups Hexagon's front page uses: Mathematics, Theoretical computer science and Related fields; each work's subject code is kept with its identifiers. |
 | Q9 | **Front-page highlights are chosen per source by the maintainer.** Skydex shows its number of contributors. The source's start date is not shown. |
+| Palomar | **Every entry counts once**, whether it formalizes a known result or a new one, so Palomar's numbers count formalizations; versions are revisions. Contributors are the GitHub accounts owning registered repositories, counted and not stored. Areas are the groups of the first arXiv class. Entries that leave the registry are recorded as removed. |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 
 ### 12.2 Open

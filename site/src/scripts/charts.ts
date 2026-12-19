@@ -42,8 +42,11 @@ const HEIGHT = 410;
 const MARGIN = { top: 24, bottom: 34, left: 46 };
 const LABEL_GAP = 14;
 
+/** The chart starts at the first day of data, or earlier if an event comes first. */
+const firstDay = Math.min(Date.parse(data.dates[0]), ...data.events.map((e) => Date.parse(e.date)));
+
 let scale: "log" | "linear" = "log";
-let showEvents = true;
+let showEvents = false;
 
 /** End-of-line names, moved down where two would overlap. */
 function lineLabels(marginTop: number) {
@@ -75,12 +78,45 @@ const EVENT_ROW = 20;
 const TITLES_MIN_WIDTH = 700;
 const CHARACTER_WIDTH = 6.4;
 
+/** The least distance between two vertical titles, in pixels. */
+const VERTICAL_GAP = 15;
+
 /**
- * Places each event's title (or number) above its line. Working from the right, a title that
- * would overlap later ones goes a row above them, so their lines stop below it.
+ * Places each event's title vertically along its line, across the plot. Titles of close events
+ * are nudged apart so they never overlap; their lines stay at the true date.
  */
+function placeVertical(plotWidth: number) {
+  const start = showEvents ? firstDay : Date.parse(data.dates[0]);
+  const span = Date.parse(data.dates.at(-1)!) - start;
+  const events = data.events.map((event, i) => ({
+    ...event,
+    number: String(i + 1),
+    x: ((Date.parse(event.date) - start) / span) * plotWidth,
+  }));
+  const sorted = events.toSorted((a, b) => a.x - b.x);
+  const at = new Map<(typeof events)[number], number>();
+  let last = -Infinity;
+  for (const e of sorted) {
+    last = Math.max(e.x, last + VERTICAL_GAP);
+    at.set(e, last);
+  }
+  // Pull back from the right edge if the nudges pushed titles past it.
+  const over = Math.max(0, last - plotWidth);
+  return sorted.map((e) => ({
+    date: new Date(`${e.date}T00:00:00Z`),
+    title: e.title,
+    url: e.url,
+    number: e.number,
+    row: 0,
+    flip: false,
+    dx: at.get(e)! - over - e.x,
+  }));
+}
+
+/** Places each event's title, or on narrow screens its number in a row above its line. */
 function placeEvents(plotWidth: number, withTitles: boolean) {
-  const start = Date.parse(data.dates[0]);
+  if (withTitles) return placeVertical(plotWidth);
+  const start = showEvents ? firstDay : Date.parse(data.dates[0]);
   const span = Date.parse(data.dates.at(-1)!) - start;
   const placed: { from: number; to: number; row: number }[] = [];
   return data.events
@@ -95,7 +131,15 @@ function placeEvents(plotWidth: number, withTitles: boolean) {
       const below = placed.filter((p) => to + 8 > p.from && from - 8 < p.to);
       const row = Math.max(-1, ...below.map((p) => p.row)) + 1;
       placed.push({ from, to, row });
-      return { date: new Date(`${date}T00:00:00Z`), title, url, number, row, flip };
+      return {
+        date: new Date(`${date}T00:00:00Z`),
+        title,
+        url,
+        number,
+        row,
+        flip,
+        dx: 0,
+      };
     });
 }
 
@@ -112,13 +156,21 @@ function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: boolean)
     });
     if (withTitles) {
       return [
-        line,
+        Plot.ruleX([event], {
+          x: "date",
+          stroke: "var(--text)",
+          strokeOpacity: 0.45,
+          strokeDasharray: "2 3",
+        }),
         Plot.text([event], {
-          ...place,
+          x: "date",
+          frameAnchor: "top",
+          dy: 4,
+          dx: event.dx,
+          rotate: -90,
           text: "title",
           href: "url",
-          textAnchor: event.flip ? "end" : "start",
-          dx: event.flip ? -6 : 6,
+          textAnchor: "end",
           lineAnchor: "middle",
           fill: "var(--text)",
           stroke: "var(--card)",
@@ -141,7 +193,7 @@ function drawGrowth(box: HTMLElement): void {
   const withTitles = width >= TITLES_MIN_WIDTH;
   const events = showEvents ? placeEvents(width - MARGIN.left - marginRight, withTitles) : [];
   const eventRows = Math.max(0, ...events.map((e) => e.row + 1));
-  const marginTop = MARGIN.top + eventRows * EVENT_ROW;
+  const marginTop = withTitles ? MARGIN.top : MARGIN.top + eventRows * EVENT_ROW;
   document.getElementById("events")?.classList.toggle("on-chart", withTitles);
   const plot = Plot.plot({
     width,
@@ -151,7 +203,15 @@ function drawGrowth(box: HTMLElement): void {
     marginLeft: MARGIN.left,
     marginRight,
     style,
-    x: { type: "utc", label: null, ticks: width < 520 ? 3 : 8 },
+    x: {
+      type: "utc",
+      label: null,
+      ticks: width < 520 ? 3 : 8,
+      domain: [
+        new Date(showEvents ? firstDay : Date.parse(data.dates[0])),
+        new Date(data.dates.at(-1)!),
+      ],
+    },
     y: {
       type: scale,
       domain: [scale === "log" ? 1 : 0, max],

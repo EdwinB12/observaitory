@@ -134,7 +134,8 @@ An entity is of one of two kinds (§6):
 | `data/aggregates/overview.json`, `data/aggregates/sources/<source>.json` | pre-computed data for the front page and for each source's page | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
-| `data/overrides.yaml` | manual match/split decisions | maintainer, via PR |
+| `data/overrides.yaml` | manual match/split decisions (§6.2) | maintainer, via PR |
+| `data/registry/proposals.parquet` | possible matches by title, awaiting review (§6.2) | `update.yml` |
 | `data/events.yaml` | AI news events shown on the growth chart and on each source's Figure 1 (§5.5) | maintainer, via PR |
 
 Example `sources.yaml` entry:
@@ -157,7 +158,7 @@ Example `overrides.yaml` entry:
 ```yaml
 - action: match          # or: split
   records: [lefttosolve:300108, github:dvgyl/oeis-proofs#A393858]
-  key: oeis:A393858
+  key: oeis:a393858      # optional: names a problem; without it, the records are one work
   reason: Same conjecture; LTS review cites the earlier package.
 ```
 
@@ -217,9 +218,10 @@ Lowercase `namespace:id`. Each key a record yields has a **role**, `work` or `pr
 
 ### 6.2 Matching rules, in order
 1. **Exact identifier.** Records sharing a canonical key with the same role belong to the same entity. Keys come from each record's own identifiers (parsed per source) and from its title: OEIS numbers (`A` and six digits), and Erdős problem numbers only after "problem" or "#", so that years and names such as Erdős–Szekeres are not read as numbers. Every source's own record id is also a work key (`hex:`, `palomar:`, …), so a copy is matched to its original. Copies are joined through any work key they share, so one work gathers all its copies and is named by its original's own id. A problem is one key: a contribution that names several problems belongs to each, and problems are never chained together. Only active results are matched, and the registry keeps only works and problems found on two or more sources.
-2. **Overrides.** `overrides.yaml` forces a match or a split and always wins.
-3. **Fuzzy proposal.** For records with no identifier: normalized title similarity (RapidFuzz). Scores above a threshold are written to `data/registry/proposals.parquet` for review; they are **not** merged automatically in v1.
-4. (Later) Embedding similarity of problem statements, computed in Actions and cached.
+2. **Same title.** Papers whose titles are identical once normalised (lower case, TeX and punctuation removed, spaces collapsed) are the same work. This applies only between the sources that list papers (aiXiv, Hexagon, Palomar, openai/math, clawRxiv, clawXiv), and only to titles of at least six words, so that short titles such as "Erdős Problem #254" are never matched this way. Match rule `exact:title`.
+3. **Overrides.** `data/overrides.yaml` forces a match or a split and always wins. `match` joins the listed records into one entity: a problem if `key` names one (§6.1), otherwise a work. `split` takes every listed record but the first out of any entity holding the first, and stops them being proposed together again.
+4. **Proposals.** Papers from different sources whose normalised titles agree at 90% or more (RapidFuzz token sort ratio) without being identical are written to `data/registry/proposals.parquet` with their score, for a person to review; they are **never** merged automatically. Accepting one means adding a `match` to `overrides.yaml`, rejecting it a `split`. Pairs already in one entity or already decided are left out.
+5. (Later) Embedding similarity of problem statements, computed in Actions and cached.
 
 ### 6.3 First on record
 For each entity, the earliest `published_at` among matched records. If a record has no `published_at`, use its first `fetched_at` and mark the date as "first seen" rather than "published".

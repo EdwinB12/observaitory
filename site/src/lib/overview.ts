@@ -83,7 +83,7 @@ export const formatChange = (n: number): string =>
   n === 0 ? "no change" : `${n > 0 ? "+" : "−"}${formatCount(Math.abs(n))}`;
 
 /** How many sources the front page shows as cells and colours in Figure 1. */
-export const HIGHLIGHTED = 4;
+export const HIGHLIGHTED = 5;
 
 /**
  * A colour for each highlighted source. Each source prefers a fixed colour from its

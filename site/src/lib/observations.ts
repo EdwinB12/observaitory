@@ -10,4 +10,9 @@ export const OBSERVATIONS: { label: string; href: string; about: string }[] = [
     href: "/observations/oeis/",
     about: "The OEIS in blocks of 1,000 sequences, shaded by how many in each block have AI-assisted work, with the list of them.",
   },
+  {
+    label: "The sky of AI-assisted astronomy",
+    href: "/observations/sky/",
+    about: "Where on the sky the objects of AI-assisted astronomy are, coloured by category or catalogue, with the work on each.",
+  },
 ];

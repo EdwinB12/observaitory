@@ -1,0 +1,270 @@
+---
+import Figure from "../../components/Figure.astro";
+import Notice from "../../components/Notice.astro";
+import Page from "../../layouts/Page.astro";
+import { dataKind } from "../../lib/data";
+import { loadStrip } from "../../lib/oeis";
+import { formatCount, formatDate } from "../../lib/overview";
+
+// spec.md §8.4.
+const strip = loadStrip();
+const blocks = Math.floor(strip.last / strip.block) + 1;
+const A = (n: number) => `A${String(n).padStart(6, "0")}`;
+const facts = [
+  [strip.sequences, "sequences with AI-assisted work"],
+  [strip.several, "on two or more sources"],
+  [strip.blocks.length, `of ${formatCount(blocks)} blocks reached`],
+] as const;
+const data = { ...strip, example: dataKind === "example" };
+---
+
+<Page
+  title="OEIS sequences, by block: observAItory"
+  description="The OEIS in blocks of 1,000 sequences, shaded by how many in each block have AI-assisted work."
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <p class="eyebrow"><a href="/observations/">Observations</a></p>
+    <h1>OEIS sequences, by block</h1>
+    <p class="lede">
+      Every sequence of the <a href="https://oeis.org/">OEIS</a>, in blocks of 1,000 by its A-number, shaded by how many
+      sequences in each block have AI-assisted work on the sources we follow. Hover over or tap a block for details; choose it
+      to list its sequences below the figure.
+    </p>
+    <dl class="facts">
+      {facts.map(([value, text]) => (
+        <div>
+          <dd>{formatCount(value)}</dd>
+          <dt>{text}</dt>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <div class="plate">
+    <Figure number={1} example={dataKind === "example"}>
+      <Fragment slot="content">
+        <div class="controls" role="group" aria-label="Colour by">
+          <span>Colour by</span>
+          <button type="button" data-mode="all" aria-pressed="true">Sequences with work</button>
+          <button type="button" data-mode="several" aria-pressed="false">On two or more sources</button>
+        </div>
+        <div class="strip" id="strip" role="group" aria-label="Blocks of OEIS sequences"></div>
+        <div class="legend" id="legend"></div>
+      </Fragment>
+      OEIS sequences A000000 to {A(blocks * strip.block - 1)}, in blocks of 1,000, a row being 25,000 sequences (10,000 on
+      narrow screens); empty blocks have no sequence with work on the sources we follow. A sequence counts when a contribution
+      names it, in its identifiers or its title; follow-ups are included. The figure shows where work was posted, not what it
+      found. Data up to {formatDate(strip.until)}.
+    </Figure>
+  </div>
+
+  <section class="read works" id="works" hidden aria-live="polite"></section>
+  <div id="tip" role="tooltip"></div>
+  <script type="application/json" id="strip-data" set:html={JSON.stringify(data)} />
+</Page>
+
+<script>
+  import { formatCount, plural } from "../../lib/overview";
+  import type { Block, Strip } from "../../lib/oeis";
+
+  type Row = [number, [number, number][]];
+  const data: Strip & { example: boolean } = JSON.parse(document.getElementById("strip-data")!.textContent!);
+  const blocks = new Map<number, Block>(data.blocks.map((b) => [b[0], b]));
+  const count = Math.floor(data.last / data.block) + 1;
+  const name = (i: number) => data.sources[i].name;
+  const A = (n: number) => `A${String(n).padStart(6, "0")}`;
+  const range = (b: number) => `${A(b * data.block)} to ${A(b * data.block + data.block - 1)}`;
+  const $ = (id: string) => document.getElementById(id)!;
+  const strip = $("strip");
+  const legend = $("legend");
+  const tip = $("tip");
+  const works = $("works");
+
+  // One colour for each range, so neighbouring ranges stay apart.
+  type Bin = [number, number, string];
+  const modes: Record<string, { value: (b: Block) => number; bins: Bin[] }> = {
+    all: {
+      value: (b) => b[1],
+      bins: [
+        [1, 10, "color-mix(in srgb, var(--lavender) 45%, transparent)"],
+        [11, 25, "var(--lavender)"],
+        [26, 50, "var(--sky)"],
+        [51, 100, "var(--teal)"],
+        [101, 150, "var(--sage)"],
+        [151, Infinity, "var(--gold)"],
+      ],
+    },
+    several: {
+      value: (b) => b[2],
+      bins: [
+        [1, 1, "color-mix(in srgb, var(--gold) 45%, transparent)"],
+        [2, 3, "color-mix(in srgb, var(--gold) 75%, transparent)"],
+        [4, Infinity, "var(--gold)"],
+      ],
+    },
+  };
+  const binLabel = ([lo, hi]: Bin) =>
+    lo === hi ? formatCount(lo) : hi === Infinity ? `${formatCount(lo)} or more` : `${formatCount(lo)}–${formatCount(hi)}`;
+  let mode = "all";
+  let chosen = -1;
+
+  const perRow = () => (strip.clientWidth < 640 ? 10 : 25);
+  let laidOut = 0;
+  function layout(): void {
+    const k = perRow();
+    laidOut = k;
+    strip.style.setProperty("--per-row", String(k));
+    strip.classList.toggle("narrow", k < 25);
+    const parts: string[] = [];
+    for (let b = 0; b < count; b++) {
+      if (b % k === 0) parts.push(`<span class="row" aria-hidden="true">${A(b * data.block)}</span>`);
+      const block = blocks.get(b);
+      parts.push(
+        block
+          ? `<span class="cell" data-b="${b}" tabindex="0" role="button" aria-label="${range(b)}: ${plural(block[1], "sequence")} with work, ${formatCount(block[2])} on two or more sources"></span>`
+          : `<span class="cell"></span>`,
+      );
+    }
+    strip.innerHTML = parts.join("");
+    paint();
+  }
+
+  function paint(): void {
+    const m = modes[mode];
+    for (const cell of strip.querySelectorAll<HTMLElement>(".cell[data-b]")) {
+      const b = Number(cell.dataset.b);
+      const v = m.value(blocks.get(b)!);
+      cell.style.background = m.bins.find(([lo, hi]) => v >= lo && v <= hi)?.[2] ?? "";
+      cell.classList.toggle("chosen", b === chosen);
+    }
+    legend.innerHTML =
+      m.bins.map((bin) => `<span><i style="background:${bin[2]}"></i>${binLabel(bin)}</span>`).join("") +
+      `<span><i class="none"></i>none</span>`;
+  }
+
+  function show(cell: HTMLElement, x: number, y: number): void {
+    const [b, n, , contributions, bySource, top] = blocks.get(Number(cell.dataset.b))!;
+    const lines = bySource.map(([i, c]) => `${name(i)}: ${plural(c, "sequence")}`);
+    tip.innerHTML = `<b>${range(b)}</b><small>${plural(n, "sequence")} with work · ${plural(contributions, "contribution")}</small>${lines.join("<br>")}<small>most worked on: ${A(top)}</small>`;
+    tip.style.display = "block";
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, x + 12))}px`;
+    tip.style.top = `${y + h + 20 > innerHeight ? y - h - 12 : y + 14}px`;
+  }
+  const hide = () => (tip.style.display = "none");
+
+  const files = new Map<number, Promise<Record<string, Row[]> | null>>();
+  function sequencesIn(b: number): Promise<Row[] | null> {
+    const file = Math.floor(b / 10);
+    if (!files.has(file)) {
+      files.set(
+        file,
+        data.example
+          ? Promise.resolve(null)
+          : fetch(`/data/oeis/blocks/${file}.json`).then((r) => (r.ok ? r.json() : null), () => null),
+      );
+    }
+    return files.get(file)!.then((rows) => (rows ? (rows[b] ?? []) : null));
+  }
+
+  const PAGE = 30;
+  async function list(b: number): Promise<void> {
+    chosen = b;
+    paint();
+    works.hidden = false;
+    works.innerHTML = `<h2>${range(b)}</h2><p class="status">Loading…</p>`;
+    const rows = await sequencesIn(b);
+    if (chosen !== b) return;
+    works.innerHTML = `<h2>${range(b)}</h2>
+      <p class="links"><span>${rows ? `${plural(rows.length, "sequence")} with work, most worked on first` : "Example data: there are no sequences to list."}</span></p>
+      <ul></ul><button type="button" class="more" hidden>Show more</button>`;
+    const ul = works.querySelector("ul")!;
+    const more = works.querySelector<HTMLButtonElement>(".more")!;
+    let shown = 0;
+    const add = () => {
+      for (const [n, by] of (rows ?? []).slice(shown, shown + PAGE)) {
+        const total = by.reduce((a, [, c]) => a + c, 0);
+        const on = by.map(([i, c]) => (by.length > 1 ? `${name(i)} ${formatCount(c)}` : name(i))).join(", ");
+        const li = document.createElement("li");
+        li.innerHTML = `<a class="id" href="https://oeis.org/${A(n)}">${A(n)}</a><span>${plural(total, "contribution")}</span><span class="${by.length > 1 ? "several" : ""}">${on}</span><a href="/search/#q=${A(n)}">in the search</a>`;
+        ul.append(li);
+      }
+      shown += PAGE;
+      more.hidden = shown >= (rows?.length ?? 0);
+    };
+    more.addEventListener("click", add);
+    add();
+    works.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  const cellAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".cell[data-b]");
+  strip.addEventListener("pointermove", (e) => {
+    const cell = cellAt(e);
+    if (cell) show(cell, e.clientX, e.clientY);
+    else hide();
+  });
+  strip.addEventListener("pointerleave", hide);
+  strip.addEventListener("focusin", (e) => {
+    const cell = cellAt(e);
+    if (!cell) return;
+    const r = cell.getBoundingClientRect();
+    show(cell, r.right, r.bottom);
+  });
+  strip.addEventListener("focusout", hide);
+  strip.addEventListener("click", (e) => {
+    const cell = cellAt(e);
+    if (cell) list(Number(cell.dataset.b));
+  });
+  strip.addEventListener("keydown", (e) => {
+    const cell = cellAt(e);
+    if (cell && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      list(Number(cell.dataset.b));
+    }
+  });
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".controls button")) {
+    button.addEventListener("click", () => {
+      mode = button.dataset.mode!;
+      for (const b of document.querySelectorAll(".controls button")) b.setAttribute("aria-pressed", String(b === button));
+      paint();
+    });
+  }
+  new ResizeObserver(() => {
+    if (perRow() !== laidOut) layout();
+  }).observe(strip);
+</script>
+
+<style>
+  .head { padding-top: 2.5rem; }
+  .head .eyebrow a { color: inherit; text-decoration: none; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
+  .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }
+  .facts dt { font-size: 0.9rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
+  .controls button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 3px 10px; cursor: pointer; }
+  .controls button[aria-pressed="true"] { border-color: var(--gold); color: var(--text); }
+  .strip { display: grid; grid-template-columns: 4.2rem repeat(var(--per-row, 25), 1fr); gap: 3px; margin-top: 16px; align-items: center; min-height: 12rem; }
+  .strip.narrow { grid-template-columns: 3.9rem repeat(var(--per-row), 1fr); }
+  .strip :global(.row) { font-family: var(--f-mono); font-size: 0.62rem; color: var(--muted); text-align: right; padding-right: 6px; }
+  .strip :global(.cell) { aspect-ratio: 1; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--rule); }
+  .strip :global(.cell[data-b]) { cursor: pointer; box-shadow: none; }
+  .strip :global(.cell[data-b]:hover), .strip :global(.cell[data-b]:focus-visible) { outline: 1px solid var(--text); outline-offset: 1px; }
+  .strip :global(.cell.chosen) { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 14px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
+  .legend :global(i) { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend :global(i.none) { box-shadow: inset 0 0 0 1px var(--ink); opacity: 0.4; }
+  #tip { position: fixed; z-index: 2; display: none; max-width: 19rem; padding: 8px 10px; pointer-events: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--f-ui); font-size: 0.88rem; line-height: 1.4; }
+  #tip :global(small) { display: block; color: var(--muted); }
+  .works { margin-top: 3rem; }
+  .works :global(.links) { margin-top: 6px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .works :global(.status) { color: var(--muted); font-family: var(--f-ui); }
+  .works :global(ul) { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+  .works :global(li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-family: var(--f-ui); }
+  .works :global(a.id) { min-width: 5.5rem; font-family: var(--f-mono); font-size: 0.95rem; color: var(--text); }
+  .works :global(li span) { color: var(--muted); font-size: 0.92rem; }
+  .works :global(li .several) { color: var(--gold); }
+  .works :global(.more) { margin-top: 12px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
+</style>

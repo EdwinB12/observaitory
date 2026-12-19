@@ -5,4 +5,9 @@ export const OBSERVATIONS: { label: string; href: string; about: string }[] = [
     href: "/observations/erdos/",
     about: "Every Erdős problem, shaded by how many sources have AI-assisted work on it, with the list of that work.",
   },
+  {
+    label: "OEIS sequences, by block",
+    href: "/observations/oeis/",
+    about: "The OEIS in blocks of 1,000 sequences, shaded by how many in each block have AI-assisted work, with the list of them.",
+  },
 ];

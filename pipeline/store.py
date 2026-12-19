@@ -1,0 +1,91 @@
+"""Store what changed in each run, and rebuild the current state from it (spec.md §5.4)."""
+
+import json
+from collections.abc import Iterable, Mapping
+from dataclasses import replace
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import polars as pl
+
+from pipeline.records import Record, from_frame, to_frame
+
+State = dict[str, Record]
+
+
+def _snapshot_files(root: Path, source: str) -> list[Path]:
+    """Every snapshot file of a source, oldest first."""
+    files = []
+    for path in (root / "snapshots").glob(f"*/{source}*.parquet"):
+        name, _, run = path.stem.partition(".")
+        if name == source:
+            files.append((date.fromisoformat(path.parent.name), int(run or 1), path))
+    return [path for _, _, path in sorted(files)]
+
+
+def load_state(root: Path, source: str) -> State:
+    """Apply every snapshot of a source in order. Includes withdrawn and removed records."""
+    state: State = {}
+    for path in _snapshot_files(root, source):
+        state.update({r.record_id: r for r in from_frame(pl.read_parquet(path))})
+    return state
+
+
+def known_fingerprints(state: State) -> dict[str, str | None]:
+    """What we hold of the source. Removed records are left out, so one that returns is new."""
+    return {key: r.fingerprint for key, r in state.items() if r.status != "removed"}
+
+
+def find_changes(
+    state: State,
+    listed: Mapping[str, str | None],
+    fetched: Iterable[Record],
+    now: datetime,
+) -> list[Record]:
+    """Return the fetched records, plus the ones that are no longer at the source."""
+    changes = list(fetched)
+    for key in known_fingerprints(state).keys() - listed.keys():
+        gone = state[key]
+        changes.append(
+            replace(
+                gone,
+                status="removed",
+                fetched_at=now,
+                withdrawn_at=gone.withdrawn_at or now,
+            )
+        )
+    return changes
+
+
+def write_snapshot(root: Path, source: str, changes: list[Record], now: datetime) -> Path | None:
+    """Write the changes to a new file. Existing files are never touched."""
+    if not changes:
+        return None
+    folder = root / "snapshots" / now.astimezone(UTC).date().isoformat()
+    folder.mkdir(parents=True, exist_ok=True)
+    run, path = 1, folder / f"{source}.parquet"
+    while path.exists():
+        run += 1
+        path = folder / f"{source}.{run}.parquet"
+    # Write aside first, so that an interrupted run cannot leave half a snapshot.
+    partial = path.with_suffix(".partial")
+    to_frame(changes).write_parquet(partial)
+    partial.rename(path)
+    return path
+
+
+def load_runs(root: Path) -> dict[str, datetime]:
+    """Return the time of the last successful run of each source."""
+    path = root / "runs.json"
+    if not path.exists():
+        return {}
+    runs = json.loads(path.read_text(encoding="utf-8"))
+    return {source: datetime.fromisoformat(time) for source, time in runs.items()}
+
+
+def save_run(root: Path, source: str, now: datetime) -> None:
+    """Note that a source was read successfully, even if nothing had changed."""
+    runs = load_runs(root) | {source: now}
+    text = json.dumps({k: runs[k].isoformat() for k in sorted(runs)}, indent=2)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "runs.json").write_text(text + "\n", encoding="utf-8")

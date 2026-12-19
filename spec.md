@@ -92,12 +92,13 @@ What counts:
 | `kind` | str | `result` or `follow_up` |
 | `parent_id` | str? | for a follow-up: the `record_id` it responds to |
 | `batch_size` | int? | number of objects, when the source gives one; never added up |
-| `identifiers` | list[str] | canonical keys found in the record (see §6.1) |
+| `identifiers` | list[str] | object and paper identifiers as the source lists them; crossmatching turns them into canonical keys (§6.1) |
 | `ai_models` | list[str]? | as declared by the source (e.g. "Claude", "GPT", "Gemini") |
 | `published_at` | datetime? | when it first appeared publicly at the source, in UTC |
 | `fetched_at` | datetime | when we fetched it, in UTC |
 | `fingerprint` | str? | the source's version of the record (e.g. a git file hash), used to detect changes |
 | `status` | str | `active`, `withdrawn`, `removed`; used for counting only |
+| `withdrawn_at` | datetime? | when it was withdrawn according to the source's history, otherwise when we first saw it withdrawn or removed |
 
 All days are UTC days, for every source. A date the author gives for the work itself is not used.
 
@@ -118,6 +119,7 @@ Authors' names and account names are never stored as data. Snapshots and git his
 | Path | Content | Written by |
 |---|---|---|
 | `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | records that are new or changed that day (§5.4); **immutable** | `update.yml` |
+| `data/runs.json` | last successful run of each source | `update.yml` |
 | `data/registry/entities.parquet` | current entity registry | `update.yml` |
 | `data/aggregates/*.json` | pre-computed series for the site | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
@@ -146,7 +148,7 @@ Example `overrides.yaml` entry:
 ```
 
 ### 5.4 Storing only changes
-- A source's first snapshot holds all its records. Each later one holds only records that are new, edited, withdrawn or removed. A day without changes has no file.
+- A source's first snapshot holds all its records. Each later one holds only records that are new, edited, withdrawn or removed. A day without changes has no file. A second run on the same day adds `<source>.2.parquet`, and so on.
 - The state on any day is rebuilt by applying the snapshots up to that day, in order.
 - Each run compares the source with the rebuilt state, so a missed day is caught up by the next run.
 - After each run, the rebuilt list of records must match the source's own list, or the run fails for that source.
@@ -194,7 +196,7 @@ For each entity, the earliest `published_at` among matched records. If a record 
 
 ## 7. Statistics
 
-All series are computed per snapshot date and stored in `data/aggregates/`.
+All series are computed per UTC day and stored in `data/aggregates/`. They end on the last full day that every source covers, so a day still in progress never looks like a slow one. "Since yesterday" therefore means the change over that last full day.
 
 | Metric | Breakdown |
 |---|---|
@@ -257,8 +259,8 @@ Rules:
 
 ### 10.1 Trying it locally
 The whole pipeline and the site run on the maintainer's computer, with real data, before anything is published.
-- Local test runs write to a folder that git ignores, never to `data/`, so they cannot enter the official record.
-- The local site can show either those real records or the labelled example data.
+- `uv run python -m pipeline.run --source <key> --local` writes to `local-data/`, which git ignores, never to `data/`, so it cannot enter the official record.
+- In `site/`, `npm run dev` shows the labelled example data and `npm run dev:local` shows the records in `local-data/`, labelled as a local test.
 
 ## 11. Ethics, legal and attribution
 

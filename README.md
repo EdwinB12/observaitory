@@ -7,7 +7,8 @@ observAItory aggregates historical statistics from AI-assisted research platform
 crossmatches results that refer to the same problem, and offers a search engine
 over all of them. It is a static site hosted on GitHub Pages, rebuilt by GitHub Actions.
 
-Status: early scaffold. No sources are tracked yet and the site is not deployed.
+Status: early scaffold. Skydex is the first tracked source, no official snapshot has been taken yet,
+and the site is not deployed.
 
 ## Development
 
@@ -17,7 +18,6 @@ Requires [uv](https://docs.astral.sh/uv/), which installs Python 3.12 if needed.
 uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
-uv run python -m pipeline.run --all
 ```
 
 The site requires [Node.js](https://nodejs.org/) 24 or later.
@@ -26,6 +26,14 @@ The site requires [Node.js](https://nodejs.org/) 24 or later.
 cd site
 npm install
 npm run dev
+```
+
+This shows made-up example data. To see real data on your computer, fetch it in the main folder
+and start the site with `dev:local`. It goes to `local-data/`, which git ignores.
+
+```bash
+uv run python -m pipeline.run --source skydex --local
+cd site && npm run dev:local
 ```
 
 ## Licence

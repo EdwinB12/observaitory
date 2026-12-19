@@ -1,8 +1,6 @@
 /** Shape of the aggregate behind the front page, and the text derived from it. */
 
 export interface Overview {
-  /** True for made-up layout data. The page labels itself when this is set. */
-  example: boolean;
   snapshot: string;
   /** One entry per daily snapshot; each source's counts follow the same order. */
   dates: string[];

@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early scaffold.** The commands below work, but no source adapter exists yet. The site has only its front page, which shows labelled example data from `site/src/example-data/`. The site is not deployed for now (`spec.md` §12.1).
+Status: **early scaffold.** Skydex is the only source adapter, no official snapshot has been taken, and nothing runs on a schedule. The site has only its front page, which shows labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -41,9 +41,13 @@ Do not add a new dependency or framework without saying why and checking it fits
 pipeline/
   sources/            one adapter module per source (hexagon.py, lefttosolve.py, skydex.py, openai_math.py, github_collection.py, …)
   discover.py         searches GitHub/Zenodo for new collections → data/candidates.yaml
-  normalize.py        maps raw records to the common schema
+  sources/base.py     the adapter contract
+  records.py          the common record format
+  store.py            change-only snapshots, and the state rebuilt from them
+  github.py, http.py  polite access to GitHub and the web
+  run.py              command line entry point
   crossmatch.py       assigns canonical problem keys
-  build.py            aggregates + search index → site/public/data/
+  build.py            aggregates (later also the search index)
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
   snapshots/<date>/   immutable Parquet per source: what changed that day
@@ -59,17 +63,18 @@ spec.md
 
 ```bash
 uv sync                                   # install pipeline deps
-uv run python -m pipeline.run --source hexagon   # fetch one source
-uv run python -m pipeline.run --all       # full pipeline locally
+uv run python -m pipeline.run --source skydex --local   # real data, into local-data/ (ignored by git)
+uv run python -m pipeline.run --all       # every enabled source, into data/
 uv run pytest                             # tests (no network)
 uv run ruff check . && uv run ruff format .
-cd site && npm install && npm run dev     # local site
+cd site && npm install && npm run dev     # local site, example data
+cd site && npm run dev:local              # local site, real records from local-data/
 cd site && npm run build                  # static build → site/dist
 ```
 
 ## Pipeline conventions
 
-- **Adapter contract.** Each adapter in `pipeline/sources/` exposes `fetch(since: datetime | None) -> Iterable[RawRecord]` and `to_records(raw) -> Iterable[Record]`. Adapters do no crossmatching and no aggregation.
+- **Adapter contract.** Each adapter in `pipeline/sources/` exposes `fetch(source, known, client, now) -> Listing` and `to_records(source, raw) -> Iterator[Record]`. `known` maps the records we already have to their fingerprints; a `Listing` holds everything now at the source, plus the raw content of what is new or changed. Adapters do no crossmatching and no aggregation.
 - **Every record carries provenance:** `source`, `source_id`, `url`, `fetched_at`, plus `published_at` from the source when available (this is what lets us backfill history). `published_at` is when it appeared publicly at the source; all dates and days are UTC.
 - **Canonical keys** are lowercase `namespace:id`: `oeis:A393858`, `erdos:548`, `doi:10.…`, `arxiv:2611.11645`, `fc:<formal-conjectures id>`, `hex:<id>`, `skydex:<id>`. Crossmatch by exact identifier first; fuzzy matching only proposes matches, with a recorded score and rule. Manual decisions go in `overrides.yaml`.
 - **Counting** follows `spec.md` §5.1: one finding is one result, a batch counts once, null results count. Follow-ups and withdrawn results are recorded but not in the total.

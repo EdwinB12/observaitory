@@ -2,18 +2,72 @@
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
-from pipeline.config import SOURCES_FILE, ConfigError, load_sources
+import httpx
+
+from pipeline.build import build
+from pipeline.config import SOURCES_FILE, ConfigError, Source, load_sources
+from pipeline.http import new_client
+from pipeline.sources import skydex
+from pipeline.sources.base import Adapter
+from pipeline.store import (
+    find_changes,
+    known_fingerprints,
+    load_state,
+    save_run,
+    write_snapshot,
+)
+
+REPOSITORY = SOURCES_FILE.parent
+ADAPTERS: dict[str, Adapter] = {"skydex": skydex}
 
 
-def main(argv: Sequence[str] | None = None, sources_file: Path = SOURCES_FILE) -> int:
+def update(
+    source: Source, adapter: Adapter, root: Path, client: httpx.Client, now: datetime
+) -> None:
+    """Fetch what changed at one source and store it."""
+    state = load_state(root, source.key)
+    listing = adapter.fetch(source, known_fingerprints(state), client, now)
+    records = [record for raw in listing.changed for record in adapter.to_records(source, raw)]
+    changes = find_changes(state, listing.listed, records, now)
+
+    state |= {record.record_id: record for record in changes}
+    if known_fingerprints(state) != listing.listed:
+        raise RuntimeError("the stored records do not match the list at the source")
+    path = write_snapshot(root, source.key, changes, now)
+    save_run(root, source.key, now)
+
+    for warning in listing.warnings:
+        print(f"warning: {source.key}: {warning}", file=sys.stderr)
+    results = [r for r in state.values() if r.kind == "result"]
+    active = sum(r.status == "active" for r in results)
+    follow_ups = sum(r.kind == "follow_up" and r.status == "active" for r in state.values())
+    print(
+        f"{source.name}: {active} results, {len(results) - active} withdrawn or removed, "
+        f"{follow_ups} follow-ups. {len(changes)} records changed"
+        + (f", saved in {path}." if path else ".")
+    )
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    sources_file: Path = SOURCES_FILE,
+    repository: Path = REPOSITORY,
+    adapters: Mapping[str, Adapter] = ADAPTERS,
+) -> int:
     """Run the pipeline and return a process exit code."""
     parser = argparse.ArgumentParser(prog="pipeline.run", description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all", action="store_true", help="run every enabled source")
     group.add_argument("--source", metavar="KEY", help="run one source from sources.yaml")
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help="test run: write to local-data/, which git ignores, instead of data/",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -35,10 +89,21 @@ def main(argv: Sequence[str] | None = None, sources_file: Path = SOURCES_FILE) -
         print("No enabled sources; nothing to do.")
         return 0
 
-    # Fail loudly rather than report success for a source that was never fetched.
-    for source in selected:
-        print(f"error: {source.key}: no adapter '{source.adapter}' yet", file=sys.stderr)
-    return 1
+    root = repository / ("local-data" if args.local else "data")
+    now = datetime.now(UTC).replace(microsecond=0)
+    failed = False
+    with new_client() as client:
+        for source in selected:
+            # One failing source must not stop the others, but the run still reports it.
+            try:
+                if source.adapter not in adapters:
+                    raise RuntimeError(f"no adapter '{source.adapter}' yet")
+                update(source, adapters[source.adapter], root, client, now)
+            except Exception as error:
+                print(f"error: {source.key}: {error}", file=sys.stderr)
+                failed = True
+    build(root, sources)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

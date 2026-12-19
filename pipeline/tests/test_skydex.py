@@ -1,0 +1,167 @@
+"""Tests against real Skydex files; see fixtures/skydex/README.md."""
+
+import json
+from datetime import UTC, date, datetime
+from pathlib import Path
+from urllib.parse import unquote
+
+import httpx
+import pytest
+
+from pipeline.config import Source
+from pipeline.records import Record
+from pipeline.sources import skydex
+from pipeline.sources.base import Listing
+
+FIXTURES = Path(__file__).parent / "fixtures" / "skydex"
+COMMIT = "421d13b8a97ed1d977744b28571dfb3789f436bf"
+NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
+SOURCE = Source(
+    key="skydex",
+    name="Skydex",
+    adapter="skydex",
+    field="astronomy",
+    homepage="https://skydex.org",
+    enabled=True,
+    since=date(2026, 12, 9),
+    settings={"repo": "macrogrants/skydex"},
+)
+WITHDRAWN = "elg-2-j141627"
+BROKEN = "jwst-hst-muse-cool-j0335-1927"
+
+
+class FakeGitHub:
+    """Answers from the saved files, and remembers what was asked."""
+
+    def __init__(self) -> None:
+        self.requests: list[httpx.Request] = []
+        self.files = {
+            "findings": json.loads((FIXTURES / "findings.json").read_text()),
+            "findings/followups": json.loads((FIXTURES / "followups.json").read_text()),
+        }
+        self.timestamps = json.loads((FIXTURES / "files/findings/_timestamps.json").read_text())
+        self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
+
+    def answer(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        path = unquote(request.url.path).removeprefix("/repos").removeprefix("/macrogrants/skydex/")
+        if request.url.host == "raw.githubusercontent.com":
+            commit, _, name = path.partition("/")
+            if name.endswith("_timestamps.json"):
+                return httpx.Response(200, json=self.timestamps)
+            file = FIXTURES / "files" / name
+            if commit != COMMIT:
+                file = FIXTURES / "old" / commit / Path(name).name
+            return httpx.Response(200, text=file.read_text())
+        if path == "commits/HEAD":
+            return httpx.Response(200, json={"sha": COMMIT})
+        if path == "commits":
+            return httpx.Response(200, text=(FIXTURES / "history.json").read_text())
+        return httpx.Response(200, json=self.files[path.removeprefix(f"git/trees/{COMMIT}:")])
+
+    def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
+        return skydex.fetch(SOURCE, known or {}, self.client, NOW)
+
+
+@pytest.fixture
+def github() -> FakeGitHub:
+    return FakeGitHub()
+
+
+@pytest.fixture
+def records(github: FakeGitHub) -> dict[str, Record]:
+    return {
+        r.source_id: r for raw in github.fetch().changed for r in skydex.to_records(SOURCE, raw)
+    }
+
+
+def test_findings_and_follow_ups_are_found(records: dict[str, Record]) -> None:
+    kinds = [r.kind for r in records.values()]
+    # Templates, the timestamps and Markdown files inside code folders are not records.
+    assert (kinds.count("result"), kinds.count("follow_up")) == (7, 1)
+
+
+def test_finding(records: dict[str, Record]) -> None:
+    assert records["gaia-blackout-420"] == Record(
+        record_id="skydex:gaia-blackout-420",
+        source="skydex",
+        source_id="gaia-blackout-420",
+        url="https://skydex.org/gaia-blackout-420",
+        title="Gaia DR4 420785642573832576",
+        field="astronomy",
+        kind="result",
+        identifiers=["Gaia DR4 420785642573832576"],
+        published_at=datetime(2026, 12, 9, 4, 55, 6, tzinfo=UTC),
+        fetched_at=NOW,
+        fingerprint=records["gaia-blackout-420"].fingerprint,
+    )
+
+
+def test_follow_up_points_to_its_finding(records: dict[str, Record]) -> None:
+    follow_up = records["2006-rh120-2020-cd3-minimoon-returns/capture-frame-check"]
+    assert follow_up.parent_id == "skydex:2006-rh120-2020-cd3-minimoon-returns"
+    assert follow_up.url.endswith(
+        "/2006-rh120-2020-cd3-minimoon-returns#followup-capture-frame-check"
+    )
+
+
+def test_batch_is_one_record_with_its_size(records: dict[str, Record]) -> None:
+    assert records["fashi-zoa-465-galaxies"].batch_size == 465
+
+
+def test_title_is_used_when_there_is_no_name(records: dict[str, Record]) -> None:
+    assert records["gaia-dr4-4046550789993469056"].title.startswith("Isolated Blue")
+
+
+def test_identifiers_given_by_catalogue(records: dict[str, Record]) -> None:
+    identifiers = records["tic-203332157-mid-ir-excess"].identifiers
+    assert identifiers[:2] == ["gaia_dr3: 3507313007364356608", "tic: 203332157"]
+
+
+def test_withdrawal_is_dated_from_the_history(records: dict[str, Record]) -> None:
+    record = records[WITHDRAWN]
+    assert record.status == "withdrawn"
+    assert record.withdrawn_at == datetime(2026, 12, 12, 23, 4, 12, tzinfo=UTC)
+
+
+def test_malformed_header_is_read_and_reported(github: FakeGitHub) -> None:
+    listing = github.fetch()
+    (raw,) = [raw for raw in listing.changed if raw.source_id == BROKEN]
+    (record,) = skydex.to_records(SOURCE, raw)
+    assert record.title.startswith("COOL J0335-1927")
+    assert record.identifiers == ["COOL J0335-1927"]
+    assert listing.warnings == [f"{BROKEN}: the header is malformed, read as far as possible"]
+
+
+def test_only_changes_are_downloaded(github: FakeGitHub) -> None:
+    known = github.fetch().listed
+    github.requests.clear()
+    edited = known | {"skydex:gaia-blackout-420": "an older version"}
+    listing = github.fetch(edited)
+    assert [raw.source_id for raw in listing.changed] == ["gaia-blackout-420"]
+    assert listing.listed == known
+    # The newest commit, two folders, the timestamps and the one changed file.
+    assert len(github.requests) == 5
+
+
+def test_record_without_a_time_waits_for_the_next_run(github: FakeGitHub) -> None:
+    del github.timestamps["findings"]["gaia-blackout-420"]
+    listing = github.fetch()
+    assert "skydex:gaia-blackout-420" not in listing.listed
+    assert any("no publication time yet" in warning for warning in listing.warnings)
+    # One that we already have is kept as it was.
+    listing = github.fetch({"skydex:gaia-blackout-420": "an older version"})
+    assert listing.listed["skydex:gaia-blackout-420"] == "an older version"
+
+
+def test_incomplete_list_of_files_is_an_error(github: FakeGitHub) -> None:
+    github.files["findings"]["truncated"] = True
+    with pytest.raises(RuntimeError, match="cut the list"):
+        github.fetch()
+
+
+def test_token_is_only_sent_to_the_api(github: FakeGitHub, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "test-token")
+    github.fetch()
+    sent_to = {r.url.host for r in github.requests if "Authorization" in r.headers}
+    assert sent_to == {"api.github.com"}

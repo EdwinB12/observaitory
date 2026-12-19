@@ -41,7 +41,8 @@ skydex:
   licence: CC BY 4.0
   areas: Contributions by category, as sorted by Skydex.
   ai: >-
-    Skydex has no field for it: names are read from each finding's credit lines.
+    Skydex has no field for it: names are read from each finding's credit lines and from the
+    trailers of the commit that added it, such as "Co-authored-by".
 
 aixiv:
   name: aiXiv

@@ -1,14 +1,25 @@
 """Read a public GitHub repository at one fixed commit."""
 
 import os
+import re
+import subprocess
+import tempfile
 from datetime import UTC, datetime
 from urllib.parse import quote
 
 import httpx
 
-from pipeline.http import get
+from pipeline.http import USER_AGENT, get
 
 API = "https://api.github.com"
+SITE = "https://github.com"
+# Trailer lines that credit someone or something with a commit.
+_TRAILER = re.compile(
+    r"^[^\w\n]*(co-authored-by|assisted-by|generated[- ]by|generated with|made with)\b.*$",
+    re.I | re.M,
+)
+# Links and e-mail addresses in trailers name no AI, and some name people.
+_ADDRESS = re.compile(r"<[^>]*>|\(?https?://[^\s)]*\)?")
 RAW = "https://raw.githubusercontent.com"
 
 
@@ -40,6 +51,30 @@ class Repository:
         url = f"{RAW}/{self.name}/{commit or self.commit}/{quote(path)}"
         return get(self._client, url).content.decode("utf-8", errors="replace")
 
+    def added_by(self, folder: str) -> dict[str, str]:
+        """Return, for each file ever added under a folder, the trailer lines of the oldest commit
+        that added it, by path in the repository.
+
+        Read from a clone without file contents: one fetch, and no API requests.
+        """
+        with tempfile.TemporaryDirectory() as clone:
+            git = ["git", "-c", f"http.userAgent={USER_AGENT}"]
+            subprocess.run(
+                [*git, "clone", "--quiet", "--filter=blob:none", "--no-checkout"]
+                + ["--single-branch", f"{SITE}/{self.name}.git", clone],
+                check=True,
+                timeout=600,
+            )
+            log = subprocess.run(
+                [*git, "-C", clone, "log", "--diff-filter=A", "--format=%x00%B%x01"]
+                + ["--name-only", self.commit, "--", folder],
+                check=True,
+                timeout=600,
+                capture_output=True,
+                text=True,
+            ).stdout
+        return added_by(log)
+
     def history(self, path: str) -> list[tuple[str, datetime]]:
         """Return the last 100 commits that changed a file, newest first, with their dates."""
         commits = self._api(f"commits?sha={self.commit}&per_page=100&path={quote(path)}")
@@ -47,3 +82,15 @@ class Repository:
             (c["sha"], datetime.fromisoformat(c["commit"]["committer"]["date"]).astimezone(UTC))
             for c in commits
         ]
+
+
+def added_by(log: str) -> dict[str, str]:
+    """Read `git log --diff-filter=A --format=%x00%B%x01 --name-only`: newest commit first."""
+    added: dict[str, str] = {}
+    for commit in reversed(log.split("\x00")[1:]):
+        message, _, names = commit.partition("\x01")
+        trailers = "\n".join(_ADDRESS.sub("", m[0]) for m in _TRAILER.finditer(message))
+        for name in names.split("\n"):
+            if name.strip():
+                added.setdefault(name.strip(), trailers)
+    return added

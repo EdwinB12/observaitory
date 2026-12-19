@@ -5,6 +5,7 @@ What is counted, and why, is in docs/sources/skydex.md.
 
 import json
 import re
+import subprocess
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +28,8 @@ TIMESTAMPS = "findings/_timestamps.json"
 DOWNLOADS_AT_ONCE = 6
 # The lines that credit the people and the AI behind a finding.
 CREDITS = ("discoverer", "found_by", "measured_by")
-READ = "ai1"  # what we read from each file: "ai1" added the declared AI
+# What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit.
+READ = "ai2"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
@@ -68,6 +70,7 @@ def fetch(
     listed: dict[str, str | None] = {}
     wanted: list[str] = []
     warnings: list[str] = []
+    trailers: dict[str, str] = {}
     for source_id, fingerprint in sorted(fingerprints.items()):
         record_id = f"{source.key}:{source_id}"
         if source_id in published:
@@ -79,6 +82,12 @@ def fetch(
         warnings.append(f"{source_id}: no publication time yet, left for the next run")
         if record_id in known:
             listed[record_id] = known[record_id]
+
+    if wanted:
+        try:
+            trailers = repository.added_by(FINDINGS)
+        except (OSError, subprocess.SubprocessError) as error:
+            warnings.append(f"commits could not be read, so only credit lines name the AI: {error}")
 
     def download(source_id: str) -> RawRecord:
         path = f"{FOLLOW_UPS if '/' in source_id else FINDINGS}/{source_id}.md"
@@ -92,6 +101,7 @@ def fetch(
             fetched_at=now,
             withdrawn_at=_withdrawal_date(repository, path) if withdrawn else None,
             subfield=topics.get(source_id),
+            ai_lines=trailers.get(path, ""),
         )
 
     with ThreadPoolExecutor(DOWNLOADS_AT_ONCE) as pool:
@@ -131,7 +141,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         parent_id=f"{source.key}:{finding}" if follow_up else None,
         batch_size=batch if type(batch) is int else None,
         identifiers=_identifiers(header.get("identifiers")),
-        ai_models=_declared_ai(header),
+        ai_models=_declared_ai(header, raw.ai_lines),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,
@@ -235,9 +245,11 @@ def _withdrawal_date(repository: Repository, path: str) -> datetime:
     return withdrawn_at
 
 
-def _declared_ai(header: dict[str, Any]) -> list[str]:
-    """The models and tools named in the credit lines; only their names are kept (spec.md §7.1)."""
-    lines = [str(v) for v in _values(header, CREDITS) if v]
+def _declared_ai(header: dict[str, Any], trailers: str = "") -> list[str]:
+    """The models and tools named in the credit lines and in the trailers of the commit that added
+    the file; only their names are kept (spec.md §7.1)."""
+    lines = [str(v) for v in _values(header, CREDITS) if v] + [trailers]
+    lines = [line for line in lines if line]
     return ai_models.find_in_text(ai_models.default(), "\n".join(lines)) if lines else []
 
 

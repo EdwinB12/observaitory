@@ -132,6 +132,7 @@ def source_page(
         "about": source.about,
         "counting": source.counting,
         "licence": source.licence,
+        "areas": source.areas,
         "snapshot": end.isoformat(),
         "fetchedAt": run.isoformat(),
         "dates": [day.isoformat() for day in days],

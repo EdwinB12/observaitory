@@ -33,6 +33,8 @@ export interface SourcePage {
   about: string | null;
   counting: string | null;
   licence: string | null;
+  /** Caption of the areas figure: how the source's results are sorted into areas. */
+  areas: string | null;
   /** The last full day. */
   snapshot: string;
   fetchedAt: string;

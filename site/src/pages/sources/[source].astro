@@ -87,7 +87,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
                 </div>
               ))}
             </dl>
-            Results by area, as sorted by {page.name}.
+            {page.areas ?? "Results by area."}
           </Figure>
         )}
       </div>

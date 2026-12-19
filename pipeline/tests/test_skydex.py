@@ -108,6 +108,7 @@ def test_finding(records: dict[str, Record]) -> None:
         subfield="Stars and transients",
         kind="result",
         identifiers=["Gaia DR4 420785642573832576"],
+        ai_models=[],
         published_at=datetime(2026, 12, 9, 4, 55, 6, tzinfo=UTC),
         fetched_at=NOW,
         fingerprint=records["gaia-blackout-420"].fingerprint,
@@ -231,3 +232,16 @@ def test_token_is_only_sent_to_the_api(github: FakeGitHub, monkeypatch: pytest.M
     github.fetch()
     sent_to = {r.url.host for r in github.requests if "Authorization" in r.headers}
     assert sent_to == {"api.github.com"}
+
+
+def test_declared_ai_comes_from_the_credit_lines_only() -> None:
+    header = {
+        "discoverer": "Ann Lee (@ann), with Claude (Anthropic)",
+        "provenance": {"found_by": "Ann Lee with AI agents (Antigravity / Gemini, Codex)"},
+        "short_description": "Seen with Gemini/GMOS and Claude Code",  # not a credit line
+    }
+    assert skydex._declared_ai(header) == ["Claude", "Anthropic", "Antigravity", "Gemini", "Codex"]
+    assert skydex._declared_ai({"discoverer": "Ann Lee (@ann)"}) == []
+    assert skydex._declared_ai({"found_by": "@x, with Muse Ember 1.1 (AI agent)"}) == [
+        "AI, not named"
+    ]

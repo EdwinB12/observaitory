@@ -14,6 +14,7 @@ from urllib.parse import quote
 
 import httpx
 
+from pipeline.ai_models import Reader
 from pipeline.config import Source
 from pipeline.github import Repository
 from pipeline.records import Record
@@ -54,6 +55,8 @@ def fetch(
 ) -> Listing:
     """Read the list of manuscripts, and keep the new and changed ones."""
     repository = Repository(client, source.settings["repo"])
+    # Every manuscript is by the same model, which the repository names once (spec.md §7.1).
+    declared_ai = Reader().fields(source.settings.get("ai_models", []))
     listed_now = _manuscripts(repository.read(CONTENTS))
     subjects = _subjects(repository.read(OVERVIEW))
 
@@ -80,7 +83,7 @@ def fetch(
     changed: list[RawRecord] = []
     for manuscript in listed_now.values():
         subject = subjects.get(manuscript.family)
-        content = _content(manuscript, subject)
+        content = _content(manuscript, subject) | {"ai": declared_ai}
         chain = chains.get(manuscript.folder)
         record_id = record_of.get(manuscript.folder)
         if record_id is None:
@@ -118,7 +121,10 @@ def fetch(
         if not _WITHDRAWN.match(readme.lstrip()):
             continue
         last = next(r.listed[folder] for r in reversed(history()) if folder in r.listed)
-        content = _content(last, subjects.get(last.family)) | {"withdrawn": True}
+        content = _content(last, subjects.get(last.family)) | {
+            "ai": declared_ai,
+            "withdrawn": True,
+        }
         fingerprint = f"{folder}:{_hash(content)}"
         listed[record_id] = fingerprint
         if known.get(record_id) != fingerprint:
@@ -149,6 +155,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         subfield=raw.subfield,
         kind="result",
         identifiers=[f"openai/math family: {content['family']}"],
+        ai_models=content.get("ai", []),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,

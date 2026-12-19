@@ -176,7 +176,14 @@ def test_no_contributors_are_counted(site: FakeGitHub) -> None:
 
 def test_kept_text_is_only_the_listing(site: FakeGitHub) -> None:
     for raw in site.fetch().changed:
-        assert set(json.loads(raw.text)) <= {"folder", "title", "family", "subject", "withdrawn"}
+        assert set(json.loads(raw.text)) <= {
+            "folder",
+            "title",
+            "family",
+            "subject",
+            "withdrawn",
+            "ai",
+        }
 
 
 def test_inline_maths_is_written_for_the_site() -> None:

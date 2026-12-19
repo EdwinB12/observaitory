@@ -90,6 +90,7 @@ def test_work(records: dict[str, Record]) -> None:
         field="mathematics",
         subfield="Mathematics",
         kind="result",
+        ai_models=[],
         identifiers=[
             "subject: math.NT",
             "MSC: 11A07",

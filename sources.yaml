@@ -135,6 +135,7 @@ openaimath:
   field: mathematics
   homepage: https://github.com/openai/math
   repo: openai/math
+  ai_models: ["OpenAI internal model (unreleased)"]
   since: 2026-10-06
   enabled: true
   about: >-

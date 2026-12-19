@@ -14,6 +14,7 @@ from typing import Any
 import httpx
 import yaml
 
+from pipeline import ai_models
 from pipeline.config import Source
 from pipeline.github import Repository
 from pipeline.http import get
@@ -24,6 +25,9 @@ FINDINGS = "findings"
 FOLLOW_UPS = "findings/followups"
 TIMESTAMPS = "findings/_timestamps.json"
 DOWNLOADS_AT_ONCE = 6
+# The lines that credit the people and the AI behind a finding.
+CREDITS = ("discoverer", "found_by", "measured_by")
+READ = "ai1"  # what we read from each file: "ai1" added the declared AI
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
@@ -51,7 +55,8 @@ def fetch(
 
     topics = _topics(source, client, files)
     # The area is not in the file, so it is part of the fingerprint: if it changes, we notice.
-    fingerprints = {key: f"{sha}:{topics.get(key, '')}" for key, sha in files.items()}
+    # The version of what we read from a file ends it, so reading more re-reads every file once.
+    fingerprints = {key: f"{sha}:{topics.get(key, '')}:{READ}" for key, sha in files.items()}
 
     timestamps = json.loads(repository.read(TIMESTAMPS))
     published = {
@@ -126,6 +131,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         parent_id=f"{source.key}:{finding}" if follow_up else None,
         batch_size=batch if type(batch) is int else None,
         identifiers=_identifiers(header.get("identifiers")),
+        ai_models=_declared_ai(header),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,
@@ -227,6 +233,25 @@ def _withdrawal_date(repository: Repository, path: str) -> datetime:
             break
         withdrawn_at = committed_at
     return withdrawn_at
+
+
+def _declared_ai(header: dict[str, Any]) -> list[str]:
+    """The models and tools named in the credit lines; only their names are kept (spec.md §7.1)."""
+    lines = [str(v) for v in _values(header, CREDITS) if v]
+    return ai_models.find_in_text(ai_models.default(), "\n".join(lines)) if lines else []
+
+
+def _values(value: object, keys: tuple[str, ...]) -> Iterator[object]:
+    """The values of these keys anywhere in the header."""
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            if key in keys and not isinstance(inner, dict | list):
+                yield inner
+            else:
+                yield from _values(inner, keys)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from _values(inner, keys)
 
 
 def _title(header: dict[str, Any]) -> str | None:

@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from pipeline.ai_models import Reader
 from pipeline.config import Source
 from pipeline.http import get
 from pipeline.records import Record
@@ -47,7 +48,8 @@ def fetch(
     source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
 ) -> Listing:
     """Read the list of accepted proofs, and keep the new and changed ones."""
-    proofs, accounts = _list_proofs(client)
+    reader = Reader()
+    proofs, accounts = _list_proofs(client, reader)
 
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
@@ -73,6 +75,7 @@ def fetch(
         contributors=len({account for account, _ in accounts}),
         # Only a first run needs the past; every list has what it takes.
         contributor_history={} if known else _contributor_history(accounts, now),
+        unknown_ai=dict(reader.unknown),
     )
 
 
@@ -91,17 +94,21 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         kind="follow_up" if problem else "result",
         parent_id=f"{source.key}:{problem}" if problem else None,
         identifiers=_identifiers(problem or raw.source_id),
+        ai_models=proof.get("ai", []),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,
     )
 
 
-def _list_proofs(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _list_proofs(
+    client: httpx.Client, reader: Reader
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
     """Return every accepted proof, and the credited account of each with its day.
 
     Only the fields we keep are returned. The accounts are only used to count them; they never
-    leave this module. The review outcome, the agent, the model and the points are left out.
+    leave this module. The review outcome and the points are left out; the model and agent
+    are read for the names of known AI only (spec.md §7.1).
     """
     data = get(client, SOLVED).json()
     proofs: list[dict[str, Any]] = []
@@ -113,6 +120,7 @@ def _list_proofs(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple
                 "title": row["title"],
                 "accepted": row["created_at"],
                 "step": bool(row["step"]),
+                "ai": reader.fields([row.get("model"), row.get("agent")]),
             }
         )
         if row.get("handle"):

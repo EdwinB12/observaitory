@@ -15,6 +15,7 @@ from typing import Any
 
 import httpx
 
+from pipeline import ai_models
 from pipeline.config import Source
 from pipeline.http import get
 from pipeline.records import Record
@@ -54,6 +55,7 @@ def fetch(
             "title": paper["title"],
             "problems": [{"slug": p["slug"], "variant": p.get("variant")} for p in problems],
             "withdrawn": withdrawn,
+            "ai": _declared_ai(paper.get("byline") or ""),
         }
         fingerprint = _hash(kept)
         record_id = f"{source.key}:{paper['id']}"
@@ -98,12 +100,23 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         subfield=raw.subfield,
         kind="result",
         identifiers=identifiers,
+        ai_models=paper.get("ai", []),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
         fingerprint=raw.fingerprint,
         status="withdrawn" if raw.withdrawn_at else "active",
         withdrawn_at=raw.withdrawn_at,
     )
+
+
+def _declared_ai(byline: str) -> list[str]:
+    """The models and tools a byline names after "with"; only their names are kept, never the
+    people's (spec.md §7.1)."""
+    start = byline.find(" with ")
+    if start < 0:
+        return []
+    part = byline[start:].split(" — run by", 1)[0]
+    return ai_models.find_in_text(ai_models.default(), part)
 
 
 def _list(client: httpx.Client) -> list[dict[str, Any]]:

@@ -46,7 +46,7 @@ Identifier, title, link, publication date, field, object identifiers, batch size
 97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched.
 
 ## Special cases
-- One finding file never closes its header. We read what we can and report it, rather than skip it.
+- One finding file has a malformed header. We read what we can and report it, rather than skip it.
 - A finding that is renamed looks like one removed and one added. Both count for the days before the rename, so those totals can be one too high. This has happened about ten times, mostly on the first day.
 - The withdrawal date comes from the file's git history, so findings withdrawn before our first run are dated correctly.
 - Contributors: the authors page (`/u`) lists 192. We could save that number without any names, but only from the day we start.

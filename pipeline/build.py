@@ -282,7 +282,7 @@ def source_page(
         ],
         **({"acrossSources": dict(across)} if across else {}),
         **(
-            {"declaredAi": ai}
+            {"declaredAi": ai | {"where": source.ai}}
             if catalogue and (ai := declared_ai(results + follow_ups, catalogue))
             else {}
         ),
@@ -305,9 +305,10 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
     "Other" among the models."""
     models: Counter[tuple[str, str]] = Counter()
     tools: Counter[tuple[str, str]] = Counter()
-    no_model = no_tool = other = total = 0
+    no_model = no_tool = other = total = stated = 0
     for record in records:
         total += 1
+        stated += bool(record.ai_models)
         found = ai_models.classify(catalogue, record.ai_models or [])
         kinds = {n.kind for n in found.names}
         models.update((n.name, n.company) for n in found.names if n.kind == "model")
@@ -326,6 +327,7 @@ def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> di
 
     return {
         "total": total,
+        "stated": stated,
         "models": bars(models),
         "tools": bars(tools),
         "other": other,

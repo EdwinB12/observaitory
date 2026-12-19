@@ -61,8 +61,17 @@ def _days(start: date, end: date) -> list[date]:
     return [start + timedelta(days=n) for n in range((end - start).days + 1)]
 
 
+def contributors_on(counts: Mapping[date, int], end: date) -> int | None:
+    """Return the number of contributors at the end of `end`, or None if not counted by then."""
+    known = [day for day in counts if day <= end]
+    return counts[max(known)] if known else None
+
+
 def overview(
-    sources: Mapping[str, Source], states: Mapping[str, list[Record]], end: date
+    sources: Mapping[str, Source],
+    states: Mapping[str, list[Record]],
+    end: date,
+    contributors: Mapping[str, Mapping[date, int]] | None = None,
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`."""
     published = [_published(r) for rs in states.values() for r in rs if r.kind == "result"]
@@ -79,6 +88,11 @@ def overview(
                 "field": FIELD_NAMES[sources[key].field],
                 "cumulative": daily_totals(records, days),
             }
+            | (
+                {"contributors": n}
+                if (n := contributors_on((contributors or {}).get(key, {}), end)) is not None
+                else {}
+            )
             for key, records in states.items()
         ],
         "events": [],
@@ -161,9 +175,9 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
         return
     end = last_full_day(runs.values())
     states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
-    if data := overview(sources, states, end):
+    contributors = {key: load_contributors(root, key) for key in states}
+    if data := overview(sources, states, end, contributors):
         _write(root / "aggregates" / "overview.json", data)
     for key, records in states.items():
-        contributors = load_contributors(root, key)
-        if data := source_page(sources[key], records, contributors, end, runs[key]):
+        if data := source_page(sources[key], records, contributors[key], end, runs[key]):
             _write(root / "aggregates" / "sources" / f"{key}.json", data)

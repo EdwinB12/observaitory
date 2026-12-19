@@ -4,7 +4,14 @@ export interface Overview {
   snapshot: string;
   /** One entry per daily snapshot; each source's counts follow the same order. */
   dates: string[];
-  sources: { key: string; name: string; field: string; cumulative: number[] }[];
+  sources: {
+    key: string;
+    name: string;
+    field: string;
+    cumulative: number[];
+    /** Left out when the source gives no count of contributors. */
+    contributors?: number;
+  }[];
   /** In date order; spec.md §5.5. */
   events: { date: string; kind: "model" | "milestone" | "tool" | "counting"; title: string; url: string }[];
   crossmatchedProblems: number;

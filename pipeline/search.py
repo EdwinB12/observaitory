@@ -1,5 +1,8 @@
 """Write the site's search files: an index split into small files (spec.md §9).
 
+The files of the Erdős board (spec.md §8.4) are written next to them, in `erdos/`, from the
+same records.
+
 A query fetches only the files for its words, plus the records it shows, so the transfer stays
 small however many records there are. The page (`site/src/lib/search.ts`) reads words with the
 same rules as `words` below: the stop words and extra letters travel in `meta.json`.
@@ -18,7 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from pipeline import ai_models, crossmatch
+from pipeline import ai_models, crossmatch, erdos
 from pipeline.build import FIELD_NAMES, _published, last_full_day
 from pipeline.config import SOURCES_FILE, Source, load_sources
 from pipeline.records import Record
@@ -244,13 +247,15 @@ def index(
 
 
 def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> int:
-    """Write the search files for the records under `root`; return how many are searched.
+    """Write the search files for the records under `root`, and the Erdős board's files in the
+    folder `erdos` next to them; return how many records are searched.
 
-    With no records, the files of an earlier index are removed."""
+    With no records, the files of an earlier index and board are removed."""
     sources = {key: source for key, source in sources.items() if source.enabled}
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
     if not runs:
         Files({}).write(out)
+        Files({}).write(out.parent / "erdos")
         return 0
     end = last_full_day(runs.values())
     records = [r for key in runs for r in load_state(root, key).values()]
@@ -259,6 +264,7 @@ def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> 
     entities = crossmatch.match([r for r in records if _published(r) <= end], overrides)
     files = index(sources, records, entities, end)
     files.write(out)
+    Files(erdos.files(sources, records, entities, end)).write(out.parent / "erdos")
     return files.files["meta.json"]["count"]
 
 
@@ -289,6 +295,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     kind = data_kind(args.data)
     if kind == "example":
         Files({}).write(args.out)
+        Files({}).write(args.out.parent / "erdos")
         print("Example data: no search files.")
         return 0
     root = REPOSITORY / ("local-data" if kind == "local" else "data")

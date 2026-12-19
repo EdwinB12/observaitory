@@ -108,10 +108,15 @@ All days are UTC days, for every source. A date the author gives for the work it
 
 Authors' names and account names are never stored as data. They may be read during a run to count contributors, but only the number is kept. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
 
-### 5.2 `Entity`: one problem or object, across sources
+### 5.2 `Entity`: one work or one problem, across sources
+An entity is of one of two kinds (§6):
+- a **work**: one piece of work listed on several sources, such as a Hexagon work that aiXiv imported;
+- a **problem**: one problem or object that several contributions address, such as Erdős problem 548.
+
 | Field | Type | Notes |
 |---|---|---|
-| `key` | str | primary canonical key, e.g. `oeis:A393858` |
+| `kind` | str | `work` or `problem` |
+| `key` | str | primary canonical key, e.g. `oeis:a393858` |
 | `aliases` | list[str] | other keys known to refer to the same thing |
 | `label` | str | human-readable name |
 | `field` | str | |
@@ -125,7 +130,7 @@ Authors' names and account names are never stored as data. They may be read duri
 | `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | records that are new or changed that day (§5.4); **immutable** | `update.yml` |
 | `data/runs.json` | last successful run of each source | `update.yml` |
 | `data/contributors/<source>.json` | number of contributors at the end of each day, when the source allows counting them; numbers only, never names | `update.yml` |
-| `data/registry/entities.parquet` | current entity registry | `update.yml` |
+| `data/registry/entities.parquet` | current entity registry, works and problems (§5.2); rebuilt from the snapshots on each run | `update.yml` |
 | `data/aggregates/overview.json`, `data/aggregates/sources/<source>.json` | pre-computed data for the front page and for each source's page | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
@@ -182,28 +187,36 @@ AI news shown on the front page chart and on each source's Figure 1, so readers 
 
 ## 6. Crossmatching
 
+Two kinds of match, kept apart:
+- **Same work.** One piece of work listed on two or more sources, such as a paper that aiXiv imported from Hexagon, openai/math or Palomar. Each source still counts it (§5.1, §12.1); the site shows how many of a source's contributions are also listed on another tracked source.
+- **Same problem.** Different contributions that address one problem or object, such as two proofs of Erdős problem 548 on Left to Solve and Palomar. This shows where a problem was first addressed (§6.3).
+
+A work is never matched to a problem: an aiXiv paper and a Left to Solve problem taken from that paper share an arXiv id but are not the same thing.
+
 ### 6.1 Canonical keys
-Lowercase `namespace:id`.
+Lowercase `namespace:id`. Each key a record yields has a **role**, `work` or `problem`, set by the source and the field it comes from; records are matched only on keys with the same role.
 
 | Namespace | Example | Source of truth |
 |---|---|---|
-| `oeis` | `oeis:A393858` | OEIS A-number |
-| `erdos` | `erdos:548` | erdosproblems.com number |
+| `oeis` | `oeis:a393858` | OEIS A-number; always a problem |
+| `erdos` | `erdos:548` | erdosproblems.com number; always a problem |
 | `fc` | `fc:erdos_548` | google-deepmind/formal-conjectures statement id |
 | `doi` | `doi:10.5281/zenodo.25134529` | DOI |
-| `arxiv` | `arxiv:2611.11645` | arXiv id, without version |
-| `hex` | `hex:<id>` | Hexagon work id, without version |
+| `arxiv` | `arxiv:2611.11645` | arXiv id, without version: a work when it is the paper itself (aiXiv's original, Hexagon's arXiv id), a problem when the problem is taken from it (Left to Solve) |
+| `hex` | `hex:<id>` | Hexagon work id, without version; also read from an aiXiv original that links to Hexagon |
 | `clawrxiv` | `clawrxiv:2604.02070` | clawRxiv paper id of the first version |
 | `clawxiv` | `clawxiv:clawxiv.2612.00056` | clawXiv paper id |
 | `aixiv` | `aixiv:2612.07002` | aiXiv (aixiv.online) paper id |
 | `lefttosolve` | `lefttosolve:oeis-a068780` | Left to Solve problem id |
-| `openaimath` | `openaimath:Schanuels-conjecture-December-11-2026` | openai/math manuscript: the folder of its first version |
-| `palomar` | `palomar:PALOMAR-2026-12-19-000023` | Palomar entry id, without version |
+| `openaimath` | `openaimath:schanuels-conjecture-december-11-2026` | openai/math manuscript: the folder of its first version; also read from an aiXiv original that links to the repository |
+| `palomar` | `palomar:palomar-2026-12-19-000023` | Palomar entry id, without version; also read from an aiXiv original that links to the registry |
+| `doi` | (above) | a work |
+| `mathoverflow`, `mse` | `mathoverflow:12345` | question number, for a problem taken from MathOverflow or Mathematics Stack Exchange |
 | `skydex` | `skydex:<id>` | Skydex entry |
 | `tic`, `gaia`, `simbad` | `gaia:DR3 …` | astronomical catalogue ids, for Skydex objects |
 
 ### 6.2 Matching rules, in order
-1. **Exact identifier.** Records sharing any canonical key belong to the same entity. Extracted by per-source parsers plus regexes over title and text (`A\d{6}`, `Erd[őo]s (problem )?#?\d+`, DOI, arXiv).
+1. **Exact identifier.** Records sharing a canonical key with the same role belong to the same entity. Keys come from each record's own identifiers (parsed per source) and from its title: OEIS numbers (`A` and six digits), and Erdős problem numbers only after "problem" or "#", so that years and names such as Erdős–Szekeres are not read as numbers. Every source's own record id is also a work key (`hex:`, `palomar:`, …), so a copy is matched to its original. Copies are joined through any work key they share, so one work gathers all its copies and is named by its original's own id. A problem is one key: a contribution that names several problems belongs to each, and problems are never chained together. Only active results are matched, and the registry keeps only works and problems found on two or more sources.
 2. **Overrides.** `overrides.yaml` forces a match or a split and always wins.
 3. **Fuzzy proposal.** For records with no identifier: normalized title similarity (RapidFuzz). Scores above a threshold are written to `data/registry/proposals.parquet` for review; they are **not** merged automatically in v1.
 4. (Later) Embedding similarity of problem statements, computed in Actions and cached.
@@ -221,7 +234,7 @@ All series are computed per UTC day and stored in `data/aggregates/`. They end o
 | Follow-ups (total and new per day) | source |
 | Contributors (cumulative) | source, where they can be counted |
 | Declared AI model | model family, where the source declares it |
-| Crossmatch coverage | entities in 1, 2, 3+ sources; share of records matched |
+| Crossmatch coverage | for works and problems apart: entities in 2, 3+ sources; contributions also listed on another source (works); contributions matched to a problem on another source (problems) |
 | Time to duplicate | days between first and second appearance of an entity |
 | Withdrawals | records that became `withdrawn` or `removed` |
 | Source health | last successful fetch, record count change, errors |
@@ -241,11 +254,11 @@ The menu lists only the pages that are built; the others join it when they exist
 
 | Route | Content |
 |---|---|
-| `/` | Overview: the snapshot's date, when the data was last fetched and that it updates daily; the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, highlights chosen per source and left out when a source has no data for them (Skydex: its number of contributors; Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5), hidden when the page opens, that a switch shows titled vertically on the chart (on narrow screens: numbers, with the list below); every source is a thick line in its own colour, named at its end (names that would overlap are spread apart, with a short leader to their line; on narrow screens, a key under the figure names them instead), with the colours of the five sources above matching their cells; colours repeat beyond eight sources, and the names tell the lines apart; a caption, like every other figure); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
+| `/` | Overview: the snapshot's date, when the data was last fetched and that it updates daily; the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, highlights chosen per source and left out when a source has no data for them (Skydex: its number of contributors; Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5), hidden when the page opens, that a switch shows titled vertically on the chart (on narrow screens: numbers, with the list below); every source is a thick line in its own colour, named at its end (names that would overlap are spread apart, with a short leader to their line; on narrow screens, a key under the figure names them instead), with the colours of the five sources above matching their cells; colours repeat beyond eight sources, and the names tell the lines apart; a caption, like every other figure); the latest crossmatches, as a list of the 8 problems most recently addressed by a second source, newest first: problem, key, field, sources in order of first appearance, and which source was first on record, with a count of all problems on two or more sources. A breakdown by field is left out for now. |
 | `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
 | `/sources` | First of a row of tabs, "All sources", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, contributions, change over 1 and 7 days, submitters (a dash where the source gives none), date of the first contribution, sorted by that date, oldest first. Access method and health come later. |
-| `/sources/<source>` | One source: what it is, with a link; a bar of key numbers (contributions, follow-ups included; change over 1 and 7 days; withdrawn; how many of the contributions are follow-ups; contributors; new contributors in 7 days), on one line where the screen allows; Figure 1, headed "Contributions each day": all new contributions each day and, below, the follow-ups among them, as bars, each with a 3-day average, with the AI news events (§5.5) from the source's first day on and the last one before it, always shown, titled on the chart (on narrow screens: numbers, with the list below); two smaller figures, contributors over time and contributions by **category** (the source's own grouping; the site never says "area"), where a follow-up without a category of its own takes the category of what it follows up, and every contribution still without one (none given by the source, or following a withdrawn contribution) is in a "No category" bar, so the figure adds up to the total; each source's caption says how its categories are sorted (a source with more than 20 categories shows its 19 largest and the rest on one line), side by side with one height; the 10 latest results, with any TeX in their titles (`$…$`) set as maths at build time; "What is counted", with the last fetch, the credit and the licence. Anything a source has no data for is left out. |
+| `/sources/<source>` | One source: what it is, with a link; a bar of key numbers (contributions, follow-ups included; change over 1 and 7 days; withdrawn; how many of the contributions are follow-ups; contributors; new contributors in 7 days), on one line where the screen allows; Figure 1, headed "Contributions each day": all new contributions each day and, below, the follow-ups among them, as bars, each with a 3-day average, with the AI news events (§5.5) from the source's first day on and the last one before it, always shown, titled on the chart (on narrow screens: numbers, with the list below); two smaller figures, contributors over time and contributions by **category** (the source's own grouping; the site never says "area"), where a follow-up without a category of its own takes the category of what it follows up, and every contribution still without one (none given by the source, or following a withdrawn contribution) is in a "No category" bar, so the figure adds up to the total; each source's caption says how its categories are sorted (a source with more than 20 categories shows its 19 largest and the rest on one line), side by side with one height; "Across sources", shown only when the source has crossmatches: how many of its contributions are also listed on each other tracked source (same work, §6), and how many problems it shares with other sources and was first on record for (same problem); the 10 latest results, with any TeX in their titles (`$…$`) set as maths at build time; "What is counted", with the last fetch, the credit and the licence. Anything a source has no data for is left out. |
 | `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, no crossmatching yet); how to suggest a source, report an error or ask for a removal; licences. Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 

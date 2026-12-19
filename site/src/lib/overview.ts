@@ -54,6 +54,12 @@ export interface SourcePage {
   subfields: { name: string; count: number }[];
   /** Contributions with no category, even from what they follow up: a bar of their own. */
   withoutCategory?: number;
+  /** How this source meets the others: copies of works, and shared problems (spec.md §6). */
+  acrossSources?: {
+    copies: { source: string; count: number }[];
+    sharedProblems: number;
+    firstOnProblems: number;
+  };
   latest: { title: string; url: string; date: string; followUps: number }[];
 }
 

@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from pipeline import crossmatch
 from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.store import load_contributors, load_runs, load_state
@@ -109,6 +110,7 @@ def overview(
     contributors: Mapping[str, Mapping[date, int]] | None = None,
     events: Iterable[Mapping[str, str]] = (),
     fetched_at: datetime | None = None,
+    entities: Iterable[crossmatch.Entity] = (),
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`.
 
@@ -136,8 +138,70 @@ def overview(
             for key, records in states.items()
         ],
         "events": [dict(e) for e in events if e["date"] <= end.isoformat()],
-        "crossmatchedProblems": 0,
-        "crossmatches": [],
+        **_crossmatches(sources, states, entities),
+    }
+
+
+LATEST_MATCHES = 8
+
+
+def _crossmatches(
+    sources: Mapping[str, Source],
+    states: Mapping[str, list[Record]],
+    entities: Iterable[crossmatch.Entity],
+) -> dict[str, Any]:
+    """The problems found on two or more sources, latest match first (spec §8.1)."""
+    by_id = {r.record_id: r for rs in states.values() for r in rs}
+    problems = [e for e in entities if e.kind == "problem"]
+
+    def matched_on(entity: crossmatch.Entity) -> date:
+        # The day a second source first addressed it, which made it a crossmatch.
+        firsts: dict[str, date] = {}
+        for rid in entity.record_ids:
+            record = by_id[rid]
+            firsts.setdefault(record.source, _published(record))
+        return sorted(firsts.values())[1]
+
+    latest = sorted(problems, key=lambda e: (matched_on(e), e.key), reverse=True)
+    items = []
+    for entity in latest[:LATEST_MATCHES]:
+        first = by_id[entity.first_record_id]
+        order = list(dict.fromkeys(by_id[rid].source for rid in entity.record_ids))
+        items.append(
+            {
+                "key": entity.key,
+                "label": entity.label,
+                "field": FIELD_NAMES[entity.field],
+                "sources": [sources[key].name for key in order],
+                "first": {
+                    "source": sources[first.source].name,
+                    "date": _published(first).isoformat(),
+                },
+            }
+        )
+    return {"crossmatchedProblems": len(problems), "crossmatches": items}
+
+
+def across_sources(
+    key: str, sources: Mapping[str, Source], entities: Iterable[crossmatch.Entity]
+) -> dict[str, Any]:
+    """How one source's results meet other sources: copies of works, and shared problems."""
+    copies: Counter[str] = Counter()
+    problems = first = 0
+    for entity in entities:
+        own = [rid for rid in entity.record_ids if rid.split(":", 1)[0] == key]
+        if not own:
+            continue
+        if entity.kind == "work":
+            for other in {rid.split(":", 1)[0] for rid in entity.record_ids} - {key}:
+                copies[sources[other].name] += len(own)
+        else:
+            problems += 1
+            first += entity.first_record_id.split(":", 1)[0] == key
+    return {
+        "copies": [{"source": name, "count": n} for name, n in copies.most_common()],
+        "sharedProblems": problems,
+        "firstOnProblems": first,
     }
 
 
@@ -159,6 +223,7 @@ def source_page(
     end: date,
     run: datetime,
     events: Iterable[Mapping[str, str]] = (),
+    across: Mapping[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """Return the data of one source's page, or None if nothing was published by `end`."""
     published = [_published(r) for r in records if r.kind in COUNTED]
@@ -213,6 +278,7 @@ def source_page(
                 area(r) for r in results + follow_ups if area(r)
             ).most_common()
         ],
+        **({"acrossSources": dict(across)} if across else {}),
         "latest": [
             {
                 "title": r.title,
@@ -239,8 +305,16 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
     contributors = {key: load_contributors(root, key) for key in states}
     events = load_events()
-    if data := overview(sources, states, end, contributors, events, max(runs.values())):
+    # Works and problems found on two or more sources (spec §6), up to the last full day.
+    entities = crossmatch.match(r for rs in states.values() for r in rs if _published(r) <= end)
+    fetched = max(runs.values())
+    if data := overview(sources, states, end, contributors, events, fetched, entities):
         _write(root / "aggregates" / "overview.json", data)
     for key, records in states.items():
-        if data := source_page(sources[key], records, contributors[key], end, runs[key], events):
-            _write(root / "aggregates" / "sources" / f"{key}.json", data)
+        across = across_sources(key, sources, entities)
+        page = source_page(sources[key], records, contributors[key], end, runs[key], events, across)
+        if page:
+            _write(root / "aggregates" / "sources" / f"{key}.json", page)
+    registry = root / "registry" / "entities.parquet"
+    registry.parent.mkdir(parents=True, exist_ok=True)
+    crossmatch.to_frame(entities).write_parquet(registry)

@@ -1,0 +1,125 @@
+/** AI news events drawn on a time figure (spec §5.5): the front page's and each source's. */
+import * as Plot from "@observablehq/plot";
+
+export interface NewsEvent {
+  date: string;
+  title: string;
+  url: string;
+}
+
+export const EVENT_ROW = 20;
+/** Below this width, titles do not fit on the chart: numbers refer to the list instead. */
+export const TITLES_MIN_WIDTH = 700;
+const CHARACTER_WIDTH = 6.4;
+
+/** The least distance between two vertical titles, in pixels. */
+const VERTICAL_GAP = 15;
+
+/**
+ * Places each event's title vertically along its line, across the plot. Titles of close events
+ * are nudged apart so they never overlap; their lines stay at the true date.
+ */
+function placeVertical(news: NewsEvent[], start: number, end: number, plotWidth: number) {
+  const span = end - start;
+  const events = news.map((event, i) => ({
+    ...event,
+    number: String(i + 1),
+    x: ((Date.parse(event.date) - start) / span) * plotWidth,
+  }));
+  const sorted = events.toSorted((a, b) => a.x - b.x);
+  const at = new Map<(typeof events)[number], number>();
+  let last = -Infinity;
+  for (const e of sorted) {
+    last = Math.max(e.x, last + VERTICAL_GAP);
+    at.set(e, last);
+  }
+  // Pull back from the right edge if the nudges pushed titles past it.
+  const over = Math.max(0, last - plotWidth);
+  return sorted.map((e) => ({
+    date: new Date(`${e.date}T00:00:00Z`),
+    title: e.title,
+    url: e.url,
+    number: e.number,
+    row: 0,
+    flip: false,
+    dx: at.get(e)! - over - e.x,
+  }));
+}
+
+/** Places each event's title, or on narrow screens its number in a row above its line. */
+export function placeEvents(
+  news: NewsEvent[],
+  start: number,
+  end: number,
+  plotWidth: number,
+  withTitles: boolean,
+) {
+  if (withTitles) return placeVertical(news, start, end, plotWidth);
+  const span = end - start;
+  const placed: { from: number; to: number; row: number }[] = [];
+  return news
+    .map((event, i) => ({ ...event, number: String(i + 1) }))
+    .reverse()
+    .map(({ date, title, url, number }) => {
+      const x = ((Date.parse(date) - start) / span) * plotWidth;
+      const width = title.length * CHARACTER_WIDTH + 6;
+      // Near the right edge, the title goes to the left of its line.
+      const flip = withTitles && x + width > plotWidth;
+      const [from, to] = withTitles ? (flip ? [x - width, x] : [x, x + width]) : [x - 10, x + 10];
+      const below = placed.filter((p) => to + 8 > p.from && from - 8 < p.to);
+      const row = Math.max(-1, ...below.map((p) => p.row)) + 1;
+      placed.push({ from, to, row });
+      return {
+        date: new Date(`${date}T00:00:00Z`),
+        title,
+        url,
+        number,
+        row,
+        flip,
+        dx: 0,
+      };
+    });
+}
+
+export function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: boolean) {
+  return events.flatMap((event) => {
+    const dy = -11 - event.row * EVENT_ROW;
+    const place = { x: "date", frameAnchor: "top" as const, dy };
+    const line = Plot.ruleX([event], {
+      x: "date",
+      insetTop: withTitles ? dy - 6 : dy + 8,
+      stroke: "var(--text)",
+      strokeOpacity: 0.45,
+      strokeDasharray: "2 3",
+    });
+    if (withTitles) {
+      return [
+        Plot.ruleX([event], {
+          x: "date",
+          stroke: "var(--text)",
+          strokeOpacity: 0.45,
+          strokeDasharray: "2 3",
+        }),
+        Plot.text([event], {
+          x: "date",
+          frameAnchor: "top",
+          dy: 4,
+          dx: event.dx,
+          rotate: -90,
+          text: "title",
+          href: "url",
+          textAnchor: "end",
+          lineAnchor: "middle",
+          fill: "var(--text)",
+          stroke: "var(--card)",
+          strokeWidth: 5,
+        }),
+      ];
+    }
+    return [
+      line,
+      Plot.dot([event], { ...place, r: 8, fill: "var(--card)", stroke: "var(--text)", strokeOpacity: 0.6 }),
+      Plot.text([event], { ...place, text: "number", lineAnchor: "middle", fill: "var(--text)" }),
+    ];
+  });
+}

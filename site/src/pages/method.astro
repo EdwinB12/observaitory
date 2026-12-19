@@ -26,6 +26,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <a href="#counting">What counts</a>
       <a href="#dates">Dates</a>
       <a href="#collection">How data is collected</a>
+      <a href="#declared-ai">Declared AI</a>
       <a href="#events">AI news</a>
       <a href="#limits">Limitations</a>
       <a href="#contact">Corrections and sources</a>
@@ -107,6 +108,26 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         The run identifies itself as <code>observaitory-bot</code>, respects each source's robots.txt and terms, and keeps its
         requests slow. A source that forbids automated access is not tracked.
       </p>
+    </section>
+
+    <section id="declared-ai">
+      <h2>Declared AI</h2>
+      <p>
+        Some sources say which AI was used: Left to Solve, aiXiv and Hexagon ask for it, Skydex and ProofXiv mention it in their
+        credits, and every openai/math manuscript is by one OpenAI model. We record what they declare and never guess.
+      </p>
+      <ul>
+        <li>
+          Only the names of known models and tools are kept, never the text around them, as those fields sometimes name people
+          too. A list kept by hand, <a href={`${repo}/blob/main/ai_models.yaml`}>ai_models.yaml</a>, groups the names by
+          company, model and tool, such as Claude Code running Claude Opus 5.5.
+        </li>
+        <li>An AI the list does not know yet is shown as "Other" until it is added.</li>
+        <li>A contribution that names two models counts for each.</li>
+        <li>
+          The figures are on each source's page and are never added up across sources, which declare in very different ways.
+        </li>
+      </ul>
     </section>
 
     <section id="events">

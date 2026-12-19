@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # update.yml starts it on each data branch: PRs opened by Actions start no workflow.
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -1,0 +1,86 @@
+name: Update data
+
+# Once a day: fetch every enabled source, store what changed under data/, and open a
+# data PR that merges by itself once CI passes (spec.md §10).
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the data branch
+  pull-requests: write # open the data PR and enable auto-merge
+  actions: write # start ci.yml on the data branch
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    # The first run reads every source in full; later runs take a few minutes.
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Wait for an open data PR
+        id: open
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName \
+            --jq '[.[].headRefName | select(startswith("data/"))] | join(" ")')
+          if [ -n "$open" ]; then
+            echo "A data PR is still open ($open); nothing to do until it is merged or closed."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Actions are pinned to a commit, so a moved tag cannot change what runs.
+      - if: steps.open.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - if: steps.open.outputs.skip != 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        if: steps.open.outputs.skip != 'true'
+        run: uv sync --locked
+      - name: Fetch every source
+        if: steps.open.outputs.skip != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        # A failing source does not stop the others; the PR body says which one failed.
+        run: uv run python -m pipeline.run --all --summary "$RUNNER_TEMP/summary.json" || true
+      - name: Write the PR body
+        id: report
+        if: steps.open.outputs.skip != 'true'
+        run: uv run python -m pipeline.report "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
+      - name: Open the data PR
+        if: steps.open.outputs.skip != 'true'
+        env:
+          REVIEW: ${{ steps.report.outputs.review }}
+        run: |
+          day=$(date -u +%F)
+          branch="data/$day"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            branch="$branch-$GITHUB_RUN_ID"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -q -m "Data for $day" -m "Written by update.yml (run $GITHUB_RUN_ID)."
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" --title "Data for $day" --body-file "$RUNNER_TEMP/body.md"
+          # A PR opened with GITHUB_TOKEN starts no workflow, so start CI on the branch here.
+          gh workflow run ci.yml --ref "$branch"
+          if [ "$REVIEW" = "true" ]; then
+            echo "::warning::A source dropped by more than 10%; the PR waits for the maintainer."
+          else
+            gh pr merge "$branch" --auto --merge
+          fi

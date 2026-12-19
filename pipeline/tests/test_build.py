@@ -85,7 +85,8 @@ def test_source_page(tmp_path: Path) -> None:
     assert page["cumulative"] == [1, 3, 2]
     assert page["newResults"] == [1, 2, 0]
     assert page["newFollowUps"] == [0, 1, 1]
-    assert (page["followUps"], page["resultsWithFollowUps"]) == (2, 1)
+    assert page["withdrawn"] == 1
+    assert page["followUps"] == 2
     assert [c["count"] for c in page["contributors"]] == [2, 5]
     assert page["subfields"] == [{"name": "Stars", "count": 2}]
     assert [(r["title"], r["followUps"]) for r in page["latest"]] == [("b", 0), ("a", 2)]

@@ -125,8 +125,9 @@ def source_page(
         # Everything published on a day, even if withdrawn since, so past days never change.
         "newResults": [new["result"][day] for day in days],
         "newFollowUps": [new["follow_up"][day] for day in days],
+        # Withdrawn by their authors or removed from the source.
+        "withdrawn": sum(day <= end for day in published) - len(results),
         "followUps": len(follow_ups),
-        "resultsWithFollowUps": sum(r.record_id in per_result for r in results),
         "contributors": [
             {"date": day.isoformat(), "count": contributors[day]}
             for day in sorted(contributors)

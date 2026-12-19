@@ -294,7 +294,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Names | **No authors' names are stored**; credit is given by linking to the source. |
 | Q7 | **Store only what changed each day**, not a full copy (§5.4). |
 | Q1 | **Hexagon has an open read API** (`/api/v1/works`), allowed by its robots.txt, with no documented rate limit. We send one request per second. |
-| Hexagon | **A work counts once**; later versions are revisions. Works published before the opening on 2026-09-28 count. Contributors are counted by submitting account, not stored. The source's field is Mathematics; each work's subject is its area. |
+| Hexagon | **A work counts once**; later versions are revisions. Works published before the opening on 2026-09-28 count. Contributors are counted by submitting account, not stored. The source's field is Mathematics. Its areas are the three groups Hexagon's front page uses: Mathematics, Theoretical computer science and Related fields; each work's subject code is kept with its identifiers. |
 | Q9 | **Front-page highlights are chosen per source by the maintainer.** Skydex shows its number of contributors. The source's start date is not shown. |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 

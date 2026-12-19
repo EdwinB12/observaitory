@@ -11,7 +11,7 @@ import httpx
 from pipeline.build import build
 from pipeline.config import SOURCES_FILE, ConfigError, Source, load_sources
 from pipeline.http import new_client
-from pipeline.sources import skydex
+from pipeline.sources import hexagon, skydex
 from pipeline.sources.base import Adapter
 from pipeline.store import (
     find_changes,
@@ -23,7 +23,7 @@ from pipeline.store import (
 )
 
 REPOSITORY = SOURCES_FILE.parent
-ADAPTERS: dict[str, Adapter] = {"skydex": skydex}
+ADAPTERS: dict[str, Adapter] = {"hexagon": hexagon, "skydex": skydex}
 
 
 def update(

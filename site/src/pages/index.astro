@@ -1,7 +1,8 @@
 ---
 import Figure from "../components/Figure.astro";
+import Notice from "../components/Notice.astro";
 import Page from "../layouts/Page.astro";
-import { loadData } from "../lib/data";
+import { dataKind, loadOverview } from "../lib/data";
 import {
   HIGHLIGHTED,
   formatChange,
@@ -12,11 +13,7 @@ import {
   largestSources,
 } from "../lib/overview";
 
-const { kind, overview: data } = loadData();
-const notice = {
-  example: ["Example data", "Every number and record on this page is made up for layout work."],
-  local: ["Local test", "Real records fetched on this computer to try the site. Not an official snapshot."],
-}[kind];
+const data = loadOverview();
 
 const largest = largestSources(data, HIGHLIGHTED);
 const colors = highlightColors(data);
@@ -30,24 +27,19 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   title="observAItory: observing AI-assisted science"
   description="Daily statistics on what AI-assisted research platforms publish, matched to the problems they address."
 >
-  <div class="notice gutter" slot="notice">
-    <div class="read">
-      <span class="eyebrow">{notice[0]}</span>
-      <span>{notice[1]}</span>
-    </div>
-  </div>
+  <Notice slot="notice" />
 
   <div class="read title">
-    <p class="meta">{kind === "example" ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}</p>
+    <p class="meta">{dataKind === "example" ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}</p>
     <h1>Observing <span class="keep">AI-assisted</span> science</h1>
     <p class="sub">Daily statistics on what AI-assisted research platforms publish, matched to the problems they address.</p>
   </div>
 
   <div class="plate">
     <dl class="ledger">
-      {largest.map(({ name, field, cumulative }) => (
+      {largest.map(({ key, name, field, cumulative }) => (
         <div>
-          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i>{name}</dt>
+          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/sources/${key}/`}>{name}</a></dt>
           <dd class="detail">{field}</dd>
           <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
           <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
@@ -61,8 +53,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
           ? `The ${largest.length} largest of ${data.sources.length} sources, by number of results.`
           : "All sources, by number of results."}{" "}
         What counts as a result differs between sources.{" "}
-        {/* Becomes a link once /sources exists. */}
-        <span>See all sources →</span>
+        <a href="/sources/">See all sources →</a>
       </p>
     )}
   </div>
@@ -135,8 +126,6 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 </script>
 
 <style>
-  .notice { border-block: 1px solid var(--rule); background: var(--wash); font-family: var(--f-ui); font-size: 0.92rem; color: var(--ink); }
-  .notice .read { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; padding-block: 8px; }
 
   .title { padding-block: clamp(3rem, 8vh, 5rem) 2rem; }
   .meta { margin-bottom: 22px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
@@ -152,7 +141,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   .ledger dd { margin: 0; }
   .ledger .value { font-family: var(--f-head); margin-block: 4px; font-size: 2.3rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
   .ledger-note { margin-top: 10px; font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
-  .ledger-note span { white-space: nowrap; }
+  .ledger dt a { color: inherit; text-decoration: none; }
+  .ledger dt a:hover { text-decoration: underline; }
+  .ledger-note a { white-space: nowrap; }
   .detail { font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
 
   .controls { display: flex; justify-content: flex-end; gap: 18px; }

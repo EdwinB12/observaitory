@@ -6,11 +6,12 @@ import Logo from "./Logo.astro";
 const pages: { label: string; href?: string }[] = [
   { label: "Overview", href: "/" },
   { label: "Search" },
-  { label: "Sources" },
+  { label: "Sources", href: "/sources/" },
   { label: "Method" },
   { label: "Data" },
 ];
-const current = Astro.url.pathname;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
 ---
 
 <header class="gutter">
@@ -22,7 +23,7 @@ const current = Astro.url.pathname;
     <nav aria-label="Pages">
       {pages.map(({ label, href }) =>
         href ? (
-          <a href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
+          <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
         ) : (
           <span>{label}</span>
         ),

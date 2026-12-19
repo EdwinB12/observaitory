@@ -1,25 +1,36 @@
 /** Picks the data the site is built from. Only runs at build time. */
-import { existsSync, readFileSync } from "node:fs";
-import exampleData from "../example-data/overview.json";
-import type { Overview } from "./overview";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { exampleOverview, exampleSourcePages } from "./example";
+import type { Overview, SourcePage } from "./overview";
 
 /** Written by `python -m pipeline.run --local`; git ignores it. Relative to `site/`. */
-const LOCAL_FILE = "../local-data/aggregates/overview.json";
+const LOCAL_FOLDER = "../local-data/aggregates";
 
-export interface SiteData {
-  /** Anything but official data is labelled on the page. */
-  kind: "example" | "local";
-  overview: Overview;
-}
+/** Anything but official data is labelled on every page. */
+export const dataKind: "example" | "local" =
+  process.env.OBSERVAITORY_DATA === "local" ? "local" : "example";
 
-export function loadData(): SiteData {
-  if (process.env.OBSERVAITORY_DATA !== "local") {
-    return { kind: "example", overview: exampleData as Overview };
-  }
-  if (!existsSync(LOCAL_FILE)) {
+const read = (file: string) => JSON.parse(readFileSync(`${LOCAL_FOLDER}/${file}`, "utf-8"));
+
+function checkLocalData(): void {
+  if (!existsSync(`${LOCAL_FOLDER}/sources`)) {
     throw new Error(
       "No local data yet. In the main folder, run: uv run python -m pipeline.run --source skydex --local",
     );
   }
-  return { kind: "local", overview: JSON.parse(readFileSync(LOCAL_FILE, "utf-8")) };
+}
+
+export function loadOverview(): Overview {
+  if (dataKind === "example") return exampleOverview;
+  checkLocalData();
+  return read("overview.json");
+}
+
+/** Every source, the one with the most results first. */
+export function loadSourcePages(): SourcePage[] {
+  if (dataKind === "example") return exampleSourcePages;
+  checkLocalData();
+  return readdirSync(`${LOCAL_FOLDER}/sources`)
+    .map((file): SourcePage => read(`sources/${file}`))
+    .sort((a, b) => b.cumulative.at(-1)! - a.cumulative.at(-1)!);
 }

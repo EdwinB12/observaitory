@@ -34,3 +34,14 @@ jobs:
         run: uv run ruff format --check .
       - name: Run tests
         run: uv run pytest
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install site dependencies
+        run: npm ci
+        working-directory: site
+      - name: Build site
+        run: npm run build
+        working-directory: site

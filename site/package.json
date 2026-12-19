@@ -1,0 +1,17 @@
+{
+  "name": "observaitory-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@observablehq/plot": "^0.6.19",
+    "astro": "^7.5.2"
+  }
+}

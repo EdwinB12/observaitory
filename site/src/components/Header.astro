@@ -1,0 +1,41 @@
+---
+import Brand from "./Brand.astro";
+import Logo from "./Logo.astro";
+
+// Pages from spec.md §8.1. Those without an href are not built yet.
+const pages: { label: string; href?: string }[] = [
+  { label: "Overview", href: "/" },
+  { label: "Search" },
+  { label: "Sources" },
+  { label: "Method" },
+  { label: "Data" },
+];
+const current = Astro.url.pathname;
+---
+
+<header class="gutter">
+  <div class="plate bar">
+    <a class="home" href="/">
+      <Logo />
+      <Brand />
+    </a>
+    <nav aria-label="Pages">
+      {pages.map(({ label, href }) =>
+        href ? (
+          <a href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
+        ) : (
+          <span>{label}</span>
+        ),
+      )}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding-block: 22px; }
+  .home { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; text-decoration: none; }
+  nav { display: flex; gap: 2px 20px; flex-wrap: wrap; font-family: var(--f-ui); font-size: 1rem; }
+  nav a { text-decoration: none; }
+  nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--gold); }
+  nav span { color: var(--muted); cursor: default; }
+</style>

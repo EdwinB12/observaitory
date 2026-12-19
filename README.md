@@ -1,6 +1,6 @@
 # observAItory
 
-Tracking AI-assisted science across every repository.
+Observing AI-assisted science.
 
 observAItory aggregates historical statistics from AI-assisted research platforms
 (Hexagon, Left to Solve, Skydex, openai/math, and individual GitHub collections),
@@ -18,6 +18,14 @@ uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run python -m pipeline.run --all
+```
+
+The site requires [Node.js](https://nodejs.org/) 24 or later.
+
+```bash
+cd site
+npm install
+npm run dev
 ```
 
 ## Licence

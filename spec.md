@@ -1,6 +1,6 @@
 # observAItory: product spec
 
-*Tracking AI-assisted science across every repository.*
+*Observing AI-assisted science.*
 
 Status: draft v0.1 (2026-12-19). This document is the source of truth for what we build. Facts about external sources come from research in December 2026 and are **unverified until an adapter confirms them** (marked ⚠︎).
 
@@ -114,6 +114,7 @@ All tables are Parquet. Field names are snake_case.
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
 | `data/overrides.yaml` | manual match/split decisions | maintainer, via PR |
+| `data/events.yaml` | AI news events shown on the growth chart (§5.5) | maintainer, via PR |
 
 Example `sources.yaml` entry:
 ```yaml
@@ -137,6 +138,21 @@ Example `overrides.yaml` entry:
 
 ### 5.4 Storage growth
 Daily full snapshots duplicate unchanged records. If the repository grows past ~500 MB, switch to weekly full snapshots plus daily deltas, or move snapshots to a separate data repository or Releases. Decision deferred until we measure real sizes.
+
+### 5.5 Events
+AI news shown on the front page chart, so readers can set growth against the wider story. Each event in `data/events.yaml` has:
+
+| Field | Notes |
+|---|---|
+| `date` | day it became public |
+| `kind` | `model` (major model release), `milestone` (scientific result by an AI system), `tool` (research tool opened to the public), `counting` (a source changed how it counts) |
+| `title` | short and neutral: what happened, never what it caused |
+| `url` | the original announcement, not press coverage |
+
+- Test for inclusion: could it plausibly change how much AI-assisted science gets published?
+- Left out: opinion, funding, company news, rumours, announcements with nothing released.
+- Events are chosen by a person and added by PR; there is no automatic news feed.
+- The front page shows at most six.
 
 ## 6. Crossmatching
 
@@ -187,16 +203,16 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 ### 8.1 Pages
 | Route | Content |
 |---|---|
-| `/` | Overview: headline numbers, Figure 1 (cumulative records per source, stacked / per-source log toggle), field and verification breakdowns, latest notable crossmatches. |
+| `/` | Overview: the four largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the four sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, verification, key, field, sources, and which source was first on record. Field and verification breakdowns are left out for now. |
 | `/search` | Search box, filters (source, field, verification, kind, date range, has-crossmatch), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, status, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
-| `/sources` | Table of tracked sources with counts, access method, last fetch, health. |
+| `/sources` | Table of all tracked sources with counts, what each one counts as a result, change over 1 and 7 days, access method, last fetch, health. |
 | `/sources/<source>` | Per-source page: description, figures for that source, definitions, recent records. |
 | `/method` | How data is collected, matched and counted; known limitations; how to suggest a source or report an error. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 
 ### 8.2 Design
-Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir) and the design system in `CLAUDE.md`: research-journal typography (Quattrocento, Newsreader, Alegreya, JetBrains Mono), cool blue-white background, numbered figures with captions, hairline rules, light and dark themes, works at phone width.
+Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir) and the design system in `CLAUDE.md`: research-journal typography (Quattrocento, Newsreader, Alegreya, JetBrains Mono), dark navy background, numbered figures with captions, hairline rules, works at phone width. The site is dark only: the prototype's light theme was dropped (2026-12-19).
 
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.

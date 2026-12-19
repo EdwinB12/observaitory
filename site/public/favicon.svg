@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <style>
+    /* The tab bar may be light or dark, so the icon adapts even though the site does not. */
+    .planet { fill: #4e5a70; }
+    .ring { stroke: #a67c3c; }
+    @media (prefers-color-scheme: dark) {
+      .planet { fill: #a9b4c9; }
+      .ring { stroke: #d3a865; }
+    }
+  </style>
+  <mask id="face" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="26">
+    <rect width="24" height="26" fill="white" />
+    <path d="M3.6 17A11 3.4 0 0 0 20.4 17" fill="none" stroke="black" stroke-width="3.8" stroke-linecap="round" />
+    <rect x="8.1" y="9.6" width="2.7" height="4.6" rx="1.35" fill="black" />
+    <rect x="13.2" y="9.6" width="2.7" height="4.6" rx="1.35" fill="black" />
+  </mask>
+  <g transform="translate(0 -2) rotate(-12 12 14)">
+    <circle class="planet" cx="12" cy="14" r="7.6" mask="url(#face)" />
+    <path class="ring" d="M4 12.7A11 3.4 0 0 0 1 15A11 3.4 0 0 0 23 15A11 3.4 0 0 0 20 12.7" fill="none" stroke-width="1.7" stroke-linecap="round" />
+  </g>
+</svg>

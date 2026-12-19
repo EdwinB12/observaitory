@@ -174,7 +174,7 @@ AI news shown on the front page chart and on each source's Figure 1, so readers 
 | `url` | the original announcement, not press coverage |
 
 - Test for inclusion: could it plausibly change how much AI-assisted science gets published?
-- Left out: opinion, funding, company news, rumours, announcements with nothing released.
+- Left out: business news (funding, partnerships, hiring), opinion, rumours, announcements with nothing released. Releases by companies, such as models and tools, are in.
 - Events are chosen by a person and added by PR; there is no automatic news feed.
 - The front page shows every event. Each title is written vertically along its line, across the plot; titles of close events are nudged apart so they never overlap.
 - Events are hidden when the page opens; a switch shows them. While they show, the chart starts at the earliest event if it comes before the first day of data.

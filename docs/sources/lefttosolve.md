@@ -22,7 +22,7 @@ An open catalogue of open mathematics problems, most stated in Lean 4, that AI a
 | GitHub accounts credited | 1,793 |
 
 - One accepted proof is one result (decided 2026-12-19), whether it proves or disproves a statement. A problem with several proofs or variants counts each.
-- A step proves one hypothesis of a reduction (its `step` is true). Steps are recorded as follow-ups of the problem they belong to and are not counted. Their id extends the problem's (e.g. `Erdos99.erdos_99.R3.H3.R1.H2.R2.H1`); the problem is the first part of the id. Only 8,945 steps belong to a problem whose own proof is listed; the others belong to problems still open.
+- A step proves one hypothesis of a reduction (its `step` is true). Steps are recorded as follow-ups of the problem they belong to and are not counted. Their id is the problem's id followed by the parts of the reduction (e.g. `Erdos99.erdos_99.R3.H3.R1.H2.R2.H1` belongs to `Erdos99.erdos_99`). The 29,399 steps belong to 6,334 problems; 7,755 steps belong to a problem whose own proof is listed, the others to problems still open.
 - Each proof also has an `outcome` given by the site's review: `pending` 21,871, `known` 9,132, `misstated` 4,807, `open` 3,921, `warmup` 82, and `step` for steps. These are verdicts, so they are neither stored nor used; every proof counts.
 - A proof that leaves the list is recorded as removed, on the day we notice, and is no longer counted.
 

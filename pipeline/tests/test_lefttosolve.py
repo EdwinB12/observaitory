@@ -1,0 +1,156 @@
+"""Tests against real Left to Solve answers; see fixtures/lefttosolve/README.md."""
+
+import json
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import httpx
+import pytest
+
+from pipeline.config import Source
+from pipeline.records import Record
+from pipeline.sources import lefttosolve
+from pipeline.sources.base import Listing
+
+FIXTURES = Path(__file__).parent / "fixtures" / "lefttosolve"
+NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
+SOURCE = Source(
+    key="lefttosolve",
+    name="Left to Solve",
+    adapter="lefttosolve",
+    field="mathematics",
+    homepage="https://lefttosolve.com",
+    enabled=True,
+)
+STEP = "Erdos559.erdos_559.variants.draganic_petrova.R2.H2.R2.H2"
+OPEN_STEP = "Erdos99.erdos_99.R3.H3.R1.H2.R2.H1"
+
+
+class FakeLeftToSolve:
+    """Answers from the saved list, and remembers what was asked."""
+
+    def __init__(self) -> None:
+        self.data = json.loads((FIXTURES / "solved.json").read_text())
+        self.requests: list[httpx.Request] = []
+        self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
+
+    def answer(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        assert str(request.url) == lefttosolve.SOLVED
+        return httpx.Response(200, json=self.data)
+
+    def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
+        return lefttosolve.fetch(SOURCE, known or {}, self.client, NOW)
+
+
+@pytest.fixture
+def site() -> FakeLeftToSolve:
+    return FakeLeftToSolve()
+
+
+def records(listing: Listing) -> dict[str, Record]:
+    return {r.source_id: r for raw in listing.changed for r in lefttosolve.to_records(SOURCE, raw)}
+
+
+def test_every_proof_is_listed_from_one_request(site: FakeLeftToSolve) -> None:
+    listing = site.fetch()
+    assert len(listing.listed) == 8
+    assert len(listing.changed) == 8
+    assert len(site.requests) == 1
+
+
+def test_proof_becomes_a_result(site: FakeLeftToSolve) -> None:
+    record = records(site.fetch())["oeis-a068780"]
+    assert record.record_id == "lefttosolve:oeis-a068780"
+    assert record.kind == "result"
+    assert record.url == "https://lefttosolve.com/p/oeis-a068780"
+    assert record.title.startswith("A068780: Composite numbers n such that")
+    assert record.subfield == "OEIS"
+    assert record.identifiers == ["OEIS: A068780"]
+    assert record.published_at is not None
+    assert record.published_at.replace(second=0, microsecond=0) == datetime(
+        2026, 12, 19, 2, 53, tzinfo=UTC
+    )
+
+
+def test_step_is_a_follow_up_of_its_problem(site: FakeLeftToSolve) -> None:
+    found = records(site.fetch())
+    step = found[STEP]
+    assert step.kind == "follow_up"
+    assert step.parent_id == "lefttosolve:Erdos559.erdos_559.variants.draganic_petrova"
+    assert step.parent_id in {f"lefttosolve:{i}" for i in found}
+    assert step.identifiers == ["Erdős problem: 559"]
+
+
+def test_step_of_an_open_problem_points_to_it(site: FakeLeftToSolve) -> None:
+    step = records(site.fetch())[OPEN_STEP]
+    assert step.kind == "follow_up"
+    assert step.parent_id == "lefttosolve:Erdos99.erdos_99"
+    assert step.subfield == "Erdős problems"
+
+
+@pytest.mark.parametrize(
+    ("problem_id", "area", "identifiers"),
+    [
+        ("mo-38179", "MathOverflow", ["MathOverflow: 38179"]),
+        ("OeisA79727.conjecture1", "OEIS", ["OEIS: A079727"]),
+        ("Arxiv.2001.02665.kotzig_conjecture_large", "arXiv papers", ["arXiv: 2001.02665"]),
+        ("opg-unions-of-triangle-free-graphs", "Other", []),
+    ],
+)
+def test_area_and_identifiers_come_from_the_id(
+    site: FakeLeftToSolve, problem_id: str, area: str, identifiers: list[str]
+) -> None:
+    record = records(site.fetch())[problem_id]
+    assert record.subfield == area
+    assert record.identifiers == identifiers
+
+
+def test_other_origins() -> None:
+    assert lefttosolve._area("mse-1463216") == "Mathematics Stack Exchange"
+    assert lefttosolve._identifiers("mse-1463216") == ["Mathematics Stack Exchange: 1463216"]
+    assert lefttosolve._identifiers("erdos-432") == ["Erdős problem: 432"]
+    assert lefttosolve._identifiers("arxiv-1812.02032") == ["arXiv: 1812.02032"]
+
+
+def test_a_proof_ending_like_a_step_stays_itself() -> None:
+    # Only the parts after the problem are dropped, never the whole id.
+    assert lefttosolve._problem("R2") == "R2"
+    assert lefttosolve._problem("Erdos503.erdos_503.variants.R2") == "Erdos503.erdos_503.variants"
+
+
+def test_nothing_about_people_or_reviews_is_kept(site: FakeLeftToSolve) -> None:
+    for raw in site.fetch().changed:
+        assert set(json.loads(raw.text)) == {"id", "title", "accepted", "step"}
+        assert "account-" not in raw.text
+
+
+def test_unchanged_proofs_are_not_kept_again(site: FakeLeftToSolve) -> None:
+    first = site.fetch()
+    site.data["solved"][0]["title"] = "A068780: changed"
+    site.data["solved"][1]["points"] = 99  # not kept, so not a change
+    again = site.fetch(first.listed)
+    assert [raw.source_id for raw in again.changed] == ["oeis-a068780"]
+    assert again.contributor_history == {}
+
+
+def test_contributors_are_counted_by_account(site: FakeLeftToSolve) -> None:
+    listing = site.fetch()
+    assert listing.contributors == 7
+    history = listing.contributor_history
+    assert min(history) == date(2026, 11, 29)
+    assert history[date(2026, 11, 29)] == 1
+    assert history[date(2026, 12, 19)] == 7
+
+
+def test_a_short_list_is_refused(site: FakeLeftToSolve) -> None:
+    site.data["count"] = 9
+    with pytest.raises(ValueError, match="listed 8 proofs, but Left to Solve reports 9"):
+        site.fetch()
+
+
+def test_a_repeated_proof_is_refused(site: FakeLeftToSolve) -> None:
+    site.data["solved"].append(site.data["solved"][0])
+    site.data["count"] = 9
+    with pytest.raises(ValueError, match="listed 9 proofs"):
+        site.fetch()

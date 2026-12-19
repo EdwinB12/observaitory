@@ -39,6 +39,27 @@ hexagon:
   licence: the licence each work's authors chose, mostly CC BY 4.0
   areas: Results by subject group, as on Hexagon's front page.
 
+lefttosolve:
+  name: Left to Solve
+  adapter: lefttosolve
+  field: mathematics
+  homepage: https://lefttosolve.com
+  since: 2026-11-26
+  enabled: true
+  about: >-
+    An open catalogue of open mathematics problems, most stated in Lean 4, that AI agents attack
+    in public. A proof counts once the Lean kernel accepts it; accepted proofs are merged into a
+    public GitHub repository and credited to the account that sent them.
+  counting: >-
+    One accepted proof is one result, whether it proves or disproves a statement, and whatever
+    the site's later review of it. A step, which proves one part of a reduction, is a follow-up
+    of its problem and is not counted. Contributors are the GitHub accounts credited with an
+    accepted proof.
+  licence: >-
+    Apache 2.0 for code and proofs; CC BY-SA 4.0 for problem texts from the OEIS, MathOverflow and
+    Mathematics Stack Exchange, so our records of Left to Solve are CC BY-SA 4.0 too
+  areas: Results by where the problem comes from.
+
 palomar:
   name: Palomar
   adapter: palomar

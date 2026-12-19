@@ -1,0 +1,209 @@
+---
+import "katex/dist/katex.min.css";
+import Notice from "../components/Notice.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page
+  title="Search: observAItory"
+  description="Search the contributions to AI-assisted research platforms by title, identifier, source, field and date."
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <h1>Search</h1>
+    <p class="lede">Every contribution on the sources we follow, by words of its title, its field or the AI it names, or by an identifier such as an OEIS number, an Erdős problem, a DOI or an arXiv id.</p>
+  </div>
+
+  <div class="read">
+    <form role="search" id="search" autocomplete="off">
+      <label class="eyebrow" for="q">Words or identifier</label>
+      <input id="q" name="q" type="search" placeholder="erdos sum-free, A393858, 10.5281/zenodo…" disabled />
+      <div class="filters">
+        <label>Source <select id="source" disabled><option value="">All sources</option></select></label>
+        <label>Field <select id="field" disabled><option value="">All fields</option></select></label>
+        <label>From <input id="from" type="date" disabled /></label>
+        <label>To <input id="to" type="date" disabled /></label>
+        <label class="check"><input id="several" type="checkbox" disabled /> On several sources</label>
+      </div>
+    </form>
+    <p id="status" class="status" aria-live="polite">Loading the search…</p>
+    <ul id="results" class="results"></ul>
+    <button id="more" class="more" type="button" hidden>Show more</button>
+    <p class="note">
+      Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Results are newest
+      first; a follow-up whose result also matches is counted under it. Each title links to its page on the source, where
+      its authors are named.
+    </p>
+  </div>
+</Page>
+
+<script>
+  import { SearchIndex, type Filters, type Hits } from "../lib/search";
+  import { formatCount, formatDate, plural } from "../lib/overview";
+
+  const PAGE = 25;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const q = $<HTMLInputElement>("q");
+  const source = $<HTMLSelectElement>("source");
+  const field = $<HTMLSelectElement>("field");
+  const from = $<HTMLInputElement>("from");
+  const to = $<HTMLInputElement>("to");
+  const several = $<HTMLInputElement>("several");
+  const status = $("status");
+  const results = $<HTMLUListElement>("results");
+  const more = $<HTMLButtonElement>("more");
+
+  const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+  let render: (title: string) => string = escape;
+  /** KaTeX is fetched only once a title with TeX is shown. */
+  async function titleHtml(title: string): Promise<string> {
+    if (render === escape && /\$/.test(title)) render = (await import("../lib/math")).renderTitle;
+    return render(title);
+  }
+
+  function readHash(): void {
+    const params = new URLSearchParams(location.hash.slice(1));
+    q.value = params.get("q") ?? "";
+    source.value = params.get("source") ?? "";
+    field.value = params.get("field") ?? "";
+    from.value = params.get("from") ?? "";
+    to.value = params.get("to") ?? "";
+    several.checked = params.get("several") === "1";
+  }
+
+  function filters(): Filters {
+    return { source: source.value, field: field.value, from: from.value, to: to.value, several: several.checked };
+  }
+
+  function writeHash(): void {
+    const params = new URLSearchParams();
+    const values: [string, string][] = [
+      ["q", q.value.trim()], ["source", source.value], ["field", field.value],
+      ["from", from.value], ["to", to.value], ["several", several.checked ? "1" : ""],
+    ];
+    for (const [key, value] of values) if (value) params.set(key, value);
+    const hash = params.toString();
+    history.replaceState(null, "", hash ? `#${hash}` : location.pathname);
+  }
+
+  let index: SearchIndex | null = null;
+  let hits: Hits | null = null;
+  let shown = 0;
+  let run = 0;
+
+  async function showMore(): Promise<void> {
+    if (!index || !hits) return;
+    const mine = run;
+    const ids = hits.ids.slice(shown, shown + PAGE);
+    const rows = await index.rows(ids);
+    if (mine !== run) return;
+    for (const id of ids) {
+      const [title, url, day, others] = rows.get(id)!;
+      const info = [
+        `<span>${escape(index.sourceName(id))}</span>`,
+        `<span>${escape(index.fieldName(id))}</span>`,
+        `<time datetime="${day}">${formatDate(day)}</time>`,
+      ];
+      if (index.isFollowUp(id)) info.push("<span>Follow-up</span>");
+      const folded = hits.folded.get(id);
+      if (folded) info.push(`<span>and ${plural(folded, "follow-up")}</span>`);
+      if (others.length) {
+        const names = others.map((n) => index.meta.sources[n].name).join(", ");
+        info.push(`<span class="also">Also on ${escape(names)}</span>`);
+      }
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="${escape(url)}">${await titleHtml(title)}</a><span class="info">${info.join("")}</span>`;
+      results.append(li);
+    }
+    shown += ids.length;
+    more.hidden = shown >= hits.ids.length;
+  }
+
+  async function update(): Promise<void> {
+    if (!index) return;
+    writeHash();
+    const mine = ++run;
+    const f = filters();
+    const query = q.value.trim();
+    const filtered = Boolean(f.source || f.field || f.from || f.to || f.several);
+    if (!query && !filtered) {
+      hits = null;
+      results.replaceChildren();
+      more.hidden = true;
+      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "source")}, up to ${formatDate(index.meta.until)}.`;
+      return;
+    }
+    status.textContent = "Searching…";
+    const found = await index.search(query, f);
+    if (mine !== run) return;
+    hits = found;
+    shown = 0;
+    results.replaceChildren();
+    const what = found.identifier ? ` with the identifier ${found.identifier}` : query ? ` for “${query}”` : "";
+    const folded = [...found.folded.values()].reduce((a, b) => a + b, 0);
+    status.textContent =
+      found.ids.length === 0
+        ? `No contributions${what}${filtered ? " with these filters" : ""}.`
+        : `${formatCount(found.ids.length)} ${found.ids.length === 1 ? "contribution" : "contributions"}${what}` +
+          (folded ? `, and ${plural(folded, "follow-up")} under them` : "") + ".";
+    await showMore();
+  }
+
+  async function main(): Promise<void> {
+  index = await SearchIndex.open();
+  if (!index) {
+    status.textContent =
+      "Search needs real records: its files are built from them by the pipeline (python -m pipeline.search), and there are none here.";
+  } else {
+    for (const s of index.meta.sources) source.add(new Option(s.name, s.key));
+    for (const f of index.meta.fields) field.add(new Option(f.name, f.key));
+    for (const control of [q, source, field, from, to, several]) control.disabled = false;
+    readHash();
+    let timer = 0;
+    q.addEventListener("input", () => (clearTimeout(timer), (timer = window.setTimeout(update, 200))));
+    for (const control of [source, field, from, to, several]) control.addEventListener("change", update);
+    $("search").addEventListener("submit", (event) => (event.preventDefault(), update()));
+    more.addEventListener("click", () => showMore());
+    window.addEventListener("hashchange", () => (readHash(), update()));
+    await update();
+    if (!q.value) q.focus();
+  }
+  }
+  main();
+</script>
+
+<style>
+  .head { padding-block: clamp(2rem, 5vh, 3rem) 2rem; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }
+  form { display: grid; gap: 8px; }
+  input, select {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; min-width: 0;
+  }
+  #q { font-family: var(--f-body); font-size: 1.15rem; padding: 10px 12px; border-color: var(--ink); }
+  input[type="date"] { color-scheme: dark; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 6px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
+  .filters label { display: flex; align-items: center; gap: 8px; }
+  .filters select, .filters input { font-family: var(--f-ui); font-size: 0.95rem; padding: 4px 8px; }
+  .check input { accent-color: var(--gold); }
+  .status { margin-top: 28px; font-family: var(--f-ui); color: var(--ink); }
+  .results { margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
+  .results:empty { border-top: 0; }
+  .results :global(li) { padding: 12px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; overflow-wrap: anywhere; }
+  .results :global(a) { color: var(--text); }
+  .results :global(.katex) { font-size: 1.05em; }
+  .results :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .results :global(.also) { color: var(--gold); }
+  .more {
+    margin-top: 18px; font-family: var(--f-ui); font-size: 1rem; color: var(--ink); background: none;
+    border: 1px solid var(--rule); border-radius: 4px; padding: 6px 14px; cursor: pointer;
+  }
+  .more:hover { border-color: var(--ink); }
+  .note { margin-top: 2.5rem; font-size: 0.95rem; color: var(--muted); }
+  @media (max-width: 760px) {
+    .filters label { flex: 1 1 40%; }
+    .filters select, .filters input { flex: 1; }
+  }
+</style>

@@ -11,3 +11,5 @@ dist/
 .ruff_cache/
 .astro/
 local-data/
+# Search files, built from the records before each site build (spec.md §9).
+site/public/data/

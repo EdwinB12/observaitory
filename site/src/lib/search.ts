@@ -1,0 +1,223 @@
+/**
+ * Search over the split index written by `pipeline/search.py` (spec.md §9). Runs in the browser:
+ * a query fetches only the files for its words, then the records it shows.
+ * Words are read with the same rules as the pipeline; its stop words and letters come in meta.json.
+ */
+
+export interface Meta {
+  count: number;
+  until: string;
+  chunk: number;
+  keyFiles: number;
+  sources: { key: string; name: string }[];
+  fields: { key: string; name: string }[];
+  namespaces: string[];
+  split: Record<string, string[]>;
+  stopWords: string[];
+  letters: Record<string, string>;
+}
+
+interface Facets {
+  source: string;
+  field: string;
+  kind: string;
+  several: string;
+  foldUnder: Record<string, number>;
+  days: [string, number][];
+}
+
+/** Title, link, day published, and the other sources with the same work or problem. */
+export type Row = [string, string, string, number[]];
+
+export interface Filters {
+  source?: string;
+  field?: string;
+  from?: string;
+  to?: string;
+  several?: boolean;
+}
+
+export interface Hits {
+  /** Records to list, newest first. */
+  ids: number[];
+  /** For a listed result: how many of its follow-ups also match. */
+  folded: Map<number, number>;
+  /** The query was an identifier, looked up as such. */
+  identifier: string | null;
+}
+
+const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+/** Ids from a list of gaps, as written by the pipeline. */
+function undelta(deltas: number[]): number[] {
+  let last = 0;
+  return deltas.map((d) => (last += d));
+}
+
+function intersect(a: number[], b: number[]): number[] {
+  const out: number[] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] === b[j]) (out.push(a[i]), i++, j++);
+    else if (a[i] < b[j]) i++;
+    else j++;
+  }
+  return out;
+}
+
+/** FNV-1a over code points, as `key_file` in the pipeline. */
+function keyFile(key: string, files: number): string {
+  let value = 0x811c9dc5;
+  for (const char of key) value = Math.imul(value ^ char.codePointAt(0)!, 0x01000193) >>> 0;
+  return (value % files).toString(16).padStart(2, "0");
+}
+
+function fileName(prefix: string): string {
+  return [...prefix].map((c) => (/^[a-z0-9]$/i.test(c) ? c : `~${c.codePointAt(0)!.toString(16)}`)).join("");
+}
+
+export class SearchIndex {
+  private files = new Map<string, Promise<any>>();
+  private stop: Set<string>;
+
+  private constructor(
+    private base: string,
+    readonly meta: Meta,
+    private facets: Facets,
+  ) {
+    this.stop = new Set(meta.stopWords);
+  }
+
+  /** The index, or null when no search files were built (example data). */
+  static async open(base = "/data/search/"): Promise<SearchIndex | null> {
+    const get = async (path: string) => {
+      const response = await fetch(base + path);
+      return response.ok ? response.json() : null;
+    };
+    const [meta, facets] = await Promise.all([get("meta.json"), get("facets.json")]);
+    return meta && facets ? new SearchIndex(base, meta, facets) : null;
+  }
+
+  private file(path: string): Promise<any> {
+    if (!this.files.has(path)) {
+      this.files.set(
+        path,
+        fetch(this.base + path).then((r) => (r.ok ? r.json() : {})),
+      );
+    }
+    return this.files.get(path)!;
+  }
+
+  fold(text: string): string {
+    const plain = text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
+    return [...plain].map((c) => this.meta.letters[c] ?? c).join("");
+  }
+
+  words(text: string): string[] {
+    const found = this.fold(text).match(/[\p{L}\p{N}]+/gu) ?? [];
+    return [...new Set(found.filter((w) => w.length > 1 && !this.stop.has(w)))];
+  }
+
+  /** The canonical key of a query that is an identifier (spec.md §6.1), or null. */
+  identifier(query: string): string | null {
+    const q = query.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
+    let m: RegExpMatchArray | null;
+    if ((m = q.match(/^(?:oeis[:\s]*)?a(\d{6})$/i))) return `oeis:a${m[1]}`;
+    if ((m = q.match(/^erd[oő]s(?:\s*problems?)?\s*[:#]?\s*(\d+)$/i))) return `erdos:${Number(m[1])}`;
+    if ((m = q.match(/^(?:doi[:\s]*)?(10\.\d{4,9}\/\S+)$/i))) return `doi:${m[1].toLowerCase()}`;
+    if ((m = q.match(/^(?:arxiv[:\s]*)?(\d{4}\.\d{4,5})(?:v\d+)?$/i))) return `arxiv:${m[1]}`;
+    if ((m = q.match(/^([a-z]+):(\S+)$/i)) && this.meta.namespaces.includes(m[1].toLowerCase())) {
+      return `${m[1].toLowerCase()}:${m[2].toLowerCase()}`;
+    }
+    return null;
+  }
+
+  /** Every record with a word starting with `word`. */
+  private async withWord(word: string): Promise<number[]> {
+    const prefix = word.slice(0, 2);
+    const split = this.meta.split[prefix];
+    const parts = !split
+      ? [prefix]
+      : word.length > 2
+        ? split.includes(word[2]) ? [word.slice(0, 3)] : []
+        : [prefix, ...split.map((c) => prefix + c)];
+    const groups = await Promise.all(parts.map((p) => this.file(`words/${fileName(p)}.json`)));
+    const ids = new Set<number>();
+    for (const group of groups) {
+      for (const [w, deltas] of Object.entries(group as Record<string, number[]>)) {
+        if (w.startsWith(word)) for (const id of undelta(deltas)) ids.add(id);
+      }
+    }
+    return [...ids].sort((a, b) => a - b);
+  }
+
+  private async withKey(key: string): Promise<number[]> {
+    const group = await this.file(`keys/${keyFile(key, this.meta.keyFiles)}.json`);
+    return group[key] ? undelta(group[key]) : [];
+  }
+
+  /** The id range of records published from `from` to `to`, both days included. */
+  private range(from?: string, to?: string): [number, number] {
+    let lo = 0;
+    let hi = this.meta.count;
+    if (to) lo = this.facets.days.find(([day]) => day <= to)?.[1] ?? this.meta.count;
+    if (from) hi = this.facets.days.find(([day]) => day < from)?.[1] ?? this.meta.count;
+    return [lo, hi];
+  }
+
+  private keep(id: number, f: Filters): boolean {
+    const { source, field, several, kind } = this.facets;
+    if (f.source && source[id] !== DIGITS[this.meta.sources.findIndex((s) => s.key === f.source)]) return false;
+    if (f.field && field[id] !== DIGITS[this.meta.fields.findIndex((s) => s.key === f.field)]) return false;
+    if (f.several && several[id] !== "1") return false;
+    return kind[id] !== undefined;
+  }
+
+  /** The records for a query and filters, newest first, with follow-ups folded. */
+  async search(query: string, filters: Filters = {}): Promise<Hits> {
+    const identifier = this.identifier(query);
+    let ids: number[] | null = null;
+    if (identifier) ids = await this.withKey(identifier);
+    else {
+      for (const list of await Promise.all(this.words(query).map((w) => this.withWord(w)))) {
+        ids = ids === null ? list : intersect(ids, list);
+      }
+    }
+    const [lo, hi] = this.range(filters.from, filters.to);
+    if (ids === null) ids = Array.from({ length: Math.max(0, hi - lo) }, (_, i) => lo + i);
+    ids = ids.filter((id) => id >= lo && id < hi && this.keep(id, filters));
+    // A follow-up whose result is also listed is counted under it (spec.md §9).
+    const listed = new Set(ids);
+    const folded = new Map<number, number>();
+    ids = ids.filter((id) => {
+      const top = this.facets.foldUnder[id];
+      if (top === undefined || !listed.has(top)) return true;
+      folded.set(top, (folded.get(top) ?? 0) + 1);
+      return false;
+    });
+    return { ids, folded, identifier };
+  }
+
+  isFollowUp(id: number): boolean {
+    return this.facets.kind[id] === "f";
+  }
+
+  sourceName(id: number): string {
+    return this.meta.sources[DIGITS.indexOf(this.facets.source[id])].name;
+  }
+
+  fieldName(id: number): string {
+    return this.meta.fields[DIGITS.indexOf(this.facets.field[id])].name;
+  }
+
+  /** The shown fields of some records. */
+  async rows(ids: number[]): Promise<Map<number, Row>> {
+    const chunks = [...new Set(ids.map((id) => Math.floor(id / this.meta.chunk)))];
+    const loaded = await Promise.all(chunks.map((n) => this.file(`records/${n}.json`)));
+    const rows = new Map<number, Row>();
+    for (const id of ids) {
+      const chunk = loaded[chunks.indexOf(Math.floor(id / this.meta.chunk))] as Row[];
+      rows.set(id, chunk[id % this.meta.chunk]);
+    }
+    return rows;
+  }
+}

@@ -28,8 +28,9 @@ TIMESTAMPS = "findings/_timestamps.json"
 DOWNLOADS_AT_ONCE = 6
 # The lines that credit the people and the AI behind a finding.
 CREDITS = ("discoverer", "found_by", "measured_by")
-# What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit.
-READ = "ai2"
+# What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit,
+# "ai3" its Agent-Model, Agent-Platform and Authored-by trailers.
+READ = "ai3"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",

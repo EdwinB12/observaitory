@@ -62,7 +62,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
         {largest.length < data.sources.length
           ? `The ${largest.length} largest of ${data.sources.length} sources, by number of contributions.`
           : "All sources, by number of contributions."}{" "}
-        What counts as a contribution differs between sources.{" "}
+        Contributions vary in size between sources.{" "}
         <a href="/sources/">See all sources →</a>
       </p>
     )}

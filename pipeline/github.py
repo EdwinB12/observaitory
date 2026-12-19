@@ -15,7 +15,8 @@ API = "https://api.github.com"
 SITE = "https://github.com"
 # Trailer lines that credit someone or something with a commit.
 _TRAILER = re.compile(
-    r"^[^\w\n]*(co-authored-by|assisted-by|generated[- ]by|generated with|made with)\b.*$",
+    r"^[^\w\n]*(co-authored-by|authored-by|assisted-by|agent-model|agent-platform|generated[- ]by|"
+    r"generated with|made with)\b.*$",
     re.I | re.M,
 )
 # Links and e-mail addresses in trailers name no AI, and some name people.

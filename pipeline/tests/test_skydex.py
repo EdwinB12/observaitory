@@ -301,3 +301,15 @@ def test_trailers_are_read_from_the_oldest_adding_commit() -> None:
     assert added["findings/fashi-zoa-465-galaxies.md"].startswith("Co-Authored-By: Claude Opus 5.5")
     assert added["findings/gaia-blackout-420.md"] == ""
     assert "Generated with" in added["findings/gaia-dr4-4046550789993469056.md"]
+
+
+def test_agent_trailers_are_read() -> None:
+    log = (
+        "\x00Add [left out]\n\nAgent-Model: gpt-6.3-astra\nAgent-Platform: Codex App\n"
+        "Agent-Billing: subscription\n\x01\n\nfindings/a.md\n"
+        "\x00Add [left out]\n\nAuthored-by: agy (Antigravity)\n\x01\n\nfindings/b.md\n"
+    )
+    added = read_added(log)
+    assert skydex._declared_ai({}, added["findings/a.md"]) == ["gpt-6.3-astra", "Codex"]
+    assert skydex._declared_ai({}, added["findings/b.md"]) == ["Antigravity"]
+    assert "Billing" not in added["findings/a.md"]

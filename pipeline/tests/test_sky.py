@@ -127,6 +127,8 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert (name, ra, dec, results) == ("TIC 1", 10.0, 20.0, 2)
     # The follow-up is listed with its result's object, and does not add to its size.
     assert [titles[i] for i in rows] == ["audit", "again", "star"]
+    # Each row ends with the row of the result it follows up, or -1.
+    assert [row[4] for row in sky["rows"]] == [3, -1, -1, -1]
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
     assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2], [2.0, 2.0, 2]]

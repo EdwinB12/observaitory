@@ -4,11 +4,13 @@ from pathlib import Path
 
 import pytest
 
+from pipeline import ai_models
 from pipeline.build import (
     across_sources,
     build,
     contributors_on,
     daily_totals,
+    declared_ai,
     events_for,
     load_events,
     overview,
@@ -243,3 +245,30 @@ def test_front_page_lists_the_latest_problems_on_two_sources() -> None:
         "sources": ["Left to Solve", "aiXiv"],
         "first": {"source": "Left to Solve", "date": "2026-01-01"},
     }
+
+
+def test_declared_ai_counts_models_and_tools_per_contribution() -> None:
+    catalogue = ai_models.load()
+    records = [
+        record("a", ai_models=["claude-opus-5-5", "claude-code"]),
+        record("b", ai_models=["gpt-6.2-sol", "codex", "claude-opus-5-5"]),
+        record("c", ai_models=["Other AI"]),
+        record("d", ai_models=["AI, not named"]),
+        record("e"),
+    ]
+    found = declared_ai(records, catalogue)
+    assert found == {
+        "total": 5,
+        "models": [
+            {"name": "Claude Opus 5.5", "company": "Anthropic", "count": 2},
+            {"name": "GPT-6.2 Sol", "company": "OpenAI", "count": 1},
+        ],
+        "tools": [
+            {"name": "Claude Code", "company": "Anthropic", "count": 1},
+            {"name": "Codex", "company": "OpenAI", "count": 1},
+        ],
+        "other": 1,
+        "noModel": 2,
+        "noTool": 3,
+    }
+    assert declared_ai([record("e")], catalogue) is None

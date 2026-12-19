@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from pipeline import crossmatch
+from pipeline import ai_models, crossmatch
 from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.store import load_contributors, load_runs, load_state
@@ -34,6 +34,7 @@ def _day(time: datetime) -> date:
 
 
 COUNTED = ("result", "follow_up")
+AI_MODELS = ai_models.CATALOGUE_FILE
 
 
 def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
@@ -224,6 +225,7 @@ def source_page(
     run: datetime,
     events: Iterable[Mapping[str, str]] = (),
     across: Mapping[str, Any] | None = None,
+    catalogue: ai_models.Catalogue | None = None,
 ) -> dict[str, Any] | None:
     """Return the data of one source's page, or None if nothing was published by `end`."""
     published = [_published(r) for r in records if r.kind in COUNTED]
@@ -279,6 +281,11 @@ def source_page(
             ).most_common()
         ],
         **({"acrossSources": dict(across)} if across else {}),
+        **(
+            {"declaredAi": ai}
+            if catalogue and (ai := declared_ai(results + follow_ups, catalogue))
+            else {}
+        ),
         "latest": [
             {
                 "title": r.title,
@@ -288,6 +295,42 @@ def source_page(
             }
             for r in latest[: -LATEST - 1 : -1]
         ],
+    }
+
+
+def declared_ai(records: Iterable[Record], catalogue: ai_models.Catalogue) -> dict[str, Any] | None:
+    """Contributions by the models and tools they name (spec §7.1), or None if none names any.
+
+    A contribution naming two counts for each. One naming an AI the list does not know counts as
+    "Other" among the models."""
+    models: Counter[tuple[str, str]] = Counter()
+    tools: Counter[tuple[str, str]] = Counter()
+    no_model = no_tool = other = total = 0
+    for record in records:
+        total += 1
+        found = ai_models.classify(catalogue, record.ai_models or [])
+        kinds = {n.kind for n in found.names}
+        models.update((n.name, n.company) for n in found.names if n.kind == "model")
+        tools.update((n.name, n.company) for n in found.names if n.kind == "tool")
+        other += found.unknown
+        no_model += "model" not in kinds and not found.unknown
+        no_tool += "tool" not in kinds
+    if not models and not tools and not other:
+        return None
+
+    def bars(counts: Counter[tuple[str, str]]) -> list[dict[str, Any]]:
+        return [
+            {"name": name, "company": company, "count": count}
+            for (name, company), count in sorted(counts.items(), key=lambda i: (-i[1], i[0]))
+        ]
+
+    return {
+        "total": total,
+        "models": bars(models),
+        "tools": bars(tools),
+        "other": other,
+        "noModel": no_model,
+        "noTool": no_tool,
     }
 
 
@@ -312,9 +355,12 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     fetched = max(runs.values())
     if data := overview(sources, states, end, contributors, events, fetched, entities):
         _write(root / "aggregates" / "overview.json", data)
+    catalogue = ai_models.load(AI_MODELS) if AI_MODELS.exists() else None
     for key, records in states.items():
         across = across_sources(key, sources, entities)
-        page = source_page(sources[key], records, contributors[key], end, runs[key], events, across)
+        page = source_page(
+            sources[key], records, contributors[key], end, runs[key], events, across, catalogue
+        )
         if page:
             _write(root / "aggregates" / "sources" / f"{key}.json", page)
     registry = root / "registry" / "entities.parquet"

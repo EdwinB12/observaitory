@@ -60,6 +60,25 @@ lefttosolve:
     Mathematics Stack Exchange, so our records of Left to Solve are CC BY-SA 4.0 too
   areas: Results by where the problem comes from.
 
+openaimath:
+  name: openai/math
+  adapter: openaimath
+  field: mathematics
+  homepage: https://github.com/openai/math
+  repo: openai/math
+  since: 2026-10-06
+  enabled: true
+  about: >-
+    A collection of mathematics manuscripts written by an unreleased internal OpenAI model, which
+    was posed open research problems. The repository presents them as raw research data rather
+    than finished papers. Some results come with Lean formalizations.
+  counting: >-
+    One manuscript is one result, whatever its number of versions; the repository groups them into
+    families of related papers. Manuscripts that leave the list are no longer counted. No
+    contributors are counted, as every manuscript comes from one lab.
+  licence: Apache 2.0
+  areas: Results by subject, as the repository sorts its families.
+
 palomar:
   name: Palomar
   adapter: palomar

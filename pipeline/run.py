@@ -11,7 +11,7 @@ import httpx
 from pipeline.build import build
 from pipeline.config import SOURCES_FILE, ConfigError, Source, load_sources
 from pipeline.http import new_client
-from pipeline.sources import hexagon, lefttosolve, palomar, skydex
+from pipeline.sources import hexagon, lefttosolve, openaimath, palomar, skydex
 from pipeline.sources.base import Adapter
 from pipeline.store import (
     find_changes,
@@ -26,6 +26,7 @@ REPOSITORY = SOURCES_FILE.parent
 ADAPTERS: dict[str, Adapter] = {
     "hexagon": hexagon,
     "lefttosolve": lefttosolve,
+    "openaimath": openaimath,
     "palomar": palomar,
     "skydex": skydex,
 }

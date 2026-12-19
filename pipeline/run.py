@@ -1,6 +1,7 @@
 """Command line entry point: `python -m pipeline.run --all` or `--source <key>`."""
 
 import argparse
+import json
 import sys
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
@@ -44,10 +45,15 @@ ADAPTERS: dict[str, Adapter] = {
 }
 
 
+def findings(root: Path, key: str) -> int:
+    """The number of findings in a source's total now (spec §5.1)."""
+    return sum(r.kind == "result" and r.status == "active" for r in load_state(root, key).values())
+
+
 def update(
     source: Source, adapter: Adapter, root: Path, client: httpx.Client, now: datetime
-) -> None:
-    """Fetch what changed at one source and store it."""
+) -> int:
+    """Fetch what changed at one source and store it. Returns the number of records changed."""
     state = load_state(root, source.key)
     listing = adapter.fetch(source, known_fingerprints(state), client, now)
     records = [record for raw in listing.changed for record in adapter.to_records(source, raw)]
@@ -70,6 +76,7 @@ def update(
         f"{follow_ups} follow-ups. {len(changes)} records changed"
         + (f", saved in {path}." if path else ".")
     )
+    return len(changes)
 
 
 def main(
@@ -87,6 +94,12 @@ def main(
         "--local",
         action="store_true",
         help="test run: write to local-data/, which git ignores, instead of data/",
+    )
+    parser.add_argument(
+        "--summary",
+        metavar="PATH",
+        type=Path,
+        help="also write each source's status and number of findings before and after, as JSON",
     )
     args = parser.parse_args(argv)
 
@@ -112,17 +125,24 @@ def main(
     root = repository / ("local-data" if args.local else "data")
     now = datetime.now(UTC).replace(microsecond=0)
     failed = False
+    summary: dict[str, dict[str, object]] = {}
     with new_client() as client:
         for source in selected:
+            before = findings(root, source.key)
+            entry: dict[str, object] = {"name": source.name, "before": before, "error": None}
             # One failing source must not stop the others, but the run still reports it.
             try:
                 if source.adapter not in adapters:
                     raise RuntimeError(f"no adapter '{source.adapter}' yet")
-                update(source, adapters[source.adapter], root, client, now)
+                entry["changed"] = update(source, adapters[source.adapter], root, client, now)
             except Exception as error:
                 print(f"error: {source.key}: {error}", file=sys.stderr)
+                entry |= {"error": str(error), "changed": 0}
                 failed = True
+            summary[source.key] = entry | {"after": findings(root, source.key)}
     build(root, sources)
+    if args.summary is not None:
+        args.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return 1 if failed else 0
 
 

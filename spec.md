@@ -267,15 +267,19 @@ Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHi
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch → aggregate → commit to branch `data/<date>` → open PR |
+| `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (once it exists, §6) → aggregate → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
 | `deploy.yml` (on hold, see §12.1) | push to `main` | build Astro site → deploy to GitHub Pages |
-| `ci.yml` | every PR | ruff, pytest, schema checks on any new snapshot, `npm run build` |
+| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm run build` |
 
 Rules:
 - Every change reaches `main` through a PR, including data. `main` is protected.
 - Data PRs (`data/<date>`) auto-merge once `ci.yml` passes, unless a source's record count dropped by more than 10%; then the PR stays open for manual review. All other PRs are merged by the maintainer.
-- A failing source does not block the others; the PR body lists per-source status and record-count changes, and flags drops over 10% for review.
+- A failing source does not block the others; the PR body lists per-source status and record-count changes, and flags drops over 10% for review. The count compared is the number of findings in the total (§5.1), before and after the run.
+- While a data PR is still open, the next run does nothing, so held data is reviewed before more is added on top of it.
+- A pull request opened with `GITHUB_TOKEN` does not start other workflows, so `update.yml` starts `ci.yml` on the data branch itself. The `CI` check then belongs to the branch's last commit, as for any other PR.
+- The first run takes every source's full list, so it is the first official snapshot.
+- Repository settings this needs, set by the maintainer: `main` protected by a rule that requires the `CI` check; auto-merge allowed; GitHub Actions allowed to create pull requests.
 - Everything is downloaded once; after that, only what changed. Where the source lists all its records with a fingerprint (e.g. git file hashes), comparing that list daily catches edits, withdrawals and removals. Otherwise, fetch what is new since the last successful run, with a regular full check.
 - Secrets: only `GITHUB_TOKEN` (and a separate token for search if rate limits require). No other credentials in v1.
 

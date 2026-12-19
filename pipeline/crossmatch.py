@@ -197,6 +197,12 @@ def _when(record: Record) -> datetime:
     return record.published_at or record.fetched_at
 
 
+def posted(record: Record) -> tuple[datetime, str]:
+    """The order of posting, first on record first (spec §6.3): by full time, not by day, and by
+    record id when two times are equal. Everything that says which posting was first uses it."""
+    return _when(record), record.record_id
+
+
 def _label(kind: Role, key: str, first: Record) -> str:
     if kind == "work":
         return first.title
@@ -237,7 +243,7 @@ def _rule(kind: Role, record: Record, shared: set[str], forced: set[str]) -> str
 def _entity(
     kind: Role, key: str, aliases: set[str], members: list[Record], forced: set[str] = frozenset()
 ) -> Entity:
-    members = sorted(members, key=lambda r: (_when(r), r.record_id))
+    members = sorted(members, key=posted)
     first = members[0]
     shared = {key, *aliases}
     return Entity(

@@ -232,14 +232,13 @@ def files(
         r for r in records if r.status == "active" and r.field == FIELD and _published(r) <= end
     ]
     by_id = {r.record_id: r for r in docs}
-    order = lambda r: (_published(r), r.record_id)  # noqa: E731
 
     # Postings of the same work are listed once, under the first (spec §9); a copy may give the
     # position the first lacks.
     first_of: dict[str, str] = {}
     copies: dict[str, list[Record]] = {}
     for entity in entities:
-        members = sorted((by_id[i] for i in entity.record_ids if i in by_id), key=order)
+        members = sorted((by_id[i] for i in entity.record_ids if i in by_id), key=crossmatch.posted)
         if entity.kind == "work" and len(members) > 1:
             copies[members[0].record_id] = members[1:]
             first_of.update({r.record_id: members[0].record_id for r in members})
@@ -269,7 +268,7 @@ def files(
     row_of: dict[str, int] = {}
     total = 0
     categories: list[str] = []
-    for record in sorted(docs, key=order, reverse=True):
+    for record in sorted(docs, key=crossmatch.posted, reverse=True):
         root = top(record)
         if record.record_id in first_of and first_of[record.record_id] != record.record_id:
             continue  # a copy: listed under the first posting

@@ -132,3 +132,18 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
     assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2], [2.0, 2.0, 2]]
+
+
+def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> None:
+    records = [
+        at("skydex", "star", position=[10.0, 20.0], published_at=utc(3, 9)),
+        at(
+            "example",
+            "copy",
+            identifiers=["original: https://skydex.org/star"],
+            published_at=utc(3, 18),
+        ),  # fmt: skip
+    ]
+    entities = crossmatch.match(records)
+    sky = files(sources(tmp_path, SKYDEX + SOURCES), records, entities, utc(20).date())["sky.json"]
+    assert [row[0] for row in sky["rows"]] == ["star"]

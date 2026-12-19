@@ -50,7 +50,7 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 
 | Source | Field | A record is | Planned access | History | Notes |
 |---|---|---|---|---|---|
-| **Hexagon** (hexagonmath.org) | Mathematics, TCS | A paper version | Read API ⚠︎ | `published_at` per version ⚠︎ | Opened 2026-09-28. |
+| **Hexagon** (hexagonmath.org) | Mathematics, TCS | A work (versions are revisions and count once) | Read API `/api/v1/works`, listed in full daily | First publication time of each work | Checked: `docs/sources/hexagon.md`. Opened 2026-09-28; first work 2026-09-01. |
 | **Left to Solve** (lefttosolve.com) | Mathematics | An open problem listed as solved | GitHub issues in `lefttosolve2/open-math-agents` ⚠︎, or site API if one exists | Issue timestamps | ~60k problems, ~2.6k+ solved; 90% OEIS. Issue numbers above 300,000 ⚠︎, which matters for rate limits (see §12). Launched 2026-11-26. |
 | **Skydex** (skydex.org) | Astronomy | A finding (one file; a batch counts once) | Files in `macrogrants/skydex` | Publication timestamps kept by Skydex | Checked: `docs/sources/skydex.md`. First finding 2026-12-09. |
 | **openai/math** | Mathematics | A manuscript (grouped into families) | Repository files + formalization catalog | Commit history | ~721 manuscripts, ~373 families ⚠︎. |
@@ -293,18 +293,19 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Labels | **No verification or status labels**, neither ours nor the sources'. They could hurt feelings and cannot be compared between fields. |
 | Names | **No authors' names are stored**; credit is given by linking to the source. |
 | Q7 | **Store only what changed each day**, not a full copy (§5.4). |
+| Q1 | **Hexagon has an open read API** (`/api/v1/works`), allowed by its robots.txt, with no documented rate limit. We send one request per second. |
+| Hexagon | **A work counts once**; later versions are revisions. Works published before the opening on 2026-09-28 count. Contributors are counted by submitting account, not stored. The source's field is Mathematics; each work's subject is its area. |
 | Q9 | **Front-page highlights are chosen per source by the maintainer.** Skydex shows its number of contributors. The source's start date is not shown. |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 
 ### 12.2 Open
 | # | Question | Why it matters |
 |---|---|---|
-| Q1 | Does Hexagon's read API exist as reported, and what are its terms and rate limits? | Core v1 source. |
 | Q2a | Does Left to Solve offer a dump or API? (Answered during its access check.) | Backfill cost and feasibility. |
-| Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? Settled for Skydex. | Comparable statistics. |
+| Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? Settled for Skydex and Hexagon. | Comparable statistics. |
 | Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? 97% list identifiers, but as free text that needs cleaning. | Astronomy crossmatching. |
-| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. | Legal. |
-| Q10 | Do we keep the AI models a source declares (`ai_models`), or is that a label too? Skydex has no such field. | Data model; later sources. |
+| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. Hexagon: not stated; we keep metadata only and can ask before going public. | Legal. |
+| Q10 | Do we keep the AI models a source declares (`ai_models`), or is that a label too? Skydex has no such field; Hexagon has one (`tools`), not stored for now. | Data model; later sources. |
 
 ## 13. Milestones
 

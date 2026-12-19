@@ -6,12 +6,15 @@
     "node": ">=24"
   },
   "scripts": {
+    "predev": "npm run search",
     "dev": "astro dev",
+    "predev:example": "npm run search -- --data example",
     "dev:example": "OBSERVAITORY_DATA=example astro dev",
+    "predev:local": "npm run search -- --data local",
     "dev:local": "OBSERVAITORY_DATA=local astro dev",
+    "prebuild": "npm run search",
     "build": "astro build",
     "search": "cd .. && uv run python -m pipeline.search",
-    "search:local": "cd .. && uv run python -m pipeline.search --local",
     "preview": "astro preview"
   },
   "dependencies": {

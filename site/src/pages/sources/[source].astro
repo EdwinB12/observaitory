@@ -52,6 +52,23 @@ const areasFigure = page.contributors.length > 0 ? 3 : 2;
 const across = page.acrossSources;
 const copies = (across?.copies ?? []).map((c, i) => (i === 0 ? `${formatCount(c.count)} of its contributions are also listed on ${c.source}` : `${formatCount(c.count)} on ${c.source}`));
 const copiesText = copies.length > 1 ? `${copies.slice(0, -1).join(", ")} and ${copies.at(-1)}.` : copies.length ? `${copies[0]}.` : "";
+// Declared AI (spec.md §7.1): the largest models and tools, the rest on one line.
+const AI_SHOWN = 12;
+const ai = page.declaredAi;
+const topBars = (bars: { name: string; company: string; count: number }[], what: string) =>
+  bars.length > AI_SHOWN
+    ? [
+        ...bars.slice(0, AI_SHOWN - 1),
+        { name: `${bars.length - AI_SHOWN + 1} other ${what}`, company: "", count: bars.slice(AI_SHOWN - 1).reduce((sum, b) => sum + b.count, 0) },
+      ]
+    : bars;
+const aiPanels = ai
+  ? [
+      { key: "models", title: "model", bars: topBars(ai.models, "models"), muted: [["Other", ai.other], ["Not stated", ai.noModel]] as [string, number][] },
+      { key: "tools", title: "tool", bars: topBars(ai.tools, "tools"), muted: [["Not stated", ai.noTool]] as [string, number][] },
+    ].filter((p) => p.bars.length > 0)
+  : [];
+const aiFigure = areasFigure + (page.subfields.length > 0 ? 1 : 0);
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
 
@@ -128,6 +145,44 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
       </div>
     </div>
   </section>
+
+  {ai && aiPanels.length > 0 && (
+    <section aria-labelledby="t-ai">
+      <div class="read">
+        <h2 id="t-ai">Declared AI</h2>
+        <p>
+          {formatCount(ai.stated)} of its {plural(ai.total, "contribution")} name the AI used. {ai.where}
+          {" "}These figures are for {page.name} alone: sources declare in different ways, so they are not compared.
+        </p>
+      </div>
+      <div class="plate pair">
+        {aiPanels.map((panel, i) => {
+          const largest = Math.max(...panel.bars.map((b) => b.count), ...panel.muted.map(([, n]) => n));
+          return (
+            <Figure number={aiFigure + i} example={example}>
+              <dl slot="content" class="areas ai">
+                {panel.bars.map(({ name, company, count }) => (
+                  <div>
+                    <dt>{name}{company && company !== name && <small>{company}</small>}</dt>
+                    <dd><i style={`width:${(count / largest) * 100}%`}></i><span>{formatCount(count)}</span></dd>
+                  </div>
+                ))}
+                {panel.muted.filter(([, n]) => n > 0).map(([name, count], j) => (
+                  <div class={j === 0 ? "none" : "none next"}>
+                    <dt>{name}</dt>
+                    <dd><i style={`width:${(count / largest) * 100}%`}></i><span>{formatCount(count)}</span></dd>
+                  </div>
+                ))}
+              </dl>
+              Contributions by the {panel.title} they name. One naming two counts for each.
+              {panel.key === "models" && ai.other > 0 && ` "Other": an AI our list does not know yet.`}
+              {panel.key === "models" ? ` "Not stated": no model named, though some name a tool.` : ` "Not stated": no tool named, though some name a model.`}
+            </Figure>
+          );
+        })}
+      </div>
+    </section>
+  )}
 
   {across && (copies.length > 0 || across.sharedProblems > 0) && (
     <section aria-labelledby="t-across">
@@ -211,6 +266,9 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   .areas .none { padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); }
   .areas .none i { background: var(--muted); }
   .areas span { font-variant-numeric: tabular-nums lining-nums; }
+  .areas.ai div { grid-template-columns: 11rem 1fr; }
+  .areas.ai .next { padding-top: 0; border-top: 0; }
+  .areas small { display: block; font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.02em; }
 
   .latest { margin: 24px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
   .latest li { padding: 12px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; overflow-wrap: anywhere; }
@@ -222,7 +280,8 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     #events a { grid-column: 2; }
     .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; }
     .facts dd { font-size: 1.6rem; }
-    .areas div { grid-template-columns: 8rem 1fr; }
+    .areas div, .areas.ai div { grid-template-columns: 8rem 1fr; }
+    .areas dd { padding-right: 2.6rem; }
     /* Stacked, the figure no longer matches the one beside it: only as tall as its bars. */
     .areas { min-height: 0; }
   }

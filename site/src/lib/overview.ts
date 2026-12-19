@@ -60,6 +60,20 @@ export interface SourcePage {
     sharedProblems: number;
     firstOnProblems: number;
   };
+  /** Contributions by the AI they declare, for this source only (spec.md §7.1). */
+  declaredAi?: {
+    total: number;
+    /** Contributions that name an AI, known to our list or not. */
+    stated: number;
+    models: { name: string; company: string; count: number }[];
+    tools: { name: string; company: string; count: number }[];
+    /** Contributions naming an AI that our list does not know. */
+    other: number;
+    noModel: number;
+    noTool: number;
+    /** Where the source declares it, for the caption. */
+    where?: string | null;
+  };
   latest: { title: string; url: string; date: string; followUps: number }[];
 }
 

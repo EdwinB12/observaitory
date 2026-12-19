@@ -69,8 +69,11 @@ export interface SourcePage {
     tools: { name: string; company: string; count: number }[];
     /** Contributions naming an AI that our list does not know. */
     other: number;
+    /** Contributions that say AI was used but name no model (or tool). */
     noModel: number;
     noTool: number;
+    /** Contributions that mention no AI. Missing in data built before it was added. */
+    noAi?: number;
     /** Where the source declares it, for the caption. */
     where?: string | null;
   };

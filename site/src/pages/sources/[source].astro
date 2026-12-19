@@ -48,6 +48,10 @@ const areas =
 const noCategory = page.withoutCategory ?? 0;
 const largestArea = Math.max(...areas.map((s) => s.count), noCategory);
 const areasFigure = page.contributors.length > 0 ? 3 : 2;
+// "3,885 … on Hexagon, 724 on openai/math and 97 on Palomar."
+const across = page.acrossSources;
+const copies = (across?.copies ?? []).map((c, i) => (i === 0 ? `${formatCount(c.count)} of its contributions are also listed on ${c.source}` : `${formatCount(c.count)} on ${c.source}`));
+const copiesText = copies.length > 1 ? `${copies.slice(0, -1).join(", ")} and ${copies.at(-1)}.` : copies.length ? `${copies[0]}.` : "";
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
 
@@ -125,6 +129,21 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     </div>
   </section>
 
+  {across && (copies.length > 0 || across.sharedProblems > 0) && (
+    <section aria-labelledby="t-across">
+      <div class="read across">
+        <h2 id="t-across">Across sources</h2>
+        {copies.length > 0 && <p>{copiesText} Each source counts its own listing.</p>}
+        {across.sharedProblems > 0 && (
+          <p>
+            Its contributions address {plural(across.sharedProblems, "problem")} that other tracked sources also address.
+            {" "}{page.name} was first on record for {formatCount(across.firstOnProblems)} of them.
+          </p>
+        )}
+      </div>
+    </section>
+  )}
+
   <section aria-labelledby="t-latest">
     <div class="read">
       <h2 id="t-latest">Latest contributions</h2>
@@ -159,6 +178,8 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
 <style>
   /* KaTeX sets maths at 1.21em; in a title it should match the words around it. */
   .latest :global(.katex) { font-size: 1.05em; }
+  .across h2 { margin-bottom: 14px; }
+  .across p + p { margin-top: 12px; }
   .head { padding-block: clamp(2rem, 5vh, 3rem) 2rem; }
   .meta { margin-bottom: 14px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
   h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }

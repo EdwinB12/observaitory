@@ -250,6 +250,9 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 ### 8.2 Design
 Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir) and the design system in `CLAUDE.md`: research-journal typography (Quattrocento, Newsreader, Alegreya, JetBrains Mono), dark navy background, numbered figures with captions, hairline rules, works at phone width. The site is dark only: the prototype's light theme was dropped (2026-12-19).
 
+### 8.2.1 Link previews
+Every page carries Open Graph and Twitter card tags (`og:title`, `og:description`, `og:url`, `og:image`, `twitter:card` = `summary_large_image`) and a canonical link, with absolute URLs on `https://observaitory.org`. Descriptions are written from the data, never by hand: a source page says e.g. "39,775 findings to 18 December 2026; +4,960 in 7 days."; the front page names the number of sources and the data date. Each page has a 1200×630 PNG preview image at `/og/<page>.png`, rebuilt at every build from the same aggregates as the page, in the site's palette and fonts: a source's card shows its name, field, total, change over 7 days and a small growth line; the front page's card shows the five largest sources with their totals and a simplified Figure 1, and no total across sources; `/sources` lists every source; pages without numbers show their title. Example and local data are labelled on the image as on the page. The image is drawn as SVG and turned into PNG at build time (`@resvg/resvg-js`, a build-only dependency), with the fonts kept in the repository so CI renders the same. Each image stays under 100 KB.
+
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.
 - Search index loaded lazily on `/search`; under 5 MB compressed in v1. Above that, switch to DuckDB-WASM over Parquet with HTTP range requests.

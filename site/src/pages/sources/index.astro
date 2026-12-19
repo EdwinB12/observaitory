@@ -3,6 +3,7 @@ import Notice from "../../components/Notice.astro";
 import SourceTabs from "../../components/SourceTabs.astro";
 import Page from "../../layouts/Page.astro";
 import { loadSourcePages } from "../../lib/data";
+import { sourcesDescription } from "../../lib/previews";
 import { formatChange, formatCount, formatDate, growth } from "../../lib/overview";
 
 const sources = loadSourcePages();
@@ -10,7 +11,7 @@ const sources = loadSourcePages();
 const byFirstFinding = [...sources].sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.name.localeCompare(b.name));
 ---
 
-<Page title="Sources: observAItory" description="The AI-assisted research platforms that observAItory tracks, and what each one counts as a finding.">
+<Page title="Sources: observAItory" description={sourcesDescription(sources)} image="/og/sources.png">
   <Notice slot="notice" />
   <SourceTabs sources={sources} />
 

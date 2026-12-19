@@ -12,6 +12,7 @@ import {
   sourceColors,
   largestSources,
 } from "../lib/overview";
+import { overviewDescription } from "../lib/previews";
 
 const data = loadOverview();
 
@@ -25,7 +26,8 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
 <Page
   title="observAItory: observing AI-assisted science"
-  description="Daily statistics on what AI-assisted research platforms publish, matched to the problems they address."
+  description={overviewDescription(data)}
+  image="/og/index.png"
 >
   <Notice slot="notice" />
 

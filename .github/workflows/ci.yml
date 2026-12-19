@@ -2,6 +2,14 @@ name: CI
 
 on:
   pull_request:
+    # Data PRs from update.yml change only these files. GitHub would hold their run for
+    # approval, which blocks auto-merge; update.yml starts this workflow on them instead.
+    paths-ignore:
+      - "data/snapshots/**"
+      - "data/aggregates/**"
+      - "data/contributors/**"
+      - "data/registry/**"
+      - "data/runs.json"
   push:
     branches: [main]
   # update.yml starts it on each data branch: PRs opened by Actions start no workflow.

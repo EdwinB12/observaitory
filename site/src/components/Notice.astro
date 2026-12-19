@@ -2,18 +2,21 @@
 /** Says when the data on the page is not official. */
 import { dataKind } from "../lib/data";
 
-const [label, text] = {
+const notices = {
   example: ["Example data", "Every number and record on this page is made up for layout work."],
   local: ["Local test", "Real records fetched on this computer to try the site. Not an official snapshot."],
-}[dataKind];
+};
+const notice = dataKind === "official" ? null : notices[dataKind];
 ---
 
-<div class="notice gutter">
-  <div class="read">
-    <span class="eyebrow">{label}</span>
-    <span>{text}</span>
+{notice && (
+  <div class="notice gutter">
+    <div class="read">
+      <span class="eyebrow">{notice[0]}</span>
+      <span>{notice[1]}</span>
+    </div>
   </div>
-</div>
+)}
 
 <style>
   .notice { border-block: 1px solid var(--rule); background: var(--wash); font-family: var(--f-ui); font-size: 0.92rem; color: var(--ink); }

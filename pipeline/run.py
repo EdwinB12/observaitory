@@ -20,6 +20,7 @@ from pipeline.sources import (
     lefttosolve,
     openaimath,
     palomar,
+    proofxiv,
     skydex,
 )
 from pipeline.sources.base import Adapter
@@ -41,6 +42,7 @@ ADAPTERS: dict[str, Adapter] = {
     "lefttosolve": lefttosolve,
     "openaimath": openaimath,
     "palomar": palomar,
+    "proofxiv": proofxiv,
     "skydex": skydex,
 }
 

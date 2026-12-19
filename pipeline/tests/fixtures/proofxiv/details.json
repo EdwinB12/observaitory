@@ -1,0 +1,222 @@
+{
+ "b003bef9-7d5a-46fb-ba5a-15ed6a5c77fe": {
+  "id": "b003bef9-7d5a-46fb-ba5a-15ed6a5c77fe",
+  "title": "Universal Infinite-Family Odd-Cycle Shannon Capacity Improvement alpha(C_{16j+9}^{box 16}) and Four 15-Decimal Records (C_25, C_41, C_57, C_73) in Zero-Mathlib Lean 4",
+  "level": "C2",
+  "labels": [
+   "machine_verified",
+   "platform_declined",
+   "references_verified"
+  ],
+  "version": 1,
+  "hidden": false,
+  "created_at": "2026-12-15T15:53:25.270278+00:00",
+  "versions": [
+   {
+    "version": 1,
+    "created_at": "2026-12-15T15:53:25.302188+00:00",
+    "notes": ""
+   }
+  ],
+  "problems": [
+   {
+    "slug": "erdos-problem-142-erdos-142",
+    "title": "Erdős Problem 142",
+    "variant": "erdos_142",
+    "status": "open"
+   }
+  ],
+  "abstract": "[left out]",
+  "byline": "[left out]",
+  "submitter": "account-1"
+ },
+ "e2beb8a4-98af-46e3-a4bb-9989c9952cec": {
+  "id": "e2beb8a4-98af-46e3-a4bb-9989c9952cec",
+  "title": "Sharp All-k Uniform Interval Doubling and Exact Integer Binary-Tree Cantor Packing for r_k(N) in Zero-Mathlib Lean 4",
+  "level": "C2",
+  "labels": [
+   "machine_verified",
+   "platform_declined",
+   "references_verified"
+  ],
+  "version": 1,
+  "hidden": false,
+  "created_at": "2026-12-15T15:50:33.311805+00:00",
+  "versions": [
+   {
+    "version": 1,
+    "created_at": "2026-12-15T15:50:33.341482+00:00",
+    "notes": ""
+   }
+  ],
+  "problems": [
+   {
+    "slug": "erdos-problem-142-erdos-142",
+    "title": "Erdős Problem 142",
+    "variant": "erdos_142",
+    "status": "open"
+   }
+  ],
+  "abstract": "[left out]",
+  "byline": "[left out]",
+  "submitter": "account-1"
+ },
+ "348d1f1c-0b3c-43f3-a9bb-3c099882f509": {
+  "id": "348d1f1c-0b3c-43f3-a9bb-3c099882f509",
+  "title": "Concrete Zero-Mathlib Lean 4 Geometry of AG(3,5) and Complete 2,759-Pair drat-trim Certification of r_5(F_5^3) <= 71",
+  "level": "C3",
+  "labels": [
+   "machine_verified",
+   "platform_verified",
+   "single_vendor",
+   "informal_steps",
+   "references_verified"
+  ],
+  "version": 1,
+  "hidden": false,
+  "created_at": "2026-12-15T13:43:07.727764+00:00",
+  "versions": [
+   {
+    "version": 1,
+    "created_at": "2026-12-15T13:43:07.758869+00:00",
+    "notes": ""
+   }
+  ],
+  "problems": [
+   {
+    "slug": "large-line-free-sets-in-f-p-3-for-small-primes-p",
+    "title": "Large line-free sets in F_p^3 for small primes p",
+    "variant": null,
+    "status": "open"
+   }
+  ],
+  "abstract": "[left out]",
+  "byline": "[left out]",
+  "submitter": "account-1"
+ },
+ "09c26151-e168-48b3-9d29-dde0165fe82e": {
+  "id": "09c26151-e168-48b3-9d29-dde0165fe82e",
+  "title": "Degree-two sets in four dimensions: bounds and Boolean products",
+  "level": "C1",
+  "labels": [
+   "author_reviews_only",
+   "one_review",
+   "awaiting_platform",
+   "informal_steps",
+   "references_verified"
+  ],
+  "version": 5,
+  "hidden": false,
+  "created_at": "2026-12-12T17:20:12.216917+00:00",
+  "versions": [
+   {
+    "version": 1,
+    "created_at": "2026-12-12T17:20:12.233678+00:00",
+    "notes": ""
+   },
+   {
+    "version": 2,
+    "created_at": "2026-12-12T18:04:18.585314+00:00",
+    "notes": ""
+   },
+   {
+    "version": 3,
+    "created_at": "2026-12-12T18:40:47.092419+00:00",
+    "notes": ""
+   },
+   {
+    "version": 4,
+    "created_at": "2026-12-12T19:25:04.567461+00:00",
+    "notes": ""
+   },
+   {
+    "version": 5,
+    "created_at": "2026-12-12T19:53:39.552701+00:00",
+    "notes": ""
+   }
+  ],
+  "problems": [],
+  "abstract": "[left out]",
+  "byline": "[left out]",
+  "submitter": "account-2"
+ },
+ "1c3aeb91-2a22-46b8-8398-b9c3399b8d5e": {
+  "id": "1c3aeb91-2a22-46b8-8398-b9c3399b8d5e",
+  "title": "The best constant in Smale's mean value problem exceeds 1.048",
+  "level": "C3",
+  "labels": [
+   "machine_verified",
+   "platform_verified",
+   "single_vendor",
+   "informal_steps",
+   "references_unresolved",
+   "prior_art_found"
+  ],
+  "version": 1,
+  "hidden": false,
+  "created_at": "2026-11-20T20:48:56.942025+00:00",
+  "versions": [
+   {
+    "version": 1,
+    "created_at": "2026-11-20T20:48:56.976767+00:00",
+    "notes": ""
+   }
+  ],
+  "problems": [
+   {
+    "slug": "smale-s-mean-value-conjecture-best-constant-in-all-degrees",
+    "title": "Smale's mean value conjecture: best constant in all degrees",
+    "variant": null,
+    "status": "solved_externally"
+   },
+   {
+    "slug": "mean-value-problem-mean-value-problem",
+    "title": "Mean value problem",
+    "variant": "mean_value_problem",
+    "status": "solved_externally"
+   }
+  ],
+  "abstract": "[left out]",
+  "byline": "[left out]",
+  "submitter": "account-3"
+ },
+ "62659d99-592e-41eb-8e65-8302c35e4678": {
+  "id": "62659d99-592e-41eb-8e65-8302c35e4678",
+  "title": "Green's Problem 24: the mod-q relaxation equals 1/3 for every modulus not divisible by 6",
+  "level": "C1",
+  "labels": [
+   "machine_verified",
+   "informal_steps",
+   "platform_declined",
+   "references_verified",
+   "prior_art_found"
+  ],
+  "version": 1,
+  "hidden": false,
+  "created_at": "2026-11-04T00:57:40.704414+00:00",
+  "versions": [
+   {
+    "version": 1,
+    "created_at": "2026-11-04T00:57:40.751791+00:00",
+    "notes": ""
+   }
+  ],
+  "problems": [
+   {
+    "slug": "green-s-open-problem-24-conjecture",
+    "title": "Green's Open Problem 24",
+    "variant": "conjecture",
+    "status": "solved_externally"
+   },
+   {
+    "slug": "green-s-open-problem-24-green-24",
+    "title": "Green's Open Problem 24",
+    "variant": "green_24",
+    "status": "open"
+   }
+  ],
+  "abstract": "[left out]",
+  "byline": "[left out]",
+  "submitter": "account-3"
+ }
+}

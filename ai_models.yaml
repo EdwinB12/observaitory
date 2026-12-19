@@ -19,10 +19,14 @@ not_stated:
   - unspecified
   - n/a
   - reduction
+  - unknown-runtime-id
+
+# Declared texts that say an AI was used without naming it: patterns, matched against a whole
+# item, after the list above. They are stored as "AI, not named".
+not_named:
   - mixed
   - see table
   - a model in a harness
-  - unknown-runtime-id
   - '.*\bnot (named|stated|given|disclosed|versioned)\b.*'
   - '.*\bversions? not (named|stated)\b.*'
   - 'no model name.*'

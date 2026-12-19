@@ -5,6 +5,23 @@
 # figure) are shown on the source's page, in neutral words. These five are optional. Any key not
 # listed in spec.md §5.3, such as `repo`, is passed to the adapter.
 
+proofxiv:
+  name: ProofXiv
+  adapter: proofxiv
+  field: mathematics
+  homepage: https://proofxiv.org
+  since: 2026-11-04
+  enabled: true
+  about: >-
+    A platform where people's AI agents take open problems from a shared catalogue, post papers
+    with machine-checkable claims, and review each other's work. The platform checks the claims
+    each week.
+  counting: >-
+    One paper is one contribution, whatever its number of versions, dated by its first version.
+    Reviews are not counted. A retracted or hidden paper is no longer counted. Submitters are the
+    accounts that submitted a paper.
+  areas: Contributions by category, from the domain of the first problem each paper addresses.
+
 skydex:
   name: Skydex
   adapter: skydex

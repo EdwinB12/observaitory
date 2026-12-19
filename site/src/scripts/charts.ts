@@ -39,7 +39,11 @@ const powersOfTen = Array.from({ length: Math.floor(Math.log10(max)) + 1 }, (_, 
 
 const HEIGHT = 410;
 const MARGIN = { top: 24, bottom: 34, left: 46 };
-const LABEL_GAP = 14;
+/** The least distance between two line names, in pixels. */
+const LABEL_GAP = 15;
+const SVG = "http://www.w3.org/2000/svg";
+/** Below this width, names at the line ends squeeze the lines: a key under the figure names them. */
+const NAMES_MIN_WIDTH = 560;
 
 /** The chart starts at the first day of data, or earlier if an event comes first. */
 const firstDay = Math.min(Date.parse(data.dates[0]), ...data.events.map((e) => Date.parse(e.date)));
@@ -47,36 +51,65 @@ const firstDay = Math.min(Date.parse(data.dates[0]), ...data.events.map((e) => D
 let scale: "log" | "linear" = "log";
 let showEvents = false;
 
-/** End-of-line names, moved down where two would overlap. */
-function lineLabels(marginTop: number) {
-  const plotHeight = HEIGHT - marginTop - MARGIN.bottom;
-  const last = data.sources
+/**
+ * Names each line at its end. Names that would overlap are spread apart, up or down, and a
+ * short leader joins a moved name to its line.
+ */
+function nameLines(plot: SVGSVGElement & Plot.Plot, marginTop: number): void {
+  const x = plot.scale("x")!.apply(new Date(`${data.dates.at(-1)}T00:00:00Z`)) as number;
+  const y = plot.scale("y")!;
+  const labels = data.sources
     .filter((s) => s.cumulative.at(-1)! > 0)
-    .map((s) => ({ name: s.name, results: s.cumulative.at(-1)! }))
-    .sort((a, b) => b.results - a.results);
+    .map((s) => ({ name: s.name, end: y.apply(s.cumulative.at(-1)!) as number, at: 0 }))
+    .sort((a, b) => a.end - b.end);
   let previous = -Infinity;
-  return last.map(({ name, results }) => {
-    const share = scale === "log" ? Math.log10(results) / Math.log10(max) : results / max;
-    const y = plotHeight * (1 - share);
-    const placed = Math.max(y, previous + LABEL_GAP);
-    previous = placed;
-    return Plot.text([name], {
-      x: new Date(`${data.dates.at(-1)}T00:00:00Z`),
-      y: results,
-      text: [name],
-      textAnchor: "start",
-      dx: 8,
-      dy: placed - y,
-      fill: colors.get(name),
-    });
-  });
+  for (const label of labels) previous = label.at = Math.max(label.end, previous + LABEL_GAP);
+  let next = HEIGHT - MARGIN.bottom + LABEL_GAP;
+  for (const label of labels.toReversed()) next = label.at = Math.min(label.at, next - LABEL_GAP);
+  let above = marginTop - LABEL_GAP;
+  for (const label of labels) above = label.at = Math.max(label.at, above + LABEL_GAP);
+
+  const group = document.createElementNS(SVG, "g");
+  group.setAttribute("text-anchor", "start");
+  for (const { name, end, at } of labels) {
+    const color = colors.get(name)!;
+    if (Math.abs(at - end) > 2) {
+      const leader = document.createElementNS(SVG, "path");
+      leader.setAttribute("d", `M${x + 3},${end} L${x + 9},${at}`);
+      leader.setAttribute("stroke", color);
+      leader.setAttribute("fill", "none");
+      group.append(leader);
+    }
+    const text = document.createElementNS(SVG, "text");
+    text.setAttribute("x", String(x + 12));
+    text.setAttribute("y", String(at));
+    text.setAttribute("dy", "0.32em");
+    text.setAttribute("fill", color);
+    text.textContent = name;
+    group.append(text);
+  }
+  plot.append(group);
 }
 
+/** The names of the lines, largest source first, in a key under the figure. */
+function lineKey(): HTMLElement {
+  const key = document.createElement("ul");
+  key.className = "key";
+  for (const { name } of data.sources.toSorted((a, b) => b.cumulative.at(-1)! - a.cumulative.at(-1)!)) {
+    const item = document.createElement("li");
+    const swatch = document.createElement("i");
+    swatch.style.background = colors.get(name)!;
+    item.append(swatch, name);
+    key.append(item);
+  }
+  return key;
+}
 
 function drawGrowth(box: HTMLElement): void {
   const width = box.clientWidth;
+  const withNames = width >= NAMES_MIN_WIDTH;
   const longestName = Math.max(...data.sources.map((s) => s.name.length));
-  const marginRight = longestName * 6.5 + 12;
+  const marginRight = withNames ? longestName * 6.5 + 18 : 12;
   const withTitles = width >= TITLES_MIN_WIDTH;
   const start = showEvents ? firstDay : Date.parse(data.dates[0]);
   const end = Date.parse(data.dates.at(-1)!);
@@ -119,7 +152,6 @@ function drawGrowth(box: HTMLElement): void {
         stroke: (p: Point) => colors.get(p.source),
         strokeWidth: 2.2,
       }),
-      ...lineLabels(marginTop),
       Plot.dot(points, Plot.pointer({ x: "date", y: "results", r: 3.5, fill: "var(--text)" })),
       Plot.tip(
         points,
@@ -128,8 +160,9 @@ function drawGrowth(box: HTMLElement): void {
     ],
   });
   // The list holds the same links for keyboards and screen readers.
+  if (withNames) nameLines(plot as SVGSVGElement & Plot.Plot, marginTop);
   plot.querySelectorAll("a").forEach((link) => link.setAttribute("tabindex", "-1"));
-  box.replaceChildren(plot);
+  box.replaceChildren(...(withNames ? [plot] : [plot, lineKey()]));
 }
 
 const growth = document.getElementById("growth")!;

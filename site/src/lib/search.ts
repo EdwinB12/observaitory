@@ -25,6 +25,8 @@ interface Facets {
   foldUnder: Record<string, number>;
   copyOf: Record<string, number>;
   days: [string, number][];
+  /** Each version of a problem with no accepted result yet: its name and its steps. */
+  steps?: [string, number[]][];
 }
 
 /**
@@ -44,7 +46,8 @@ export interface Filters {
 export interface Hits {
   /** Records to list, newest first. */
   ids: number[];
-  /** For a listed result: how many of its follow-ups also match. */
+  /** For a listed result: how many of its follow-ups also match. For a listed step towards a
+   * version with no result: how many more steps towards it match (see `towards`). */
   folded: Map<number, number>;
   /** How many matching records are copies of a listed work, posted on another source. */
   copies: number;
@@ -84,6 +87,8 @@ function fileName(prefix: string): string {
 export class SearchIndex {
   private files = new Map<string, Promise<any>>();
   private stop: Set<string>;
+  /** For a step towards a version with no result: the version's place in `facets.steps`. */
+  private version = new Map<number, number>();
 
   private constructor(
     private base: string,
@@ -91,6 +96,9 @@ export class SearchIndex {
     private facets: Facets,
   ) {
     this.stop = new Set(meta.stopWords);
+    (facets.steps ?? []).forEach(([, deltas], v) => {
+      for (const id of undelta(deltas)) this.version.set(id, v);
+    });
   }
 
   /** The index, or null when no search files were built (example data). */
@@ -211,7 +219,23 @@ export class SearchIndex {
       folded.set(top, (folded.get(top) ?? 0) + 1);
       return false;
     });
+    // Steps towards a version with no result fold under the newest of them that matches.
+    const newest = new Map<number, number>();
+    ids = ids.filter((id) => {
+      const v = this.version.get(id);
+      if (v === undefined) return true;
+      const head = newest.get(v);
+      if (head === undefined) return (newest.set(v, id), true);
+      folded.set(head, (folded.get(head) ?? 0) + 1);
+      return false;
+    });
     return { ids, folded, copies, identifier };
+  }
+
+  /** For a step towards a version of a problem with no accepted result yet: its name. */
+  towards(id: number): string | null {
+    const v = this.version.get(id);
+    return v === undefined ? null : this.facets.steps![v][0];
   }
 
   isFollowUp(id: number): boolean {

@@ -109,7 +109,9 @@ import Page from "../layouts/Page.astro";
       ];
       if (index.isFollowUp(id)) info.push("<span>Follow-up</span>");
       const folded = hits.folded.get(id);
-      if (folded) info.push(`<span>and ${plural(folded, "follow-up")}</span>`);
+      const version = index.towards(id);
+      if (folded && version) info.push(`<span>and ${plural(folded, "more step")} towards <code>${escape(version)}</code></span>`);
+      else if (folded) info.push(`<span>and ${plural(folded, "follow-up")}</span>`);
       if (postings.length) {
         const links = postings.map(([n, link]) => `<a href="${escape(link)}">${escape(index.meta.sources[n].name)}</a>`);
         info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);

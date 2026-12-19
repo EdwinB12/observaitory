@@ -311,6 +311,7 @@ Rules:
 - A failing source does not block the others; the PR body lists per-source status and record-count changes, and flags drops over 10% for review. The count compared is the number of findings in the total (§5.1), before and after the run.
 - While a data PR is still open, the next run does nothing, so held data is reviewed before more is added on top of it.
 - A pull request opened with `GITHUB_TOKEN` does not start other workflows, so `update.yml` starts `ci.yml` on the data branch itself. The `CI` check then belongs to the branch's last commit, as for any other PR.
+- GitHub may still start a `pull_request` run for a PR the bot opened, and hold it until the maintainer approves it; a held run keeps the PR blocked. So `ci.yml` does not start on pull requests that change only files `update.yml` writes (`data/snapshots/`, `data/aggregates/`, `data/contributors/`, `data/registry/`, `data/runs.json`). A PR that changes anything else, `data/overrides.yaml` included, still gets its own run.
 - The first run takes every source's full list, so it is the first official snapshot.
 - Repository settings this needs, set by the maintainer: `main` protected by a rule that requires the `CI` check; auto-merge allowed; GitHub Actions allowed to create pull requests.
 - Everything is downloaded once; after that, only what changed. Where the source lists all its records with a fingerprint (e.g. git file hashes), comparing that list daily catches edits, withdrawals and removals. Otherwise, fetch what is new since the last successful run, with a regular full check.

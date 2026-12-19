@@ -21,7 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from pipeline import ai_models, crossmatch, erdos, oeis
+from pipeline import ai_models, crossmatch, erdos, oeis, sky
 from pipeline.build import FIELD_NAMES, _published, last_full_day
 from pipeline.config import SOURCES_FILE, Source, load_sources
 from pipeline.records import Record
@@ -261,13 +261,13 @@ def index(
 
 def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> int:
     """Write the search files for the records under `root`, and the observations' files in the
-    folders `erdos` and `oeis` next to them; return how many records are searched.
+    folders `erdos`, `oeis` and `sky` next to them; return how many records are searched.
 
     With no records, the files of an earlier index and observations are removed."""
     sources = {key: source for key, source in sources.items() if source.enabled}
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
     if not runs:
-        for folder in (out, out.parent / "erdos", out.parent / "oeis"):
+        for folder in (out, *(out.parent / name for name in ("erdos", "oeis", "sky"))):
             Files({}).write(folder)
         return 0
     end = last_full_day(runs.values())
@@ -279,6 +279,7 @@ def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> 
     files.write(out)
     Files(erdos.files(sources, records, entities, end)).write(out.parent / "erdos")
     Files(oeis.files(sources, records, end)).write(out.parent / "oeis")
+    Files(sky.files(sources, records, entities, end)).write(out.parent / "sky")
     return files.files["meta.json"]["count"]
 
 
@@ -308,7 +309,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     kind = data_kind(args.data)
     if kind == "example":
-        for folder in (args.out, args.out.parent / "erdos", args.out.parent / "oeis"):
+        for folder in (args.out, *(args.out.parent / name for name in ("erdos", "oeis", "sky"))):
             Files({}).write(folder)
         print("Example data: no search files.")
         return 0

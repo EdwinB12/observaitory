@@ -203,7 +203,10 @@ def test_build_search_reads_the_stored_records_of_enabled_sources(tmp_path: Path
     meta = json.loads((out / "meta.json").read_text())
     assert [s["key"] for s in meta["sources"]] == ["example"]
     assert meta["until"] == "2026-01-04"
+    observations = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.json"))
+    assert {"erdos/board.json", "oeis/strip.json", "sky/sky.json"} <= set(observations)
     assert build_search(tmp_path / "empty", config, out) == 0
+    assert not (tmp_path / "sky" / "sky.json").exists()
 
 
 def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:

@@ -18,19 +18,22 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
     const newResults = totals.map((n, i) => n - (totals[i - 1] ?? 0));
     const newFollowUps = newResults.map((n, i) => (rich ? Math.round(n * (0.3 + 0.2 * (i % 3))) : 0));
     const followUps = newFollowUps.reduce((a, b) => a + b, 0);
+    // Follow-ups count in the total too (spec §5.1).
+    let runningFollowUps = 0;
+    const withFollowUps = totals.map((n, i) => n + (runningFollowUps += newFollowUps[i]));
     return {
       key,
       name,
       field,
       homepage: "https://example.org/",
       about: "A made-up source, used to work on the layout of this page.",
-      counting: "One made-up item is one finding.",
+      counting: "One made-up item is one contribution.",
       licence: null,
       areas: null,
       snapshot: exampleOverview.snapshot,
       fetchedAt: `${exampleOverview.snapshot}T23:59:00Z`,
       dates,
-      cumulative: totals,
+      cumulative: withFollowUps,
       events: [
         ...exampleOverview.events.filter((e) => e.date < dates[0]).slice(-1),
         ...exampleOverview.events.filter((e) => e.date >= dates[0]),
@@ -47,7 +50,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
           }))
         : [],
       latest: Array.from({ length: Math.min(10, total) }, (_, i) => ({
-        title: `Example finding ${total - i}`,
+        title: `Example contribution ${total - i}`,
         url: "https://example.org/",
         date: exampleOverview.snapshot,
         followUps: rich ? i % 3 : 0,

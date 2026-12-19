@@ -17,12 +17,12 @@ const byFirstFinding = [...sources].sort((a, b) => a.dates[0].localeCompare(b.da
 
   <div class="read head">
     <h1>Sources</h1>
-    <p class="lede">Sources count different things, so their totals cannot be compared directly. Each page says what one finding is.</p>
+    <p class="lede">Sources count different things, so their totals cannot be compared directly. Each page says what one contribution is.</p>
   </div>
   <div class="plate">
     <table>
       <thead>
-        <tr><th>Source</th><th class="wide">Field</th><th class="n">Findings</th><th class="n">Since yesterday</th><th class="n">In 7 days</th><th class="wide">First finding</th></tr>
+        <tr><th>Source</th><th class="wide">Field</th><th class="n">Contributions</th><th class="n">Since yesterday</th><th class="n">In 7 days</th><th class="wide">First contribution</th></tr>
       </thead>
       <tbody>
         {byFirstFinding.map((s) => (

@@ -77,7 +77,7 @@ export function sourceCard(page: SourcePage): string {
   const body = `
   <text x="${PAD}" y="250" font-family="${HEAD}" font-size="68" letter-spacing="-2" fill="${tokens.text}">${escape(page.name)}</text>
   <text x="${PAD - 4}" y="420" font-family="${HEAD}" font-weight="700" font-size="164" letter-spacing="-6" fill="${tokens.text}">${formatCount(total)}</text>
-  <text x="${PAD}" y="476" font-family="${HEAD}" font-size="34" fill="${tokens.ink}">${total === 1 ? "finding" : "findings"} · <tspan fill="${tokens.gold}">${escape(formatChange(week))}</tspan> in 7 days</text>
+  <text x="${PAD}" y="476" font-family="${HEAD}" font-size="34" fill="${tokens.ink}">${total === 1 ? "contribution" : "contributions"} · <tspan fill="${tokens.gold}">${escape(formatChange(week))}</tspan> in 7 days</text>
   <polyline points="${line(page.cumulative, 820, 250, 316, 210)}" fill="none" stroke="${tokens.gold}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
   <line x1="820" x2="1136" y1="460.5" y2="460.5" stroke="${tokens.ink}" stroke-opacity="0.2"/>`;
   return frame(page.field.toUpperCase(), `DATA TO ${shortDate(page.snapshot)} · UPDATED DAILY`, body);

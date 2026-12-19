@@ -41,7 +41,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
       )}
     </p>
     <h1>Observing <span class="keep">AI-assisted</span> science</h1>
-    <p class="sub">Daily statistics on what AI-assisted research platforms publish, matched to the problems they address.</p>
+    <p class="sub">A daily record of contributions to AI-assisted research platforms.</p>
   </div>
 
   <div class="plate">
@@ -53,16 +53,16 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
           <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
           <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
           <dd class="detail">{formatChange(growth(cumulative, 7))} in 7 days</dd>
-          {contributors !== undefined && <dd class="detail facts">{formatCount(contributors)} contributors</dd>}
+          {contributors !== undefined && <dd class="detail facts">{formatCount(contributors)} submitters</dd>}
         </div>
       ))}
     </dl>
     {data.sources.length > 1 && (
       <p class="ledger-note">
         {largest.length < data.sources.length
-          ? `The ${largest.length} largest of ${data.sources.length} sources, by number of findings.`
-          : "All sources, by number of findings."}{" "}
-        What counts as a finding differs between sources.{" "}
+          ? `The ${largest.length} largest of ${data.sources.length} sources, by number of contributions.`
+          : "All sources, by number of contributions."}{" "}
+        What counts as a contribution differs between sources.{" "}
         <a href="/sources/">See all sources →</a>
       </p>
     )}
@@ -70,7 +70,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
   <section aria-labelledby="t-growth">
     <div class="read">
-      <h2 id="t-growth">Findings over time</h2>
+      <h2 id="t-growth">Contributions over time</h2>
     </div>
     <div class="plate">
       <Figure number={1} example={dataKind === "example"}>
@@ -87,10 +87,10 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
           <div
             id="growth"
             role="img"
-            aria-label={`Cumulative findings per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
+            aria-label={`Cumulative contributions per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
-        Timeline of findings: the running total of each source, day by day, one line per source.{data.events.length > 0 && " Events adds AI news to the timeline."}
+        Timeline of contributions: the running total of each source, day by day, one line per source.{data.events.length > 0 && " Events adds AI news to the timeline."}
       </Figure>
       <ol id="events" hidden>
         {data.events.map(({ date, title, url }, i) => (
@@ -110,7 +110,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     <section aria-labelledby="t-crossmatch">
       <div class="read">
         <h2 id="t-crossmatch">Latest crossmatches</h2>
-        <p class="lede">Findings that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
+        <p class="lede">Contributions that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
         <ul class="matches">
           {data.crossmatches.map((m) => (
             <li>

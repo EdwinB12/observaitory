@@ -4,7 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from pipeline.build import build, contributors_on, daily_totals, load_events, overview, source_page
+from pipeline.build import (
+    build,
+    contributors_on,
+    daily_totals,
+    events_for,
+    load_events,
+    overview,
+    source_page,
+)
 from pipeline.config import load_sources
 from pipeline.store import save_run, write_snapshot
 from pipeline.tests.factory import record, utc
@@ -139,3 +147,13 @@ def test_overview_leaves_out_events_after_the_last_day(tmp_path: Path) -> None:
     data = overview(sources, states, date(2026, 1, 3), events=events)
     assert data is not None
     assert [e["title"] for e in data["events"]] == ["Before"]
+
+
+def test_a_source_page_has_its_events_and_the_one_before() -> None:
+    events = [
+        {"date": d, "kind": "model", "title": d, "url": "https://example.org"}
+        for d in ("2025-11-01", "2025-12-20", "2026-01-02", "2026-02-01")
+    ]
+    kept = events_for(events, date(2026, 1, 1), date(2026, 1, 3))
+    assert [e["date"] for e in kept] == ["2025-12-20", "2026-01-02"]
+    assert events_for(events[3:], date(2026, 1, 1), date(2026, 1, 3)) == []

@@ -130,7 +130,7 @@ Authors' names and account names are never stored as data. They may be read duri
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
 | `data/overrides.yaml` | manual match/split decisions | maintainer, via PR |
-| `data/events.yaml` | AI news events shown on the growth chart (§5.5) | maintainer, via PR |
+| `data/events.yaml` | AI news events shown on the growth chart and on each source's Figure 1 (§5.5) | maintainer, via PR |
 
 Example `sources.yaml` entry:
 ```yaml
@@ -164,7 +164,7 @@ Example `overrides.yaml` entry:
 - If the repository still grows past ~500 MB, move snapshots to a separate data repository or Releases.
 
 ### 5.5 Events
-AI news shown on the front page chart, so readers can set growth against the wider story. Each event in `data/events.yaml` has:
+AI news shown on the front page chart and on each source's Figure 1, so readers can set growth against the wider story. A source's page shows the events from its first day on, and the last one before it. Each event in `data/events.yaml` has:
 
 | Field | Notes |
 |---|---|
@@ -243,7 +243,7 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 | `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
 | `/sources` | First of a row of tabs, "All sources", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, results, change over 1 and 7 days, date of the first result. Access method and health come later. |
-| `/sources/<source>` | One source: what it is, with a link; a bar of key numbers (results, change over 1 and 7 days, withdrawn, follow-ups, contributors, new contributors in 7 days), on one line where the screen allows; Figure 1, results and follow-ups published each day as bars, each with a 3-day average; two smaller figures, contributors over time and results by area, whose caption each source sets to say how its areas are sorted (a source with more than 20 areas shows its 19 largest and the rest on one line), side by side with one height; the 10 latest results, with any TeX in their titles (`$…$`) set as maths at build time; "What is counted", with the last fetch, the credit and the licence. Anything a source has no data for is left out. |
+| `/sources/<source>` | One source: what it is, with a link; a bar of key numbers (results, change over 1 and 7 days, withdrawn, follow-ups, contributors, new contributors in 7 days), on one line where the screen allows; Figure 1, results and follow-ups published each day as bars, each with a 3-day average, with the AI news events (§5.5) from the source's first day on and the last one before it, always shown, titled on the chart (on narrow screens: numbers, with the list below); two smaller figures, contributors over time and results by area, whose caption each source sets to say how its areas are sorted (a source with more than 20 areas shows its 19 largest and the rest on one line), side by side with one height; the 10 latest results, with any TeX in their titles (`$…$`) set as maths at build time; "What is counted", with the last fetch, the credit and the licence. Anything a source has no data for is left out. |
 | `/method` | How data is collected, matched and counted; known limitations; how to suggest a source or report an error. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 

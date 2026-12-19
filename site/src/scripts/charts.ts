@@ -1,6 +1,7 @@
 /** Draws Figure 1 from the JSON embedded in the page. */
 import * as Plot from "@observablehq/plot";
 import { formatCount, formatDate, sourceColors, type Overview } from "../lib/overview";
+import { EVENT_ROW, eventMarks, placeEvents, TITLES_MIN_WIDTH } from "./events";
 
 const data: Overview = JSON.parse(document.getElementById("overview-data")!.textContent!);
 const colors = sourceColors(data);
@@ -71,125 +72,16 @@ function lineLabels(marginTop: number) {
   });
 }
 
-const EVENT_ROW = 20;
-/** Below this width, titles do not fit on the chart: numbers refer to the list instead. */
-const TITLES_MIN_WIDTH = 700;
-const CHARACTER_WIDTH = 6.4;
-
-/** The least distance between two vertical titles, in pixels. */
-const VERTICAL_GAP = 15;
-
-/**
- * Places each event's title vertically along its line, across the plot. Titles of close events
- * are nudged apart so they never overlap; their lines stay at the true date.
- */
-function placeVertical(plotWidth: number) {
-  const start = showEvents ? firstDay : Date.parse(data.dates[0]);
-  const span = Date.parse(data.dates.at(-1)!) - start;
-  const events = data.events.map((event, i) => ({
-    ...event,
-    number: String(i + 1),
-    x: ((Date.parse(event.date) - start) / span) * plotWidth,
-  }));
-  const sorted = events.toSorted((a, b) => a.x - b.x);
-  const at = new Map<(typeof events)[number], number>();
-  let last = -Infinity;
-  for (const e of sorted) {
-    last = Math.max(e.x, last + VERTICAL_GAP);
-    at.set(e, last);
-  }
-  // Pull back from the right edge if the nudges pushed titles past it.
-  const over = Math.max(0, last - plotWidth);
-  return sorted.map((e) => ({
-    date: new Date(`${e.date}T00:00:00Z`),
-    title: e.title,
-    url: e.url,
-    number: e.number,
-    row: 0,
-    flip: false,
-    dx: at.get(e)! - over - e.x,
-  }));
-}
-
-/** Places each event's title, or on narrow screens its number in a row above its line. */
-function placeEvents(plotWidth: number, withTitles: boolean) {
-  if (withTitles) return placeVertical(plotWidth);
-  const start = showEvents ? firstDay : Date.parse(data.dates[0]);
-  const span = Date.parse(data.dates.at(-1)!) - start;
-  const placed: { from: number; to: number; row: number }[] = [];
-  return data.events
-    .map((event, i) => ({ ...event, number: String(i + 1) }))
-    .reverse()
-    .map(({ date, title, url, number }) => {
-      const x = ((Date.parse(date) - start) / span) * plotWidth;
-      const width = title.length * CHARACTER_WIDTH + 6;
-      // Near the right edge, the title goes to the left of its line.
-      const flip = withTitles && x + width > plotWidth;
-      const [from, to] = withTitles ? (flip ? [x - width, x] : [x, x + width]) : [x - 10, x + 10];
-      const below = placed.filter((p) => to + 8 > p.from && from - 8 < p.to);
-      const row = Math.max(-1, ...below.map((p) => p.row)) + 1;
-      placed.push({ from, to, row });
-      return {
-        date: new Date(`${date}T00:00:00Z`),
-        title,
-        url,
-        number,
-        row,
-        flip,
-        dx: 0,
-      };
-    });
-}
-
-function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: boolean) {
-  return events.flatMap((event) => {
-    const dy = -11 - event.row * EVENT_ROW;
-    const place = { x: "date", frameAnchor: "top" as const, dy };
-    const line = Plot.ruleX([event], {
-      x: "date",
-      insetTop: withTitles ? dy - 6 : dy + 8,
-      stroke: "var(--text)",
-      strokeOpacity: 0.45,
-      strokeDasharray: "2 3",
-    });
-    if (withTitles) {
-      return [
-        Plot.ruleX([event], {
-          x: "date",
-          stroke: "var(--text)",
-          strokeOpacity: 0.45,
-          strokeDasharray: "2 3",
-        }),
-        Plot.text([event], {
-          x: "date",
-          frameAnchor: "top",
-          dy: 4,
-          dx: event.dx,
-          rotate: -90,
-          text: "title",
-          href: "url",
-          textAnchor: "end",
-          lineAnchor: "middle",
-          fill: "var(--text)",
-          stroke: "var(--card)",
-          strokeWidth: 5,
-        }),
-      ];
-    }
-    return [
-      line,
-      Plot.dot([event], { ...place, r: 8, fill: "var(--card)", stroke: "var(--text)", strokeOpacity: 0.6 }),
-      Plot.text([event], { ...place, text: "number", lineAnchor: "middle", fill: "var(--text)" }),
-    ];
-  });
-}
 
 function drawGrowth(box: HTMLElement): void {
   const width = box.clientWidth;
   const longestName = Math.max(...data.sources.map((s) => s.name.length));
   const marginRight = longestName * 6.5 + 12;
   const withTitles = width >= TITLES_MIN_WIDTH;
-  const events = showEvents ? placeEvents(width - MARGIN.left - marginRight, withTitles) : [];
+  const start = showEvents ? firstDay : Date.parse(data.dates[0]);
+  const end = Date.parse(data.dates.at(-1)!);
+  const plotWidth = width - MARGIN.left - marginRight;
+  const events = showEvents ? placeEvents(data.events, start, end, plotWidth, withTitles) : [];
   const eventRows = Math.max(0, ...events.map((e) => e.row + 1));
   const marginTop = withTitles ? MARGIN.top : MARGIN.top + eventRows * EVENT_ROW;
   document.getElementById("events")?.classList.toggle("on-chart", withTitles);

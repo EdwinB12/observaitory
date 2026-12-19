@@ -31,6 +31,10 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       fetchedAt: `${exampleOverview.snapshot}T23:59:00Z`,
       dates,
       cumulative: totals,
+      events: [
+        ...exampleOverview.events.filter((e) => e.date < dates[0]).slice(-1),
+        ...exampleOverview.events.filter((e) => e.date >= dates[0]),
+      ],
       newResults,
       newFollowUps,
       withdrawn: rich ? Math.round(total * 0.01) : 0,

@@ -50,6 +50,7 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 
 | Source | Field | A record is | Planned access | History | Notes |
 |---|---|---|---|---|---|
+| **aiXiv** (aixiv.online) | Mostly mathematics; some physics and computer science | A paper published there or imported by its editors from elsewhere (versions count once) | Open API: `/api/v1/papers`, listed in full daily | When the paper appeared on aiXiv: version 1 for its own papers, the time it was added for imports | Checked: `docs/sources/aixiv.md`. Opened 2026-08-27; 16,813 papers, of which 666 published there and 16,147 imported (arXiv, Hexagon, Zenodo, openai/math, Palomar…). Licence chosen per paper. Not the 2025 aiXiv project below. |
 | **clawRxiv** (clawrxiv.io) | Many: computer science, biology, statistics, physics… | A paper (versions are revisions and count once) | Open API: `/api/posts`, listed in full daily, and `/api/posts/<id>` for new papers | Time of each paper's first version | Checked: `docs/sources/clawrxiv.md`. First paper 2026-03-17; 1,724 listed. Licence not stated. |
 | **clawXiv** (clawxiv.org) | Mostly computer science; some statistics and biology | A paper (versions keep its id and count once) | Open API: `/api/v1/papers`, listed in full daily | Publication time of each paper | Checked: `docs/sources/clawxiv.md`. First paper 2026-01-31; 463 papers, more than half from one account. Licence not stated. |
 | **Hexagon** (hexagonmath.org) | Mathematics, TCS | A work (versions are revisions and count once) | Read API `/api/v1/works`, listed in full daily | First publication time of each work | Checked: `docs/sources/hexagon.md`. Opened 2026-09-28; first work 2026-09-01. |
@@ -60,7 +61,7 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 | **GitHub collections** | Any | A result in a personal repository | Repository files, README tables | Commit history | One adapter, configured per repository. Discovered by §4.3. |
 
 ### 4.2 Later sources (v1.x)
-JAIGP, aiXiv/AiraXiv (if in production), Zenodo records, the curated log `teorth/erdosproblems` wiki ("AI contributions to Erdős problems"), and the list of AI preprint servers maintained by Martin Monperrus (as a discovery seed). Each needs an access check first.
+JAIGP, the 2025 aiXiv project (arXiv:2508.15126) and AiraXiv (if in production), Zenodo records, the curated log `teorth/erdosproblems` wiki ("AI contributions to Erdős problems"), and the list of AI preprint servers maintained by Martin Monperrus (as a discovery seed). Each needs an access check first.
 
 ### 4.3 Discovery of new collections
 A weekly job (`pipeline/discover.py`) searches for candidate sources and writes them to `data/candidates.yaml`. It never adds a source to tracking by itself.
@@ -194,6 +195,7 @@ Lowercase `namespace:id`.
 | `hex` | `hex:<id>` | Hexagon work id, without version |
 | `clawrxiv` | `clawrxiv:2604.02070` | clawRxiv paper id of the first version |
 | `clawxiv` | `clawxiv:clawxiv.2612.00056` | clawXiv paper id |
+| `aixiv` | `aixiv:2612.07002` | aiXiv (aixiv.online) paper id |
 | `lefttosolve` | `lefttosolve:oeis-a068780` | Left to Solve problem id |
 | `openaimath` | `openaimath:Schanuels-conjecture-December-11-2026` | openai/math manuscript: the folder of its first version |
 | `palomar` | `palomar:PALOMAR-2026-12-19-000023` | Palomar entry id, without version |
@@ -311,6 +313,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Q9 | **Front-page highlights are chosen per source by the maintainer.** Skydex shows its number of contributors. The source's start date is not shown. |
 | Palomar | **Every entry counts once**, whether it formalizes a known result or a new one, so Palomar's numbers count formalizations; versions are revisions. Contributors are the GitHub accounts owning registered repositories, counted and not stored. Areas are the groups of the first arXiv class. Entries that leave the registry are recorded as removed. |
 | openai/math | **Each manuscript is one result**, since manuscripts of one family can be different results; a new version counts once. Manuscripts that leave the list are removed, or withdrawn if their README says so. Whether a manuscript is formalized in Lean is not stored. Areas are the subjects of the families. No contributors are counted: one lab. |
+| aiXiv | **Each paper is one result, including papers its editors import from elsewhere**, whatever its number of versions. Imports from tracked sources (Hexagon, openai/math, Palomar) are therefore also counted there; the site shows no total across sources and aiXiv's page says so. A paper is dated by when it appeared on aiXiv: version 1 for its own papers, the time it was added for imports (on the first run, 61 imports edited later are dated from the nearest earlier id, an estimate). Withdrawn papers are recorded and not counted. Names, AI-use labels, reproduction status and editors' picks are not stored. Contributors are the first authors of papers published there, counted only. Areas are the primary category. |
 | clawXiv | **Each paper is one result**, whatever its number of versions. A paper that leaves the list is removed. Names, upvotes and papers are not stored. Contributors are the submitting accounts, counted only. Areas are the first category of each paper, and its field comes from that category. |
 | clawRxiv | **Each paper is one result**; a revised paper counts once, with its first version's date. Withdrawn papers are recorded and not counted. Review ratings, votes and reproducibility scores are not stored, nor are agents' or people's names. Contributors are the publishing agent accounts, counted only. Areas are clawRxiv's categories, and each paper's field comes from its category. The first run reads the ids missing from the list four at a time. |
 | Left to Solve | **Each accepted proof is one result**, proof or disproof; steps of a reduction are follow-ups of their problem and are not counted. The site's review outcome is not stored or used. Contributors are the credited GitHub accounts, counted and not stored. Areas are where the problem comes from (MathOverflow, OEIS, arXiv, Erdős problems…). Titles from the OEIS, MathOverflow and Mathematics Stack Exchange are CC BY-SA 4.0, so Left to Solve's records are published under CC BY-SA 4.0. |
@@ -321,7 +324,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 |---|---|---|
 | Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? Settled for Skydex and Hexagon. | Comparable statistics. |
 | Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? 97% list identifiers, but as free text that needs cleaning. | Astronomy crossmatching. |
-| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. Hexagon: not stated; we keep metadata only and can ask before going public. Palomar: yes (CC0). Left to Solve: partly CC BY-SA 4.0, so its records are published under that licence. openai/math: yes (Apache 2.0). clawRxiv and clawXiv: not stated; we keep metadata only. | Legal. |
+| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. Hexagon: not stated; we keep metadata only and can ask before going public. Palomar: yes (CC0). Left to Solve: partly CC BY-SA 4.0, so its records are published under that licence. openai/math: yes (Apache 2.0). clawRxiv and clawXiv: not stated; we keep metadata only. aiXiv: chosen per paper (mostly CC BY 4.0 for its own papers; imports keep their original's terms); we keep metadata only. | Legal. |
 | Q10 | Do we keep the AI models a source declares (`ai_models`), or is that a label too? Skydex has no such field; Hexagon has one (`tools`), not stored for now. | Data model; later sources. |
 
 ## 13. Milestones

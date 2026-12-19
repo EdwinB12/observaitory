@@ -234,7 +234,7 @@ Definitions must be shown on the site next to each figure. When sources count di
 
 The site is served at **https://observaitory.org** (GitHub Pages with a custom domain).
 
-**Wording.** What this spec calls a *result* is called a **finding** everywhere on the site: in headings, figures, tables, captions and each source's texts in `sources.yaml`. The pipeline keeps `result` in its code and data.
+**Wording.** What this spec calls a *result* is called a **contribution** everywhere on the site: in headings, figures, tables, captions and each source's texts in `sources.yaml`. The accounts counted behind a source (spec's *contributors*) are called **submitters** on the site. A source's own words for its items stay where they describe it (Skydex's findings and follow-ups, Left to Solve's proofs and steps); what is counted does not change (§5.1). The pipeline keeps `result` and `contributors` in its code and data.
 
 ### 8.1 Pages
 The menu lists only the pages that are built; the others join it when they exist.

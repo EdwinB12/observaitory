@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from pipeline import crossmatch
 from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.store import load_contributors, load_runs, load_state
@@ -244,3 +245,9 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     for key, records in states.items():
         if data := source_page(sources[key], records, contributors[key], end, runs[key], events):
             _write(root / "aggregates" / "sources" / f"{key}.json", data)
+    # The crossmatch registry: works and problems found on two or more sources (spec §6).
+    registry = root / "registry" / "entities.parquet"
+    registry.parent.mkdir(parents=True, exist_ok=True)
+    crossmatch.to_frame(
+        crossmatch.match(r for records in states.values() for r in records)
+    ).write_parquet(registry)

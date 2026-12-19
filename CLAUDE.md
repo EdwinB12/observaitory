@@ -101,6 +101,9 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 | `--gold` | `#d3a865` | accent; "first on record" |
 | `--rust` | `#d58a72` | extra chart series |
 | `--sage` | `#a3bd8a` | fifth chart series |
+| `--lavender` | `#a99be0` | sixth chart series |
+| `--rose` | `#d48fb4` | seventh chart series |
+| `--sky` | `#86a9e8` | eighth chart series |
 | `--rule` | `#a9b4c933` | hairline borders |
 
 - Fonts (Google Fonts): **Quattrocento** for headings, **Newsreader** for body, **Alegreya** for UI and navigation, **JetBrains Mono** for identifiers, labels and code.

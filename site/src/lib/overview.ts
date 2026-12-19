@@ -82,21 +82,23 @@ export const largestSources = (data: Overview, n: number): Overview["sources"] =
 export const formatChange = (n: number): string =>
   n === 0 ? "no change" : `${n > 0 ? "+" : "−"}${formatCount(Math.abs(n))}`;
 
-/** How many sources the front page shows as cells and colours in Figure 1. */
+/** How many sources the front page shows as cells. */
 export const HIGHLIGHTED = 5;
 
+/** How many series colours the tokens define (`--s1` …). Beyond that, colours repeat. */
+export const SERIES_COLOURS = 8;
+
 /**
- * A colour for each highlighted source. Each source prefers a fixed colour from its
- * place in the data, so it usually keeps it when another source enters or leaves.
+ * A colour for each source, the same in the cells and in Figure 1. Each source prefers a
+ * fixed colour from its place in the data, so it usually keeps it when another source enters
+ * or leaves. With more sources than colours, they are reused, and the names tell lines apart.
  */
-export function highlightColors(data: Overview): Map<string, string> {
-  const highlighted = new Set(largestSources(data, HIGHLIGHTED));
-  const free = new Set(Array.from({ length: HIGHLIGHTED }, (_, i) => i));
+export function sourceColors(data: Overview): Map<string, string> {
+  const free = new Set(Array.from({ length: SERIES_COLOURS }, (_, i) => i));
   const colors = new Map<string, string>();
   data.sources.forEach((source, index) => {
-    if (!highlighted.has(source)) return;
-    const preferred = index % HIGHLIGHTED;
-    const slot = free.has(preferred) ? preferred : Math.min(...free);
+    const preferred = index % SERIES_COLOURS;
+    const slot = free.has(preferred) || free.size === 0 ? preferred : Math.min(...free);
     free.delete(slot);
     colors.set(source.name, `var(--s${slot + 1})`);
   });

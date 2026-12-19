@@ -12,6 +12,9 @@
   --gold: #d3a865;
   --rust: #d58a72;
   --sage: #a3bd8a;
+  --lavender: #a99be0;
+  --rose: #d48fb4;
+  --sky: #86a9e8;
   --rule: #a9b4c933;
 
   /* Highlighted chart series */
@@ -20,6 +23,9 @@
   --s3: var(--gold);
   --s4: var(--rust);
   --s5: var(--sage);
+  --s6: var(--lavender);
+  --s7: var(--rose);
+  --s8: var(--sky);
 
   --f-head: "Quattrocento", Georgia, serif;
   --f-body: "Newsreader", Georgia, serif;

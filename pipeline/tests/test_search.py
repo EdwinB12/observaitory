@@ -201,3 +201,27 @@ def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:
     assert rows[0][4] == []
     assert rows[1][3] == [] and rows[0][3] == []
     assert facets["several"] == "11"
+
+
+def test_the_data_is_chosen_as_the_site_chooses_it(tmp_path: Path) -> None:
+    assert search.data_kind(None, tmp_path) == "example"
+    assert search.data_kind("local", tmp_path) == "local"
+    (tmp_path / "data" / "aggregates").mkdir(parents=True)
+    (tmp_path / "data" / "aggregates" / "overview.json").write_text("{}")
+    assert search.data_kind(None, tmp_path) == "official"
+    assert search.data_kind("official", tmp_path) == "official"
+    assert search.data_kind("example", tmp_path) == "example"
+
+
+def test_example_data_leaves_no_search_files(tmp_path: Path) -> None:
+    out = tmp_path / "search"
+    Files({"meta.json": {"count": 1}}).write(out)
+    assert search.main(["--data", "example", "--out", str(out)]) == 0
+    assert not list(out.rglob("*.json"))
+
+
+def test_no_records_leave_no_search_files(tmp_path: Path) -> None:
+    out = tmp_path / "search"
+    Files({"meta.json": {"count": 1}}).write(out)
+    assert build_search(tmp_path / "empty", sources(tmp_path), out) == 0
+    assert not (out / "meta.json").exists()

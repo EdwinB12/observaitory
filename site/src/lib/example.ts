@@ -32,8 +32,8 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       cumulative: totals,
       newResults,
       newFollowUps,
+      withdrawn: rich ? Math.round(total * 0.01) : 0,
       followUps,
-      resultsWithFollowUps: Math.round(followUps / 2),
       contributors: rich ? totals.map((n, i) => ({ date: dates[i], count: Math.ceil(n ** 0.7) })) : [],
       subfields: rich
         ? [0.45, 0.3, 0.15, 0.1].map((share, i) => ({

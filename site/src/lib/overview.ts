@@ -34,8 +34,9 @@ export interface SourcePage {
   cumulative: number[];
   newResults: number[];
   newFollowUps: number[];
+  /** Results withdrawn or removed so far. They are not in the total. */
+  withdrawn: number;
   followUps: number;
-  resultsWithFollowUps: number;
   contributors: { date: string; count: number }[];
   subfields: { name: string; count: number }[];
   latest: { title: string; url: string; date: string; followUps: number }[];

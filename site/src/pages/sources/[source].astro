@@ -17,12 +17,18 @@ const { page, all } = Astro.props;
 const example = dataKind === "example";
 const total = page.cumulative.at(-1)!;
 const latestContributors = page.contributors.at(-1);
+// By date, as a day without a count is missing from the list.
+const weekAgo = new Date(Date.parse(page.snapshot) - 7 * 86_400_000).toISOString().slice(0, 10);
+const before = page.contributors.findLast((c) => c.date <= weekAgo);
+const newContributors = before && latestContributors ? latestContributors.count - before.count : 0;
 const facts = [
   [formatCount(total), total === 1 ? "result" : "results"],
   [formatChange(growth(page.cumulative, 1)), "since yesterday"],
   [formatChange(growth(page.cumulative, 7)), "in 7 days"],
+  ...(page.withdrawn > 0 ? [[formatCount(page.withdrawn), "withdrawn"]] : []),
   ...(page.followUps > 0 ? [[formatCount(page.followUps), "follow-ups"]] : []),
   ...(latestContributors ? [[formatCount(latestContributors.count), "contributors"]] : []),
+  ...(before ? [[formatChange(newContributors), "contributors in 7 days"]] : []),
 ];
 const largestArea = Math.max(...page.subfields.map((s) => s.count));
 const areasFigure = page.contributors.length > 0 ? 3 : 2;
@@ -50,8 +56,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     <div class="read">
       <h2 id="t-daily">Published each day</h2>
       <p class="lede">
-        The first result appeared on {formatDate(page.dates[0])}.{" "}
-        {page.followUps > 0 && `So far, ${plural(page.resultsWithFollowUps, "result has", "results have")} at least one follow-up.`}
+        The first result appeared on {formatDate(page.dates[0])}.
       </p>
     </div>
     <div class="plate">
@@ -123,9 +128,9 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   .meta { margin-bottom: 14px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
   h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }
 
-  .facts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0; padding-block: 16px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
-  .facts div { display: flex; flex-direction: column-reverse; }
-  .facts dt { font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 24px; margin: 0; padding-block: 16px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .facts dt { font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.3; color: var(--muted); }
   .facts dd { margin: 0; font-family: var(--f-head); font-size: 1.9rem; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
 
   #daily { min-height: 400px; }
@@ -142,7 +147,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   .latest a { color: var(--text); }
   .info { display: flex; gap: 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
   @media (max-width: 760px) {
-    .facts { gap: 14px 28px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; }
     .facts dd { font-size: 1.6rem; }
     .areas div { grid-template-columns: 8rem 1fr; }
   }

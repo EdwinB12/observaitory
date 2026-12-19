@@ -8,7 +8,7 @@ from pathlib import Path
 
 import polars as pl
 
-from pipeline.records import Record, from_frame, to_frame
+from pipeline.records import Record, from_frame, to_frame, withdrawn_by_title
 
 State = dict[str, Record]
 
@@ -42,8 +42,19 @@ def find_changes(
     fetched: Iterable[Record],
     now: datetime,
 ) -> list[Record]:
-    """Return the fetched records, plus the ones that are no longer at the source."""
-    changes = list(fetched)
+    """Return the fetched records, plus the ones that are no longer at the source.
+
+    A record whose title is marked as withdrawn becomes withdrawn, from the first time we see
+    the mark; this includes records stored before that rule."""
+    changes = []
+    for record in fetched:
+        before = state.get(record.record_id)
+        since = before.withdrawn_at if before and before.status == "withdrawn" else None
+        changes.append(withdrawn_by_title(record, since or now))
+    done = {record.record_id for record in changes}
+    for key in listed.keys() - done:
+        if (held := state.get(key)) and (marked := withdrawn_by_title(held, now)) is not held:
+            changes.append(replace(marked, fetched_at=now))
     for key in known_fingerprints(state).keys() - listed.keys():
         gone = state[key]
         changes.append(

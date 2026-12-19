@@ -1,7 +1,8 @@
 """The common record format: one result, or one follow-up, from one source (spec.md §5.1)."""
 
+import re
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
@@ -68,6 +69,23 @@ class Record:
             raise ValueError(f"{self.record_id}: withdrawn_at must be set only when not active")
         if (self.kind == "follow_up") != (self.parent_id is not None):
             raise ValueError(f"{self.record_id}: only follow-ups have a parent")
+
+
+# A mark that the result is withdrawn: before the title ("WITHDRAWN: …", "[Withdrawn] …") or in
+# brackets after it. The word alone is not enough, as titles can be about withdrawals.
+_WITHDRAWN = re.compile(
+    r"^\s*(?:withdrawn\s*[:.]|withdrawn\s+[-–—]|[\[(]\s*withdrawn\s*[\])]\s*:?)\s*(?=\S)"
+    r"|(?<=\S)\s*[\[(]\s*withdrawn\s*[\])]\s*$",
+    re.IGNORECASE,
+)
+
+
+def withdrawn_by_title(record: Record, seen: datetime) -> Record:
+    """The record as withdrawn since `seen`, without the mark, if its title carries one (§5.1)."""
+    title = _WITHDRAWN.sub("", record.title)
+    if record.status != "active" or title == record.title:
+        return record
+    return replace(record, title=title, status="withdrawn", withdrawn_at=seen)
 
 
 def to_frame(records: Iterable[Record]) -> pl.DataFrame:

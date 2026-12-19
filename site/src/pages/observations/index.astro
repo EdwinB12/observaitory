@@ -1,0 +1,33 @@
+---
+import Notice from "../../components/Notice.astro";
+import Page from "../../layouts/Page.astro";
+import { OBSERVATIONS } from "../../lib/observations";
+---
+
+<Page
+  title="Observations: observAItory"
+  description="Figures that look across the AI-assisted research platforms we follow."
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <h1>Observations</h1>
+    <p class="lede">Figures that look across the sources we follow, each on a page of its own.</p>
+    <ul class="list">
+      {OBSERVATIONS.map(({ label, href, about }) => (
+        <li>
+          <a href={href}>{label}</a>
+          <p>{about}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Page>
+
+<style>
+  .head { padding-top: 2.5rem; }
+  .list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--ink); }
+  .list li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .list a { font-family: var(--f-head); font-size: 1.5rem; letter-spacing: -0.02em; }
+  .list p { margin: 4px 0 0; color: var(--muted); }
+</style>

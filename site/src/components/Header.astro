@@ -1,16 +1,20 @@
 ---
 import Brand from "./Brand.astro";
 import Logo from "./Logo.astro";
+import { OBSERVATIONS } from "../lib/observations";
 
 // Pages from spec.md §8.1. Those without an href are not built yet, so they stay out of the menu.
-const allPages: { label: string; href?: string }[] = [
+// A page with `pages` opens a submenu of them (spec.md §8.4).
+type MenuPage = { label: string; href: string; pages?: { label: string; href: string }[] };
+const allPages: { label: string; href?: string; pages?: MenuPage["pages"] }[] = [
   { label: "Overview", href: "/" },
   { label: "Search", href: "/search/" },
   { label: "Sources", href: "/sources/" },
+  { label: "Observations", href: "/observations/", pages: OBSERVATIONS },
   { label: "Method", href: "/method/" },
   { label: "Data" },
 ];
-const pages = allPages.filter((page): page is { label: string; href: string } => page.href !== undefined);
+const pages = allPages.filter((page): page is MenuPage => page.href !== undefined);
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
 ---
@@ -22,12 +26,37 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
       <Brand />
     </a>
     <nav aria-label="Pages">
-      {pages.map(({ label, href }) => (
-        <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
-      ))}
+      {pages.map(({ label, href, pages: sub }) =>
+        sub ? (
+          <details class="sub">
+            <summary aria-current={isCurrent(href) ? "page" : undefined}>{label}</summary>
+            <ul>
+              <li><a href={href} aria-current={path === href ? "page" : undefined}>All {label.toLowerCase()}</a></li>
+              {sub.map((page) => (
+                <li><a href={page.href} aria-current={isCurrent(page.href) ? "page" : undefined}>{page.label}</a></li>
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
+        ),
+      )}
     </nav>
   </div>
 </header>
+
+<script>
+  // Submenus open on hover with a mouse, and on click or tap otherwise; Escape or a click elsewhere closes them.
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>("header details.sub")) {
+    const hover = matchMedia("(hover: hover) and (pointer: fine)");
+    menu.addEventListener("pointerenter", (e) => { if (hover.matches && e.pointerType === "mouse") menu.open = true; });
+    menu.addEventListener("pointerleave", (e) => { if (hover.matches && e.pointerType === "mouse") menu.open = false; });
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+    menu.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); }
+    });
+  }
+</script>
 
 <style>
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding-block: 22px; }
@@ -36,4 +65,11 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
   nav a { text-decoration: none; }
   nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--gold); }
   nav span { color: var(--muted); cursor: default; }
+  .sub { position: relative; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; display: inline-block; margin-left: 6px; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: 3px; }
+  summary:hover, summary[aria-current] { text-decoration: underline; text-decoration-color: var(--gold); }
+  .sub ul { position: absolute; z-index: 3; right: 0; top: 100%; min-width: 13rem; margin: 0; padding: 6px 0; list-style: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .sub li a { display: block; padding: 5px 14px; white-space: nowrap; }
 </style>

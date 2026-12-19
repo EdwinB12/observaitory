@@ -42,7 +42,7 @@ An open index of astronomical findings, sent as pull requests to a public GitHub
 The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images, code and data tables are never downloaded.
 
 ## What we store
-Identifier, title, link, publication date, field, area, object identifiers, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
+Identifier, title (the heading of the finding's page: `short_description`, else `name` or `title`; `name` is often only the object, such as "TYC 9155-1507-1", which is kept among the identifiers; a "WITHDRAWN (date):" before it is a status and is left out), link, publication date, field, area, object identifiers, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
 
 We also store the number of contributors at the end of each day.
 

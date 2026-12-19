@@ -49,6 +49,8 @@ class Name:
 class Catalogue:
     names: list[Name]
     not_stated: frozenset[str]
+    # Software that is not AI, such as Lean or Python: an item naming only these is left out.
+    not_ai: re.Pattern[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -73,8 +75,14 @@ def load(path: Path = CATALOGUE_FILE) -> Catalogue:
         for company, entries in (data.get(plural) or {}).items()
         for name, entry in entries.items()
     ]
+    software = data.get("not_ai") or []
+    not_ai = (
+        re.compile(rf"^(?:(?:{'|'.join(software)})\b[\s\w.()/:-]*?)+$", re.I) if software else None
+    )
     return Catalogue(
-        names=names, not_stated=frozenset(s.lower() for s in data.get("not_stated", []))
+        names=names,
+        not_stated=frozenset(s.lower() for s in data.get("not_stated", [])),
+        not_ai=not_ai,
     )
 
 
@@ -94,6 +102,8 @@ class Reader:
             if text.lower() in self.catalogue.not_stated:
                 continue
             spans = _spans(self.catalogue, text, free=False)
+            if not spans and self.catalogue.not_ai and self.catalogue.not_ai.match(text):
+                continue
             if not spans:
                 self.unknown[text] += 1
             for name in [text[start:end] for start, end, _ in spans] or [OTHER]:

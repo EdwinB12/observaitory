@@ -9,6 +9,7 @@ from pipeline.ai_models import NOT_NAMED, Catalogue
 
 LIST = """
 not_stated: [unknown, none]
+not_ai: ['lean( ?4)?', 'mathlib', 'python']
 models:
   Anthropic:
     Claude Opus 5.5: {match: 'claude[- ]?opus[- ]?5[.-]5'}
@@ -104,3 +105,10 @@ def test_free_text_that_names_no_known_ai(catalogue: Catalogue) -> None:
 
 def test_not_named_is_neither_known_nor_unknown(catalogue: Catalogue) -> None:
     assert ai_models.classify(catalogue, [NOT_NAMED]) == ai_models.Found([], False)
+
+
+def test_software_that_is_not_ai_is_left_out(catalogue: Catalogue) -> None:
+    reader = ai_models.Reader(catalogue)
+    assert reader.fields(["Lean 4 (v4.36.0)", "Lean FRO Lean 4", "Mathlib community Mathlib"]) == []
+    assert reader.fields(["Lean 4, GPT-6"]) == ["GPT-6"]
+    assert reader.unknown == {}

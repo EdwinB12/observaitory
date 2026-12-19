@@ -24,6 +24,35 @@ not_stated:
   - a model in a harness
   - unknown-runtime-id
 
+# Software that sources list among the tools used but that is not AI: an item naming only these
+# is left out, not counted as an AI the list does not know.
+not_ai:
+  - 'lean( ?4)?'
+  - 'mathlib'
+  - 'c?python( ?3)?'
+  - 'sage(math)?'
+  - 'sympy'
+  - 'numpy'
+  - 'scipy'
+  - 'mpmath'
+  - 'magma'
+  - 'pari(/gp)?'
+  - 'gap'
+  - 'macaulay2'
+  - '(wolfram )?mathematica'
+  - 'maple'
+  - 'matlab'
+  - 'julia'
+  - 'rust'
+  - 'flint'
+  - 'python-flint'
+  - 'arb'
+  - 'networkx'
+  - 'z3'
+  - 'latex'
+  - 'jupyter'
+  - 'git(hub)?'
+
 models:
   Anthropic:
     Claude Opus 5.5: {match: '(claude[-\s._]?)?opus[-\s._]?5[-\s._]5'}
@@ -44,7 +73,7 @@ models:
     GPT-6.2 Sol: {match: '(gpt[-\s._]?)?6[-\s._]?2[-\s._]?sol|sol[-\s._]?6[-\s._]?2'}
     GPT-6.2 Pro: {match: 'gpt[-\s._]?6[-\s._]2[-\s._]?pro'}
     GPT-6.2: {match: 'gpt[-\s._]?6[-\s._]2'}
-    GPT-6.1 Sol: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?sol'}
+    GPT-6.1 Sol: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?sol|sol[-\s._]?6[-\s._]1'}
     GPT-6.1 Terra: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?terra'}
     GPT-6 Astra: {match: 'gpt[-\s._]?6[-\s._]?astra'}
     GPT-6 Sol: {match: 'gpt[-\s._]?6[-\s._]?sol'}
@@ -79,6 +108,8 @@ models:
     DeepSeek, version not stated: {match: 'deepseek', generic: family}
   Moonshot AI:
     Kimi K3.1 Pro: {match: 'kimi[-\s._]?k3[-\s._]1[-\s._]?pro'}
+    Kimi K3: {match: 'kimi[-\s._]?k3'}
+    Kimi, version not stated: {match: 'kimi', generic: family}
   Alibaba:
     Qwen 3.8 Flash: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?flash'}
     Qwen, version not stated: {match: 'qwen', generic: family}
@@ -96,6 +127,10 @@ models:
     Composer, version not stated: {match: 'composer'}
   Tencent:
     Hunyuan: {match: 'hunyuan|hy4'}
+  Harmonic:
+    Aristotle: {match: 'aristotle'}
+  Axiom Math:
+    AxiomProver: {match: 'axiom[-\s._]?prover'}
   StepFun:
     Step 5 Preview: {match: 'step[-\s._]?5[-\s._]?preview'}
 
@@ -122,5 +157,13 @@ tools:
     GitHub Copilot: {match: 'github[-\s._]?copilot'}
   Mistral AI:
     Mistral Vibe: {match: 'mistral[-\s._]?vibe'}
+  Google DeepMind:
+    AlphaEvolve: {match: 'alpha[-\s._]?evolve'}
+  Microsoft:
+    Microsoft Copilot: {match: 'microsoft[-\s._]?copilot'}
+  Quora:
+    Poe: {match: 'poe'}
+  Nous Research:
+    Hermes Agent: {match: 'hermes[-\s._]?agent'}
   xAI:
     Grok Build: {match: 'grok[-\s._]?build'}

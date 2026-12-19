@@ -29,8 +29,9 @@ DOWNLOADS_AT_ONCE = 6
 # The lines that credit the people and the AI behind a finding.
 CREDITS = ("discoverer", "found_by", "measured_by")
 # What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit,
-# "ai3" its Agent-Model, Agent-Platform and Authored-by trailers.
-READ = "ai3"
+# "ai3" its Agent-Model, Agent-Platform and Authored-by trailers, "ai3-t" the page's heading as
+# the title.
+READ = "ai3-t"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
@@ -267,10 +268,16 @@ def _values(value: object, keys: tuple[str, ...]) -> Iterator[object]:
             yield from _values(inner, keys)
 
 
+# A status that Skydex puts before the heading of a withdrawn finding: a label, never stored.
+_STATUS = re.compile(r"^(?:withdrawn|retracted|superseded)\b[^:]{0,40}:\s*", re.I)
+
+
 def _title(header: dict[str, Any]) -> str | None:
-    for key in ("name", "title", "short_description"):
-        if header.get(key):
-            return " ".join(str(header[key]).split())
+    """The heading of the finding's page: `short_description`, which Skydex shows as the title,
+    above `name` (often only the object, such as "TYC 9155-1507-1") and `title`."""
+    for key in ("short_description", "name", "title"):
+        if text := _STATUS.sub("", " ".join(str(header.get(key) or "").split())):
+            return text
     return None
 
 

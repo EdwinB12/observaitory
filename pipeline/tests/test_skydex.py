@@ -125,7 +125,7 @@ def test_finding(records: dict[str, Record]) -> None:
         source="skydex",
         source_id="gaia-blackout-420",
         url="https://skydex.org/gaia-blackout-420",
-        title="Gaia DR4 420785642573832576",
+        title="Star that lost 94% of its light for 135 days",
         field="astronomy",
         subfield="Stars and transients",
         kind="result",
@@ -149,8 +149,20 @@ def test_batch_is_one_record_with_its_size(records: dict[str, Record]) -> None:
     assert records["fashi-zoa-465-galaxies"].batch_size == 465
 
 
-def test_title_is_used_when_there_is_no_name(records: dict[str, Record]) -> None:
-    assert records["gaia-dr4-4046550789993469056"].title.startswith("Isolated Blue")
+def test_title_is_the_heading_of_the_page(records: dict[str, Record]) -> None:
+    # Skydex shows short_description as the heading, above name and title.
+    assert records["gaia-dr4-4046550789993469056"].title.startswith("Sole isolated (nbr5=0")
+    assert records["2006-rh120-2020-cd3-minimoon-returns"].title.startswith(
+        "The first two asteroids ever seen orbiting Earth"
+    )
+    # Without one, the name is the title.
+    assert records["jwst-hst-muse-cool-j0335-1927"].title.startswith("COOL J0335-1927")
+
+
+def test_a_withdrawal_in_the_heading_is_not_kept(records: dict[str, Record]) -> None:
+    title = records["elg-2-j141627"].title
+    assert title.startswith("Mid-IR source offset 2.0-3.1")
+    assert "withdrawn" not in title.lower()
 
 
 def test_identifiers_given_by_catalogue(records: dict[str, Record]) -> None:

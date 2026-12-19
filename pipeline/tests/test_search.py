@@ -59,6 +59,7 @@ def lookup(files: Files, word: str) -> list[int]:
 def test_words_fold_accents_and_drop_short_and_common_words() -> None:
     assert fold("Erdős–Szemerédi") == "erdos–szemeredi"
     assert fold("Łukasiewicz Straße") == "lukasiewicz strasse"
+    assert fold("Sum-free sets in 𝔽₂ⁿ and ℝ³") == "sum-free sets in f2n and r3"
     assert words("On the sum-free sets of Erdős, a 2-colouring of ℕ") == [
         "sum",
         "free",
@@ -210,6 +211,24 @@ def test_writing_keeps_files_in_place_and_removes_old_ones(tmp_path: Path) -> No
     Files({"meta.json": {"count": 2}}).write(out)
     assert json.loads((out / "meta.json").read_text()) == {"count": 2}
     assert not (out / "words/ab.json").exists()
+
+
+def test_a_file_left_with_other_capitals_is_replaced(tmp_path: Path) -> None:
+    # On a Mac both names are the same file, which must not be removed once written.
+    out = tmp_path / "search"
+    Files({"words/Op.json": {}}).write(out)
+    Files({"words/op.json": {"opus": [1]}}).write(out)
+    assert [p.name for p in (out / "words").iterdir()] == ["op.json"]
+
+
+def test_file_names_differ_by_more_than_capitals(tmp_path: Path) -> None:
+    records = [
+        at("example", "a", title="Opus and 𝕆ption"),
+        at("example", "b", title="F2 and 𝔽₂"),
+    ]
+    names = index(sources(tmp_path), records, [], utc(4).date()).files
+    assert len({name.lower() for name in names}) == len(names)
+    assert "words/f2.json" in names and "words/F2.json" not in names
 
 
 def test_build_search_reads_the_stored_records_of_enabled_sources(tmp_path: Path) -> None:

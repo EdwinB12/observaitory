@@ -219,7 +219,7 @@ Lowercase `namespace:id`. Each key a record yields has a **role**, `work` or `pr
 | `doi` | (above) | a work |
 | `mathoverflow`, `mse` | `mathoverflow:12345` | question number, for a problem taken from MathOverflow or Mathematics Stack Exchange |
 | `skydex` | `skydex:<id>` | Skydex entry; also read from a link to its page (`skydex.org/<id>`) where a source gives it as the same work |
-| `askully` | `askully:ask-2612.00020` | Askully post id; its "Also posted at" links to tracked sources (Skydex, Palomar, Hexagon, openai/math) are the same work; an arXiv link there is an earlier preprint by the same author, so it is not used |
+| `askully` | `askully:ask-2612.00020` | Askully post id; its "Also posted at" links to tracked sources (Skydex, Palomar, Hexagon, openai/math) and to DOIs are the same work, as the submitter gives them as places where this work is posted; an arXiv link there is an earlier preprint by the same author, so it is not used |
 | `tic`, `gaia`, `simbad` | `gaia:DR3 …` | astronomical catalogue ids, for Skydex objects |
 
 ### 6.2 Matching rules, in order

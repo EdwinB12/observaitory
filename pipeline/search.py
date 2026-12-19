@@ -1,7 +1,7 @@
 """Write the site's search files: an index split into small files (spec.md §9).
 
-The files of the Erdős board (spec.md §8.4) are written next to them, in `erdos/`, from the
-same records.
+The files of the observations (spec.md §8.4) are written next to them, in `erdos/` and `oeis/`,
+from the same records.
 
 A query fetches only the files for its words, plus the records it shows, so the transfer stays
 small however many records there are. The page (`site/src/lib/search.ts`) reads words with the
@@ -21,7 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from pipeline import ai_models, crossmatch, erdos
+from pipeline import ai_models, crossmatch, erdos, oeis
 from pipeline.build import FIELD_NAMES, _published, last_full_day
 from pipeline.config import SOURCES_FILE, Source, load_sources
 from pipeline.records import Record
@@ -260,15 +260,15 @@ def index(
 
 
 def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> int:
-    """Write the search files for the records under `root`, and the Erdős board's files in the
-    folder `erdos` next to them; return how many records are searched.
+    """Write the search files for the records under `root`, and the observations' files in the
+    folders `erdos` and `oeis` next to them; return how many records are searched.
 
-    With no records, the files of an earlier index and board are removed."""
+    With no records, the files of an earlier index and observations are removed."""
     sources = {key: source for key, source in sources.items() if source.enabled}
     runs = {key: run for key, run in load_runs(root).items() if key in sources}
     if not runs:
-        Files({}).write(out)
-        Files({}).write(out.parent / "erdos")
+        for folder in (out, out.parent / "erdos", out.parent / "oeis"):
+            Files({}).write(folder)
         return 0
     end = last_full_day(runs.values())
     records = [r for key in runs for r in load_state(root, key).values()]
@@ -278,6 +278,7 @@ def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> 
     files = index(sources, records, entities, end)
     files.write(out)
     Files(erdos.files(sources, records, entities, end)).write(out.parent / "erdos")
+    Files(oeis.files(sources, records, end)).write(out.parent / "oeis")
     return files.files["meta.json"]["count"]
 
 
@@ -307,8 +308,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     kind = data_kind(args.data)
     if kind == "example":
-        Files({}).write(args.out)
-        Files({}).write(args.out.parent / "erdos")
+        for folder in (args.out, args.out.parent / "erdos", args.out.parent / "oeis"):
+            Files({}).write(folder)
         print("Example data: no search files.")
         return 0
     root = REPOSITORY / ("local-data" if kind == "local" else "data")

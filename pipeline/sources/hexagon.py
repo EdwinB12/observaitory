@@ -159,7 +159,8 @@ def _list_works(
         data = _request(client, "works", **query)
         for work in data["works"]:
             tools = [
-                f"{t.get('provider') or ''} {t.get('name') or ''}" for t in work.get("tools") or []
+                " ".join(str(t.get(key) or "") for key in ("provider", "name", "version"))
+                for t in work.get("tools") or []
             ]
             works.append({key: work.get(key) for key in KEPT} | {"tools": reader.fields(tools)})
             if work.get("sponsorUserId"):

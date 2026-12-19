@@ -59,17 +59,18 @@ spec.md
 
 ```bash
 uv sync                                   # install pipeline deps
-uv run python -m pipeline.run --source hexagon   # fetch one source
-uv run python -m pipeline.run --all       # full pipeline locally
+uv run python -m pipeline.run --source skydex --local   # real data, into local-data/ (ignored by git)
+uv run python -m pipeline.run --all       # every enabled source, into data/
 uv run pytest                             # tests (no network)
 uv run ruff check . && uv run ruff format .
-cd site && npm install && npm run dev     # local site
+cd site && npm install && npm run dev     # local site, example data
+cd site && npm run dev:local              # local site, real records from local-data/
 cd site && npm run build                  # static build → site/dist
 ```
 
 ## Pipeline conventions
 
-- **Adapter contract.** Each adapter in `pipeline/sources/` exposes `fetch(since: datetime | None) -> Iterable[RawRecord]` and `to_records(raw) -> Iterable[Record]`. Adapters do no crossmatching and no aggregation.
+- **Adapter contract.** Each adapter in `pipeline/sources/` exposes `fetch(source, known, client, now) -> Listing` and `to_records(source, raw) -> Iterator[Record]`. `known` maps the records we already have to their fingerprints; a `Listing` holds everything now at the source, plus the raw content of what is new or changed. Adapters do no crossmatching and no aggregation.
 - **Every record carries provenance:** `source`, `source_id`, `url`, `fetched_at`, plus `published_at` from the source when available (this is what lets us backfill history). `published_at` is when it appeared publicly at the source; all dates and days are UTC.
 - **Canonical keys** are lowercase `namespace:id`: `oeis:A393858`, `erdos:548`, `doi:10.…`, `arxiv:2611.11645`, `fc:<formal-conjectures id>`, `hex:<id>`, `skydex:<id>`. Crossmatch by exact identifier first; fuzzy matching only proposes matches, with a recorded score and rule. Manual decisions go in `overrides.yaml`.
 - **Counting** follows `spec.md` §5.1: one finding is one result, a batch counts once, null results count. Follow-ups and withdrawn results are recorded but not in the total.

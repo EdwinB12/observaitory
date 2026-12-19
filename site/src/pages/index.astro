@@ -62,10 +62,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   <section aria-labelledby="t-growth">
     <div class="read">
       <h2 id="t-growth">Findings over time</h2>
-      <p class="lede">Each line is one source, named at its end, in the colour shown above for the largest. The log scale keeps small sources readable; the linear one shows true proportions.</p>
     </div>
     <div class="plate">
-      <Figure>
+      <Figure number={1} example={dataKind === "example"}>
         <Fragment slot="content">
           <div class="controls">
             {data.events.length > 0 && (
@@ -82,6 +81,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
             aria-label={`Cumulative findings per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
+        Timeline of findings: the running total of each source, day by day, one line per source, named at its end.{data.events.length > 0 && " Events adds AI news to the timeline."}
       </Figure>
       <ol id="events" hidden>
         {data.events.map(({ date, title, url }, i) => (

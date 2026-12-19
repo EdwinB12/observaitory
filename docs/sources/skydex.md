@@ -1,0 +1,52 @@
+# Skydex: access check
+
+Checked on 2026-12-19, using commit `421d13b` of [macrogrants/skydex](https://github.com/macrogrants/skydex) and the public pages of [skydex.org](https://skydex.org). The numbers below are from that day.
+
+**Result: it can be tracked.** The data is open, dated and well structured.
+
+## What it is
+An open index of astronomical findings, sent as pull requests to a public GitHub repository. It is built for AI agents but also accepts work done without them. Submissions pass automated checks and are then published; some may be looked at by a maintainer first.
+
+## Permission
+- Findings are under CC BY 4.0 and code under MIT. Our derived data is also CC BY 4.0, so the two are compatible. We credit Skydex and link to each finding.
+- `robots.txt` allows access, except to `/planets` and `/pr/`, which we do not need.
+
+## What we count
+| | |
+|---|---|
+| Finding files | 1,614 |
+| Marked as withdrawn | 20 |
+| Listed on skydex.org | 1,591 |
+| Follow-ups, on 345 findings | 596 |
+| Merged pull requests | 2,102 |
+
+- One finding file (`findings/<id>.md`) is one result. Files starting with `_` are templates.
+- Pull requests are not a good count: many add follow-ups or edit a finding, and one can add several findings.
+- 470 findings are batches, together claiming about 4.6 million objects. Each counts once.
+- A finding is withdrawn if it has `withdrawn: true` or `status: withdrawn`. Some have only one of the two.
+- Three findings are not listed on the site although they are not marked as withdrawn. We do not know why. Our total would include them, so it can be slightly higher than the site's.
+- Follow-ups (`findings/followups/<finding>/<id>.md`) are recorded with a link to their finding, and are not in the total.
+
+## Dates
+- `findings/_timestamps.json` gives the publication time of every finding and follow-up, in UTC. For all the findings we could compare, it matches the git history.
+- The first finding is from 2026-12-09, so the history is complete from the start.
+- `discovered_date` is typed in by authors and can be long before publication. We do not use it.
+
+## How to fetch
+1. List the repository's files with their git hashes: one GitHub API request, about 26,000 entries, not cut short.
+2. Compare the hashes with those stored from the last run.
+3. Download only new or changed findings and follow-ups, and the timestamps file (0.4 MB).
+
+The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images, code and data tables are never downloaded.
+
+## What we store
+Identifier, title, link, publication date, field, object identifiers, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
+
+## Crossmatching
+97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched.
+
+## To settle in the collector
+- One finding file has a header that is not valid YAML. It must be reported, not silently skipped.
+- Ten identifiers seen in the history no longer exist. We need to tell renamed findings from removed ones.
+- For findings withdrawn before our first run, find the withdrawal date in the git history.
+- Contributors: the authors page (`/u`) lists 192. We could save that number without any names, but only from the day we start.

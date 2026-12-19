@@ -32,7 +32,12 @@ _ARXIV_IS_PROBLEM = {"lefttosolve"}
 
 _OEIS = re.compile(r"\bA(\d{6})\b")
 # Only after "problem" or "#", so that years and names such as Erdős–Szekeres are not read.
-_ERDOS = re.compile(r"Erd[őo]s\s+(?:problems?\s*#?|#)\s*(\d+)\b", re.I)
+# Titles may come in TeX, as in "Erd\H{o}s Problem \#125".
+_ERDOS = re.compile(
+    r"Erd(?:[őöo]|o\u030b|\\H\s*\{?o\}?|\{\\H\s*\{?o\}?\})s(?:['’]s?)?"
+    r"\s+(?:problems?\s*(?:\\?#)?|\\?#)\s*(\d+)\b",
+    re.I,
+)
 _ARXIV = re.compile(r"(?<![\d.])(\d{4}\.\d{4,5})(?:v\d+)?(?!\d)")
 
 # Links to an original, as aiXiv gives them: (pattern, namespace).

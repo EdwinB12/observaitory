@@ -91,6 +91,53 @@ def test_removal_keeps_an_earlier_withdrawal_date() -> None:
     assert (gone.status, gone.withdrawn_at) == ("removed", utc(5))
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "WITHDRAWN: A bound",
+        "Withdrawn. A bound",
+        "Withdrawn – A bound",
+        "[Withdrawn] A bound",
+        "(withdrawn): A bound",
+        "A bound (Withdrawn)",
+        "A bound [withdrawn]",
+    ],
+)
+def test_a_title_marked_as_withdrawn_is_withdrawn(title: str) -> None:
+    (change,) = find_changes({}, {"example:a": "v1"}, [record("a", title=title)], utc(12))
+    assert (change.title, change.status, change.withdrawn_at) == ("A bound", "withdrawn", utc(12))
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Lessons from Withdrawn AI-Authored Submissions",
+        "Withdrawn papers and their citations",
+        "Reply: BD-17 5510 withdrawn, prior listings credited",
+        "ELG-39/41/43 survive; 40/42/44 withdrawn",
+        "Withdrawn",
+    ],
+)
+def test_a_title_about_withdrawals_is_not_withdrawn(title: str) -> None:
+    (change,) = find_changes({}, {"example:a": "v1"}, [record("a", title=title)], utc(12))
+    assert (change.title, change.status) == (title, "active")
+
+
+def test_a_stored_title_marked_as_withdrawn_is_withdrawn_once() -> None:
+    state = {"example:a": record("a", title="WITHDRAWN: A bound"), "example:b": record("b")}
+    listed = {"example:a": "v1", "example:b": "v1"}
+    (change,) = find_changes(state, listed, [], utc(12))
+    assert (change.title, change.withdrawn_at, change.fetched_at) == ("A bound", utc(12), utc(12))
+    state["example:a"] = change
+    assert find_changes(state, listed, [], utc(13)) == []
+    # An edit keeps the date; one that takes the mark away makes it active again.
+    edited = record("a", title="WITHDRAWN: A better bound", fingerprint="v2")
+    (again,) = find_changes(state, listed, [edited], utc(14))
+    assert (again.status, again.withdrawn_at) == ("withdrawn", utc(12))
+    (back,) = find_changes(state, listed, [record("a", title="A bound")], utc(14))
+    assert back.status == "active"
+
+
 def test_removed_record_is_reported_once_and_can_return() -> None:
     state = {"example:a": record("a", status="removed", withdrawn_at=utc(5))}
     assert find_changes(state, {}, [], utc(12)) == []

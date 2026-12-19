@@ -22,7 +22,7 @@ const byFirstFinding = [...sources].sort((a, b) => a.dates[0].localeCompare(b.da
   <div class="plate">
     <table>
       <thead>
-        <tr><th>Source</th><th class="wide">Field</th><th class="n">Contributions</th><th class="n">Since yesterday</th><th class="n">In 7 days</th><th class="wide">First contribution</th></tr>
+        <tr><th>Source</th><th class="wide">Field</th><th class="n">Contributions</th><th class="n wide">Since yesterday</th><th class="n">In 7 days</th><th class="n">Submitters</th><th class="wide">First contribution</th></tr>
       </thead>
       <tbody>
         {byFirstFinding.map((s) => (
@@ -30,8 +30,9 @@ const byFirstFinding = [...sources].sort((a, b) => a.dates[0].localeCompare(b.da
             <th scope="row"><a href={`/sources/${s.key}/`}>{s.name}</a></th>
             <td class="wide">{s.field}</td>
             <td class="n total">{formatCount(s.cumulative.at(-1)!)}</td>
-            <td class="n">{formatChange(growth(s.cumulative, 1))}</td>
+            <td class="n wide">{formatChange(growth(s.cumulative, 1))}</td>
             <td class="n">{formatChange(growth(s.cumulative, 7))}</td>
+            <td class="n">{s.contributors.length > 0 ? formatCount(s.contributors.at(-1)!.count) : "–"}</td>
             <td class="wide">{formatDate(s.dates[0])}</td>
           </tr>
         ))}

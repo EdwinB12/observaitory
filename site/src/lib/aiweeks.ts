@@ -1,6 +1,7 @@
 /** The data of "Which AI, over time" (spec.md §8.4). Only runs at build time. */
 import { existsSync, readFileSync } from "node:fs";
-import { dataKind, loadOverview } from "./data";
+import { dataKind, loadEvents, loadOverview } from "./data";
+import { eventsBetween, type NewsEvent } from "./events";
 
 /** A source's week: contributions, those naming a model, and by company and by model. */
 export type SourceWeek = [number, number, number[], number[]];
@@ -18,7 +19,8 @@ export interface AiWeeks {
   models: [string, string][];
   perSource: Record<string, SourceWeek[]>;
   all: AllWeek[];
-  events: { date: string; kind: string; title: string; url: string }[];
+  /** AI news within the weeks; not in the file, read from `data/events.yaml`. */
+  events: NewsEvent[];
 }
 
 /** Written before every build and dev server by `python -m pipeline.search`. */
@@ -28,7 +30,8 @@ export function loadAiWeeks(): AiWeeks {
   if (dataKind === "example") return exampleWeeks();
   if (!existsSync(FILE))
     throw new Error("No declared-AI file. In site/, run: npm run search");
-  return JSON.parse(readFileSync(FILE, "utf-8"));
+  const data = JSON.parse(readFileSync(FILE, "utf-8"));
+  return { ...data, events: data.weeks.length ? eventsBetween(loadEvents(), data.weeks[0], data.until) : [] };
 }
 
 /** Made-up weeks from the example sources, the same on every build. */

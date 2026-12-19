@@ -374,7 +374,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 | `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (once it exists, §6) → aggregate → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
 | `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
-| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm run build` |
+| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm test`, `npm run build` |
 
 Rules:
 - Every change reaches `main` through a PR, including data. `main` is protected.

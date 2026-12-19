@@ -1,5 +1,6 @@
 /** Made-up data for layout work. Pages that show it say so. */
 import raw from "../example-data/overview.json";
+import { eventsForSource } from "./events";
 import type { Overview, SourcePage } from "./overview";
 
 export const exampleOverview = {
@@ -34,10 +35,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       fetchedAt: `${exampleOverview.snapshot}T23:59:00Z`,
       dates,
       cumulative: withFollowUps,
-      events: [
-        ...exampleOverview.events.filter((e) => e.date < dates[0]).slice(-1),
-        ...exampleOverview.events.filter((e) => e.date >= dates[0]),
-      ],
+      events: eventsForSource(exampleOverview.events, dates[0], exampleOverview.snapshot),
       newResults,
       newFollowUps,
       withdrawn: rich ? Math.round(total * 0.01) : 0,

@@ -2,8 +2,6 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-import pytest
-
 from pipeline import ai_models
 from pipeline.build import (
     across_sources,
@@ -11,8 +9,6 @@ from pipeline.build import (
     contributors_on,
     daily_totals,
     declared_ai,
-    events_for,
-    load_events,
     overview,
     source_page,
 )
@@ -133,56 +129,6 @@ def test_contributors_on_takes_the_last_count_up_to_the_day() -> None:
     assert contributors_on(counts, date(2026, 1, 2)) == 3
     assert contributors_on(counts, date(2026, 1, 5)) == 7
     assert contributors_on(counts, date(2025, 12, 31)) is None
-
-
-def test_events_are_read_oldest_first(tmp_path: Path) -> None:
-    path = tmp_path / "events.yaml"
-    path.write_text(
-        """
-- date: 2026-11-17
-  kind: model
-  title: Later
-  url: https://example.org/later
-- date: 2026-05-20
-  kind: milestone
-  title: Earlier
-  url: https://example.org/earlier
-""",
-        encoding="utf-8",
-    )
-    assert [e["title"] for e in load_events(path)] == ["Earlier", "Later"]
-    assert load_events(path)[0]["date"] == "2026-05-20"
-    assert load_events(tmp_path / "none.yaml") == []
-
-
-def test_unknown_event_kind_is_refused(tmp_path: Path) -> None:
-    path = tmp_path / "events.yaml"
-    path.write_text("- {date: 2026-01-01, kind: rumour, title: X, url: https://x}\n")
-    with pytest.raises(ValueError, match="rumour"):
-        load_events(path)
-
-
-def test_overview_leaves_out_events_after_the_last_day(tmp_path: Path) -> None:
-    (tmp_path / "sources.yaml").write_text(SOURCES)
-    sources = load_sources(tmp_path / "sources.yaml")
-    states = {"example": [record("a", published_at=utc(1))]}
-    events = [
-        {"date": "2025-12-20", "kind": "model", "title": "Before", "url": "https://x"},
-        {"date": "2026-01-09", "kind": "model", "title": "After", "url": "https://x"},
-    ]
-    data = overview(sources, states, date(2026, 1, 3), events=events)
-    assert data is not None
-    assert [e["title"] for e in data["events"]] == ["Before"]
-
-
-def test_a_source_page_has_its_events_and_the_one_before() -> None:
-    events = [
-        {"date": d, "kind": "model", "title": d, "url": "https://example.org"}
-        for d in ("2025-11-01", "2025-12-20", "2026-01-02", "2026-02-01")
-    ]
-    kept = events_for(events, date(2026, 1, 1), date(2026, 1, 3))
-    assert [e["date"] for e in kept] == ["2025-12-20", "2026-01-02"]
-    assert events_for(events[3:], date(2026, 1, 1), date(2026, 1, 3)) == []
 
 
 def test_the_front_page_says_when_the_data_was_fetched(tmp_path: Path) -> None:

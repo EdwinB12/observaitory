@@ -1,5 +1,6 @@
 /** Picks the data the site is built from. Only runs at build time. */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { eventsBetween, eventsForSource, parseEvents } from "./events";
 import { exampleOverview, exampleSourcePages } from "./example";
 import type { Overview, SourcePage } from "./overview";
 
@@ -33,17 +34,25 @@ function checkLocalData(): void {
   }
 }
 
+/** AI news, with official and local data alike; the example data has its own made-up events. */
+export const loadEvents = () => parseEvents(readFileSync("../data/events.yaml", "utf-8"));
+
 export function loadOverview(): Overview {
   if (dataKind === "example") return exampleOverview;
   checkLocalData();
-  return read("overview.json");
+  const overview = read("overview.json");
+  return { ...overview, events: eventsBetween(loadEvents(), null, overview.snapshot) };
 }
 
 /** Every source, the one with the most results first. */
 export function loadSourcePages(): SourcePage[] {
   if (dataKind === "example") return exampleSourcePages;
   checkLocalData();
+  const events = loadEvents();
   return readdirSync(`${FOLDERS[dataKind]}/sources`)
-    .map((file): SourcePage => read(`sources/${file}`))
+    .map((file): SourcePage => {
+      const page = read(`sources/${file}`);
+      return { ...page, events: eventsForSource(events, page.dates[0], page.snapshot) };
+    })
     .sort((a, b) => b.cumulative.at(-1)! - a.cumulative.at(-1)!);
 }

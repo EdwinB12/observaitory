@@ -7,8 +7,6 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from pipeline import ai_models, crossmatch
 from pipeline.config import Source
 from pipeline.records import Record
@@ -86,35 +84,11 @@ def contributors_on(counts: Mapping[date, int], end: date) -> int | None:
     return counts[max(known)] if known else None
 
 
-EVENTS = Path(__file__).parents[1] / "data" / "events.yaml"
-EVENT_KINDS = {"model", "milestone", "tool", "counting"}
-
-
-def load_events(path: Path = EVENTS) -> list[dict[str, str]]:
-    """Read the AI news events chosen by the maintainer (spec §5.5), oldest first."""
-    if not path.exists():
-        return []
-    events = []
-    for event in yaml.safe_load(path.read_text(encoding="utf-8")) or []:
-        if event["kind"] not in EVENT_KINDS:
-            raise ValueError(f"unknown event kind {event['kind']!r} in {path.name}")
-        events.append(
-            {
-                "date": date.fromisoformat(str(event["date"])).isoformat(),
-                "kind": event["kind"],
-                "title": event["title"],
-                "url": event["url"],
-            }
-        )
-    return sorted(events, key=lambda e: e["date"])
-
-
 def overview(
     sources: Mapping[str, Source],
     states: Mapping[str, list[Record]],
     end: date,
     contributors: Mapping[str, Mapping[date, int]] | None = None,
-    events: Iterable[Mapping[str, str]] = (),
     fetched_at: datetime | None = None,
     entities: Iterable[crossmatch.Entity] = (),
 ) -> dict[str, Any] | None:
@@ -143,7 +117,6 @@ def overview(
             )
             for key, records in states.items()
         ],
-        "events": [dict(e) for e in events if e["date"] <= end.isoformat()],
         **_crossmatches(sources, states, entities),
     }
 
@@ -214,21 +187,12 @@ def across_sources(
 LATEST = 10
 
 
-def events_for(events: Iterable[Mapping[str, str]], start: date, end: date) -> list[dict[str, str]]:
-    """The events from `start` to `end`, and the last one before `start`, oldest first."""
-    ordered = sorted(events, key=lambda e: e["date"])
-    before = [e for e in ordered if e["date"] < start.isoformat()]
-    during = [e for e in ordered if start.isoformat() <= e["date"] <= end.isoformat()]
-    return [dict(e) for e in before[-1:] + during]
-
-
 def source_page(
     source: Source,
     records: list[Record],
     contributors: Mapping[date, int],
     end: date,
     run: datetime,
-    events: Iterable[Mapping[str, str]] = (),
     across: Mapping[str, Any] | None = None,
     catalogue: ai_models.Catalogue | None = None,
 ) -> dict[str, Any] | None:
@@ -265,7 +229,6 @@ def source_page(
         "fetchedAt": run.isoformat(),
         "dates": [day.isoformat() for day in days],
         "cumulative": daily_totals(records, days),
-        "events": events_for(events, days[0], end),
         # Everything published on a day, even if withdrawn since, so past days never change.
         "newResults": [new["result"][day] for day in days],
         "newFollowUps": [new["follow_up"][day] for day in days],
@@ -366,19 +329,18 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     end = last_full_day(runs.values())
     states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
     contributors = {key: load_contributors(root, key) for key in states}
-    events = load_events()
     # Works and problems found on two or more sources (spec §6), up to the last full day.
     overrides = crossmatch.load_overrides(root / "overrides.yaml")
     counted = [r for rs in states.values() for r in rs if _published(r) <= end]
     entities = crossmatch.match(counted, overrides)
     fetched = max(runs.values())
-    if data := overview(sources, states, end, contributors, events, fetched, entities):
+    if data := overview(sources, states, end, contributors, fetched, entities):
         _write(root / "aggregates" / "overview.json", data)
     catalogue = ai_models.load(AI_MODELS) if AI_MODELS.exists() else None
     for key, records in states.items():
         across = across_sources(key, sources, entities)
         page = source_page(
-            sources[key], records, contributors[key], end, runs[key], events, across, catalogue
+            sources[key], records, contributors[key], end, runs[key], across, catalogue
         )
         if page:
             _write(root / "aggregates" / "sources" / f"{key}.json", page)

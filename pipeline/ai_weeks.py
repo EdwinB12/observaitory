@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from pipeline import ai_models
-from pipeline.build import _published, load_events
+from pipeline.build import _published
 from pipeline.config import Source
 from pipeline.records import Record
 
@@ -34,7 +34,6 @@ def files(
     records: Iterable[Record],
     end: date,
     catalogue: ai_models.Catalogue,
-    events: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """`weeks.json`, for the active records up to `end`."""
     # By source and week: contributions, those naming a model, and by company and by model.
@@ -93,7 +92,6 @@ def files(
         ]
         return [len(rows), sum(r[1] for r in rows), mean(2, len(companies)), mean(3, len(models))]
 
-    since = weeks[0].isoformat()
     return {
         "weeks.json": {
             "until": end.isoformat(),
@@ -104,10 +102,5 @@ def files(
             "models": [[m, company_of.get(m, "")] for m in models],
             "perSource": per_source,
             "all": [average(i) for i in range(len(weeks))],
-            "events": [
-                e
-                for e in (load_events() if events is None else events)
-                if since <= e["date"] <= end.isoformat()
-            ],
         }
     }

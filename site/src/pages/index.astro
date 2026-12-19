@@ -1,0 +1,189 @@
+---
+import Figure from "../components/Figure.astro";
+import exampleData from "../example-data/overview.json";
+import Page from "../layouts/Page.astro";
+import {
+  HIGHLIGHTED,
+  VERIFICATION,
+  formatChange,
+  formatCount,
+  formatDate,
+  growth,
+  highlightColors,
+  largestSources,
+  type Overview,
+} from "../lib/overview";
+
+// Replaced by the pipeline's aggregate once a first source is tracked (M1).
+const data = exampleData as Overview;
+
+const largest = largestSources(data, HIGHLIGHTED);
+const colors = highlightColors(data);
+const range = `${formatDate(data.dates[0])} to ${formatDate(data.dates.at(-1)!)}`;
+const summary = (items: { name: string; count: number }[]) =>
+  items.map((i) => `${i.name} ${formatCount(i.count)}`).join(", ");
+const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }));
+---
+
+<Page
+  title="observAItory: observing AI-assisted science"
+  description="Daily statistics on what AI-assisted research platforms publish, matched to the problems they address."
+>
+  {data.example && (
+    <div class="notice gutter" slot="notice">
+      <div class="read">
+        <span class="eyebrow">Example data</span>
+        <span>Every number and record on this page is made up for layout work. No source is tracked yet.</span>
+      </div>
+    </div>
+  )}
+
+  <div class="read title">
+    <p class="meta">{data.example ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}</p>
+    <h1>Observing <span class="keep">AI-assisted</span> science</h1>
+    <p class="sub">Daily statistics on what AI-assisted research platforms publish, matched to the problems they address.</p>
+  </div>
+
+  <div class="plate">
+    <dl class="ledger">
+      {largest.map(({ name, field, cumulative }) => (
+        <div>
+          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i>{name}</dt>
+          <dd class="detail">{field}</dd>
+          <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
+          <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
+          <dd class="detail">{formatChange(growth(cumulative, 7))} in 7 days</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="ledger-note">
+      {largest.length < data.sources.length
+        ? `The ${largest.length} largest of ${data.sources.length} sources, by number of results.`
+        : "All sources, by number of results."}{" "}
+      What counts as a result differs between sources.{" "}
+      {/* Becomes a link once /sources exists. */}
+      <span>See all sources →</span>
+    </p>
+  </div>
+
+  <section aria-labelledby="t-growth">
+    <div class="read">
+      <h2 id="t-growth">Results over time</h2>
+      <p class="lede">Each line is one source. The sources above are in colour; hover over or tap a grey line to see its name. The log scale keeps small sources readable; the linear one shows true proportions.</p>
+    </div>
+    <div class="plate">
+      <Figure>
+        <Fragment slot="content">
+          <div class="controls">
+            {data.events.length > 0 && (
+              <button type="button" id="events-switch" aria-pressed="true">Events</button>
+            )}
+            <div role="group" aria-label="Vertical scale">
+              <button type="button" data-scale="log" aria-pressed="true">Log</button>
+              <button type="button" data-scale="linear" aria-pressed="false">Linear</button>
+            </div>
+          </div>
+          <div
+            id="growth"
+            role="img"
+            aria-label={`Cumulative results per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
+          ></div>
+        </Fragment>
+      </Figure>
+      <ol id="events">
+        {data.events.map(({ date, title, url }, i) => (
+          <li>
+            <span class="number" aria-hidden="true">{i + 1}</span>
+            <time datetime={date}>{formatDate(date)}</time>
+            <a href={url}>{title}</a>
+          </li>
+        ))}
+      </ol>
+      <noscript><p class="lede">The figure needs JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-crossmatch">
+    <div class="read">
+      <h2 id="t-crossmatch">Latest crossmatches</h2>
+      <p class="lede">Results that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
+      <ul class="matches">
+        {data.crossmatches.map((m) => (
+          <li>
+            <div class="top">
+              <span class="label">{m.label}</span>
+              <span class="status" style={`color:${VERIFICATION[m.verification].color}`}>{VERIFICATION[m.verification].label}</span>
+            </div>
+            <div class="info">
+              <span class="mono">{m.key}</span>
+              <span>{m.field}</span>
+              <span>In {m.sources.length} sources: {m.sources.join(", ")}</span>
+              <span>First on record: {m.first.source}, <time datetime={m.first.date}>{formatDate(m.first.date)}</time></span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <script is:inline type="application/json" id="overview-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
+</Page>
+
+<script>
+  import "../scripts/charts";
+</script>
+
+<style>
+  .notice { border-block: 1px solid var(--rule); background: var(--wash); font-family: var(--f-ui); font-size: 0.92rem; color: var(--ink); }
+  .notice .read { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; padding-block: 8px; }
+
+  .title { padding-block: clamp(3rem, 8vh, 5rem) 2rem; }
+  .meta { margin-bottom: 22px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.5rem); line-height: 1.02; letter-spacing: -0.035em; }
+  .keep { white-space: nowrap; }
+  .sub { margin-top: 18px; font-size: 1.3rem; font-style: italic; line-height: 1.45; color: var(--muted); }
+
+  .ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 2.5rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .ledger div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px 0; }
+  .ledger div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .ledger dt { display: flex; align-items: center; gap: 8px; }
+  .ledger dt i { width: 14px; height: 3px; border-radius: 1px; }
+  .ledger dd { margin: 0; }
+  .ledger .value { font-family: var(--f-head); margin-block: 4px; font-size: 2.3rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .ledger-note { margin-top: 10px; font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+  .ledger-note span { white-space: nowrap; }
+  .detail { font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
+
+  .controls { display: flex; justify-content: flex-end; gap: 18px; }
+  .controls div { display: flex; gap: 2px; }
+  .controls button { padding: 3px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font-family: var(--f-ui); font-size: 0.92rem; cursor: pointer; }
+  .controls button:hover { color: var(--ink); }
+  .controls button[aria-pressed="true"] { border-color: var(--rule); background: var(--wash); color: var(--ink); }
+  #growth { min-height: 410px; }
+  #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
+  #events[hidden] { display: none; }
+  /* The titles are on the chart: keep the list for screen readers, and show it on keyboard focus. */
+  #events:global(.on-chart):not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  #growth :global(a:hover) { text-decoration: underline; }
+  #events li { display: grid; grid-template-columns: 18px 8.5rem 1fr; gap: 0 10px; align-items: baseline; }
+  #events time { color: var(--muted); }
+  .number { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; font-family: var(--f-mono); font-size: 0.66rem; line-height: 1; }
+
+  .matches { margin: 24px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
+  .matches li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+  .label { font-size: 1.08rem; line-height: 1.4; }
+  .info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 4px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .info .mono { color: var(--text); }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  @media (max-width: 760px) {
+    #events { grid-template-columns: 1fr; gap: 10px; }
+    #events li { grid-template-columns: 18px 1fr; }
+    #events a { grid-column: 2; }
+    .ledger { grid-template-columns: 1fr 1fr; }
+    .ledger div + div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .ledger div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  }
+</style>

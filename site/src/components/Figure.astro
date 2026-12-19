@@ -1,0 +1,24 @@
+---
+/** A figure plate. With a number, it gets a caption from the default slot. */
+interface Props {
+  number?: number;
+  example?: boolean;
+}
+const { number, example = false } = Astro.props;
+---
+
+<figure>
+  <div class="fig"><slot name="content" /></div>
+  {number !== undefined && (
+    <figcaption>
+      <b>Figure {number}:</b> <slot />{example && <em> Example data.</em>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  figure { margin: 28px 0 0; min-width: 0; }
+  .fig { padding: 20px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+  figcaption { margin-top: 12px; max-width: var(--read); font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
+  b { font-weight: 500; color: var(--text); }
+</style>

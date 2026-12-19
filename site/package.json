@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:example": "OBSERVAITORY_DATA=example astro dev",
     "dev:local": "OBSERVAITORY_DATA=local astro dev",
     "build": "astro build",
     "preview": "astro preview"

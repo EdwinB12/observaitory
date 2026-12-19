@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early scaffold.** Skydex is the only source adapter, no official snapshot has been taken, and nothing runs on a schedule. The site has its front page and the source pages, which show labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
+Status: **early.** Eight sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. There is no crossmatching yet. The site has its front page and the source pages, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -68,7 +68,8 @@ uv run python -m pipeline.run --source skydex --local   # real data, into local-
 uv run python -m pipeline.run --all       # every enabled source, into data/
 uv run pytest                             # tests (no network)
 uv run ruff check . && uv run ruff format .
-cd site && npm install && npm run dev     # local site, example data
+cd site && npm install && npm run dev     # local site, official data from data/ (example data until it exists)
+cd site && npm run dev:example            # local site, example data
 cd site && npm run dev:local              # local site, real records from local-data/
 cd site && npm run build                  # static build → site/dist
 ```

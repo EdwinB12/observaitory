@@ -28,8 +28,10 @@ npm install
 npm run dev
 ```
 
-This shows made-up example data. To see real data on your computer, fetch it in the main folder
-and start the site with `dev:local`. It goes to `local-data/`, which git ignores.
+This shows the official data in `data/`, or made-up example data until the first snapshot exists
+(`npm run dev:example` shows the example data at any time). To try fresh data on your computer,
+fetch it in the main folder and start the site with `dev:local`. It goes to `local-data/`, which
+git ignores.
 
 ```bash
 uv run python -m pipeline.run --source skydex --local

@@ -7,6 +7,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.store import load_contributors, load_runs, load_state
@@ -74,11 +76,35 @@ def contributors_on(counts: Mapping[date, int], end: date) -> int | None:
     return counts[max(known)] if known else None
 
 
+EVENTS = Path(__file__).parents[1] / "data" / "events.yaml"
+EVENT_KINDS = {"model", "milestone", "tool", "counting"}
+
+
+def load_events(path: Path = EVENTS) -> list[dict[str, str]]:
+    """Read the AI news events chosen by the maintainer (spec §5.5), oldest first."""
+    if not path.exists():
+        return []
+    events = []
+    for event in yaml.safe_load(path.read_text(encoding="utf-8")) or []:
+        if event["kind"] not in EVENT_KINDS:
+            raise ValueError(f"unknown event kind {event['kind']!r} in {path.name}")
+        events.append(
+            {
+                "date": date.fromisoformat(str(event["date"])).isoformat(),
+                "kind": event["kind"],
+                "title": event["title"],
+                "url": event["url"],
+            }
+        )
+    return sorted(events, key=lambda e: e["date"])
+
+
 def overview(
     sources: Mapping[str, Source],
     states: Mapping[str, list[Record]],
     end: date,
     contributors: Mapping[str, Mapping[date, int]] | None = None,
+    events: Iterable[Mapping[str, str]] = (),
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`."""
     published = [_published(r) for rs in states.values() for r in rs if r.kind == "result"]
@@ -102,7 +128,7 @@ def overview(
             )
             for key, records in states.items()
         ],
-        "events": [],
+        "events": [dict(e) for e in events if e["date"] <= end.isoformat()],
         "crossmatchedProblems": 0,
         "crossmatches": [],
     }
@@ -184,7 +210,7 @@ def build(root: Path, sources: Mapping[str, Source]) -> None:
     end = last_full_day(runs.values())
     states = {key: list(load_state(root, key).values()) for key in sources if key in runs}
     contributors = {key: load_contributors(root, key) for key in states}
-    if data := overview(sources, states, end, contributors):
+    if data := overview(sources, states, end, contributors, load_events()):
         _write(root / "aggregates" / "overview.json", data)
     for key, records in states.items():
         if data := source_page(sources[key], records, contributors[key], end, runs[key]):

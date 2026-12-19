@@ -2,7 +2,9 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from pipeline.build import build, contributors_on, daily_totals, source_page
+import pytest
+
+from pipeline.build import build, contributors_on, daily_totals, load_events, overview, source_page
 from pipeline.config import load_sources
 from pipeline.store import save_run, write_snapshot
 from pipeline.tests.factory import record, utc
@@ -97,3 +99,43 @@ def test_contributors_on_takes_the_last_count_up_to_the_day() -> None:
     assert contributors_on(counts, date(2026, 1, 2)) == 3
     assert contributors_on(counts, date(2026, 1, 5)) == 7
     assert contributors_on(counts, date(2025, 12, 31)) is None
+
+
+def test_events_are_read_oldest_first(tmp_path: Path) -> None:
+    path = tmp_path / "events.yaml"
+    path.write_text(
+        """
+- date: 2026-11-17
+  kind: model
+  title: Later
+  url: https://example.org/later
+- date: 2026-05-20
+  kind: milestone
+  title: Earlier
+  url: https://example.org/earlier
+""",
+        encoding="utf-8",
+    )
+    assert [e["title"] for e in load_events(path)] == ["Earlier", "Later"]
+    assert load_events(path)[0]["date"] == "2026-05-20"
+    assert load_events(tmp_path / "none.yaml") == []
+
+
+def test_unknown_event_kind_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "events.yaml"
+    path.write_text("- {date: 2026-01-01, kind: rumour, title: X, url: https://x}\n")
+    with pytest.raises(ValueError, match="rumour"):
+        load_events(path)
+
+
+def test_overview_leaves_out_events_after_the_last_day(tmp_path: Path) -> None:
+    (tmp_path / "sources.yaml").write_text(SOURCES)
+    sources = load_sources(tmp_path / "sources.yaml")
+    states = {"example": [record("a", published_at=utc(1))]}
+    events = [
+        {"date": "2025-12-20", "kind": "model", "title": "Before", "url": "https://x"},
+        {"date": "2026-01-09", "kind": "model", "title": "After", "url": "https://x"},
+    ]
+    data = overview(sources, states, date(2026, 1, 3), events=events)
+    assert data is not None
+    assert [e["title"] for e in data["events"]] == ["Before"]

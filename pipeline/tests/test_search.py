@@ -1,0 +1,185 @@
+"""The search files (spec.md §9)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from pipeline import search
+from pipeline.config import load_sources
+from pipeline.crossmatch import match
+from pipeline.records import Record
+from pipeline.search import Files, build_search, fold, index, key_file, words
+from pipeline.store import save_run, write_snapshot
+from pipeline.tests.factory import record, utc
+
+SOURCES = """
+example:
+  name: Example
+  adapter: example
+  field: astronomy
+  homepage: https://example.org
+  enabled: true
+other:
+  name: Other
+  adapter: other
+  field: mathematics
+  homepage: https://example.org
+  enabled: true
+"""
+
+
+def at(source: str, source_id: str, **changes: object) -> Record:
+    return record(
+        source_id, record_id=f"{source}:{source_id}", source=source, source_id=source_id, **changes
+    )
+
+
+def sources(tmp_path: Path, text: str = SOURCES) -> dict:
+    (tmp_path / "sources.yaml").write_text(text)
+    return load_sources(tmp_path / "sources.yaml")
+
+
+def ids(deltas: list[int]) -> list[int]:
+    out, last = [], 0
+    for d in deltas:
+        last += d
+        out.append(last)
+    return out
+
+
+def lookup(files: Files, word: str) -> list[int]:
+    """The records with exactly `word`, as the page reads them."""
+    meta = files.files["meta.json"]
+    prefix = word[:2]
+    part = word[:3] if prefix in meta["split"] and len(word) > 2 else prefix
+    return ids(files.files.get(f"words/{search.file_name(part)}.json", {}).get(word, []))
+
+
+def test_words_fold_accents_and_drop_short_and_common_words() -> None:
+    assert fold("Erdős–Szemerédi") == "erdos–szemeredi"
+    assert fold("Łukasiewicz Straße") == "lukasiewicz strasse"
+    assert words("On the sum-free sets of Erdős, a 2-colouring of ℕ") == [
+        "sum",
+        "free",
+        "sets",
+        "erdos",
+        "colouring",
+    ]
+
+
+def test_key_files_are_stable() -> None:
+    # The page computes the same FNV-1a hash (site/src/lib/search.ts).
+    assert key_file("oeis:a393858") == key_file("oeis:a393858")
+    assert len(key_file("erdos:548")) == 2
+    assert key_file("") == f"{0x811C9DC5 % 256:02x}"
+
+
+def test_records_are_numbered_newest_first_and_dated_by_day(tmp_path: Path) -> None:
+    records = [
+        at("example", "old", title="Old comet", published_at=utc(1)),
+        at("example", "new", title="New comet", published_at=utc(3)),
+        at("other", "mid", title="A sum-free set", published_at=utc(2), field="mathematics"),
+        at("other", "later", title="Not yet", published_at=utc(5), field="mathematics"),
+    ]
+    files = index(sources(tmp_path), records, [], utc(4).date())
+    rows = files.files["records/0.json"]
+    assert [row[0] for row in rows] == ["New comet", "A sum-free set", "Old comet"]
+    assert rows[0][1] == "https://example.org/new"
+    facets = files.files["facets.json"]
+    assert facets["days"] == [["2026-01-03", 0], ["2026-01-02", 1], ["2026-01-01", 2]]
+    assert facets["source"] == "010"
+    assert lookup(files, "comet") == [0, 2]
+    assert files.files["meta.json"]["count"] == 3
+
+
+def test_withdrawn_records_are_not_searched(tmp_path: Path) -> None:
+    gone = at("example", "gone", status="withdrawn", withdrawn_at=utc(2))
+    files = index(sources(tmp_path), [gone, at("example", "kept")], [], utc(4).date())
+    assert [row[0] for row in files.files["records/0.json"]] == ["kept"]
+
+
+def test_declared_ai_and_subfield_are_searched_but_not_unnamed_ai(tmp_path: Path) -> None:
+    records = [
+        at("example", "a", subfield="Exoplanets", ai_models=["Claude Opus 4.7"]),
+        at("example", "b", ai_models=["AI, not named", "Other AI"]),
+    ]
+    files = index(sources(tmp_path), records, [], utc(4).date())
+    assert lookup(files, "opus") == [0]
+    assert lookup(files, "exoplanets") == [0]
+    assert lookup(files, "named") == []
+    assert lookup(files, "ai") == []
+
+
+def test_identifiers_find_every_record_of_a_problem(tmp_path: Path) -> None:
+    records = [
+        at("example", "a", identifiers=["OEIS: A393858"], field="mathematics"),
+        at("other", "b", title="A393858 has a closed form", field="mathematics"),
+        at("other", "c", title="Unrelated", field="mathematics"),
+    ]
+    files = index(sources(tmp_path), records, match(records), utc(4).date())
+    group = files.files[f"keys/{key_file('oeis:a393858')}.json"]
+    assert ids(group["oeis:a393858"]) == [0, 1]
+    # Records on more than one source say where else they are.
+    rows = files.files["records/0.json"]
+    assert [row[3] for row in rows] == [[1], [0], []]
+    assert files.files["facets.json"]["several"] == "110"
+    assert "oeis" in files.files["meta.json"]["namespaces"]
+
+
+def test_follow_ups_fold_under_the_result_at_the_top_of_their_chain(tmp_path: Path) -> None:
+    records = [
+        at("example", "proof", title="Sum-free sets"),
+        at("example", "s1", kind="follow_up", parent_id="example:proof", published_at=utc(2)),
+        at("example", "s2", kind="follow_up", parent_id="example:s1", published_at=utc(3)),
+        at("example", "orphan", kind="follow_up", parent_id="example:gone", published_at=utc(3)),
+    ]
+    files = index(sources(tmp_path), records, [], utc(4).date())
+    order = [row[1].rsplit("/", 1)[1] for row in files.files["records/0.json"]]
+    proof = order.index("proof")
+    facets = files.files["facets.json"]
+    assert facets["foldUnder"] == {
+        str(order.index("s1")): proof,
+        str(order.index("s2")): proof,
+    }
+    assert facets["kind"][order.index("orphan")] == "f"
+
+
+def test_large_groups_of_words_are_split_by_their_third_letter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(search, "SPLIT_OVER", 20)
+    records = [at("example", n, title=t) for n, t in [("a", "co cobalt"), ("b", "comet code")]]
+    files = index(sources(tmp_path), records, [], utc(4).date())
+    assert files.files["meta.json"]["split"] == {"co": ["b", "d", "m"]}
+    assert "words/co.json" in files.files and "words/com.json" in files.files
+    assert lookup(files, "comet") == [1]
+    assert lookup(files, "co") == [0]
+
+
+def test_unusual_characters_make_safe_file_names() -> None:
+    assert search.file_name("αβ") == "~3b1~3b2"
+    assert search.file_name("a2") == "a2"
+
+
+def test_writing_keeps_files_in_place_and_removes_old_ones(tmp_path: Path) -> None:
+    out = tmp_path / "search"
+    Files({"meta.json": {"count": 1}, "words/ab.json": {}}).write(out)
+    Files({"meta.json": {"count": 2}}).write(out)
+    assert json.loads((out / "meta.json").read_text()) == {"count": 2}
+    assert not (out / "words/ab.json").exists()
+
+
+def test_build_search_reads_the_stored_records_of_enabled_sources(tmp_path: Path) -> None:
+    disabled = SOURCES.rpartition("enabled: true")
+    config = sources(tmp_path, disabled[0] + "enabled: false" + disabled[2])
+    write_snapshot(tmp_path, "example", [record("a", title="Comet")], utc(5))
+    write_snapshot(tmp_path, "other", [at("other", "b", title="Comet")], utc(5))
+    save_run(tmp_path, "example", utc(5))
+    save_run(tmp_path, "other", utc(5))
+    out = tmp_path / "out"
+    assert build_search(tmp_path, config, out) == 1
+    meta = json.loads((out / "meta.json").read_text())
+    assert [s["key"] for s in meta["sources"]] == ["example"]
+    assert meta["until"] == "2026-01-04"
+    assert build_search(tmp_path / "empty", config, out) == 0

@@ -1,0 +1,248 @@
+"""Write the site's search files: an index split into small files (spec.md §9).
+
+A query fetches only the files for its words, plus the records it shows, so the transfer stays
+small however many records there are. The page (`site/src/lib/search.ts`) reads words with the
+same rules as `words` below: the stop words and extra letters travel in `meta.json`.
+"""
+
+import argparse
+import json
+import re
+import sys
+import unicodedata
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from pipeline import ai_models, crossmatch
+from pipeline.build import FIELD_NAMES, _published, last_full_day
+from pipeline.config import SOURCES_FILE, Source, load_sources
+from pipeline.records import Record
+from pipeline.store import load_runs, load_state
+
+REPOSITORY = Path(__file__).resolve().parent.parent
+OUT = REPOSITORY / "site" / "public" / "data" / "search"
+
+# Common English words that would match most titles and tell nothing.
+STOP_WORDS = sorted(
+    "a an and are as at be by for from in into is it its of on or that the this to via with".split()
+)
+# Letters that Unicode does not split into a plain letter and an accent.
+LETTERS = {"ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th"}
+CHUNK = 1000  # records in one records/<n>.json file
+SPLIT_OVER = 150_000  # bytes: a group of words larger than this is split by its third character
+KEY_FILES = 256
+# Declared AI that names nothing; its words would match half the records.
+_NOT_WORDS = {ai_models.NOT_NAMED, ai_models.OTHER}
+_WORD = re.compile(r"[^\W_]+")
+
+
+def fold(text: str) -> str:
+    """Lower case, with accents removed: "Erdős" becomes "erdos"."""
+    text = unicodedata.normalize("NFKD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return "".join(LETTERS.get(c, c) for c in text)
+
+
+def words(text: str) -> list[str]:
+    """The words of a text that are searched: two characters or more, not a stop word."""
+    stop = set(STOP_WORDS)
+    return [w for w in _WORD.findall(fold(text)) if len(w) > 1 and w not in stop]
+
+
+def key_file(key: str) -> str:
+    """The file an identifier is in: FNV-1a of its code points, as two hex digits."""
+    value = 0x811C9DC5
+    for char in key:
+        value = ((value ^ ord(char)) * 0x01000193) & 0xFFFFFFFF
+    return f"{value % KEY_FILES:02x}"
+
+
+def file_name(prefix: str) -> str:
+    """A file name for the first characters of words: other characters as ~<hex>."""
+    return "".join(c if c.isascii() and c.isalnum() else f"~{ord(c):x}" for c in prefix)
+
+
+def _deltas(ids: Iterable[int]) -> list[int]:
+    out, last = [], 0
+    for value in sorted(set(ids)):
+        out.append(value - last)
+        last = value
+    return out
+
+
+def _keys(record: Record) -> set[str]:
+    """Identifiers of the record, from the canonical keys of spec §6.1 (not title keys)."""
+    return {key for _, key in crossmatch.keys(record) if not key.startswith("title:")}
+
+
+@dataclass(frozen=True)
+class Files:
+    """Every search file, by its path under the search folder."""
+
+    files: dict[str, Any]
+
+    def write(self, out: Path) -> None:
+        """Write every file, then remove the ones left from an earlier index.
+
+        Files are overwritten in place rather than the folder replaced: a running dev server
+        can lose track of files that are deleted and written again at once."""
+        for path, data in self.files.items():
+            target = out / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        for old in out.rglob("*.json"):
+            if old.relative_to(out).as_posix() not in self.files:
+                old.unlink()
+
+
+def index(
+    sources: Mapping[str, Source],
+    records: Iterable[Record],
+    entities: Iterable[crossmatch.Entity],
+    end: date,
+) -> Files:
+    """Build the search files for the active records published up to `end`."""
+    docs = sorted(
+        (r for r in records if r.status == "active" and _published(r) <= end),
+        key=lambda r: (-_published(r).toordinal(), r.record_id),
+    )
+    number = {r.record_id: n for n, r in enumerate(docs)}
+    source_keys = [key for key in sources if any(r.source == key for r in docs)]
+    field_keys = sorted({r.field for r in docs})
+
+    # Other sources with the same work or problem, and every identifier of those.
+    others: dict[str, set[str]] = defaultdict(set)
+    shared_keys: dict[str, set[str]] = defaultdict(set)
+    for entity in entities:
+        members = [rid for rid in entity.record_ids if rid in number]
+        on = {rid.split(":", 1)[0] for rid in members}
+        for rid in members:
+            others[rid] |= on - {rid.split(":", 1)[0]}
+            shared_keys[rid] |= {entity.key, *entity.aliases}
+
+    # A follow-up folds under the result at the top of its chain, if that result is searched.
+    by_id = {r.record_id: r for r in docs}
+
+    def root(record: Record) -> int | None:
+        seen = set()
+        while record.kind == "follow_up" and record.parent_id not in seen:
+            seen.add(record.parent_id)
+            parent = by_id.get(record.parent_id or "")
+            if parent is None:
+                return None
+            record = parent
+        return number[record.record_id] if record.kind == "result" else None
+
+    word_ids: dict[str, list[int]] = defaultdict(list)
+    key_ids: dict[str, list[int]] = defaultdict(list)
+    fold_under: dict[str, int] = {}
+    days: list[list[Any]] = []
+    for n, record in enumerate(docs):
+        day = _published(record).isoformat()
+        if not days or days[-1][0] != day:
+            days.append([day, n])
+        text = [record.title, record.subfield or ""]
+        text += [m for m in record.ai_models or [] if m not in _NOT_WORDS]
+        for word in set(words(" ".join(text))):
+            word_ids[word].append(n)
+        for key in _keys(record) - {crossmatch._own_key(record)} | shared_keys[record.record_id]:
+            key_ids[key].append(n)
+        if record.kind == "follow_up" and (top := root(record)) is not None:
+            fold_under[str(n)] = top
+
+    files: dict[str, Any] = {}
+    split: dict[str, list[str]] = {}
+    groups: dict[str, dict[str, list[int]]] = defaultdict(dict)
+    for word in sorted(word_ids):
+        groups[word[:2]][word] = _deltas(word_ids[word])
+    for prefix, group in groups.items():
+        if len(json.dumps(group)) <= SPLIT_OVER:
+            files[f"words/{file_name(prefix)}.json"] = group
+            continue
+        parts: dict[str, dict[str, list[int]]] = defaultdict(dict)
+        for word, ids in group.items():
+            parts[word[:3]][word] = ids
+        split[prefix] = sorted(p[2:] for p in parts if len(p) == 3)
+        for part, content in parts.items():
+            files[f"words/{file_name(part)}.json"] = content
+    keyed: dict[str, dict[str, list[int]]] = defaultdict(dict)
+    for key in sorted(key_ids):
+        keyed[key_file(key)][key] = _deltas(key_ids[key])
+    for name, content in keyed.items():
+        files[f"keys/{name}.json"] = content
+
+    for start in range(0, len(docs), CHUNK):
+        files[f"records/{start // CHUNK}.json"] = [
+            [
+                r.title,
+                r.url,
+                _published(r).isoformat(),
+                sorted(source_keys.index(s) for s in others[r.record_id] if s in source_keys),
+            ]
+            for r in docs[start : start + CHUNK]
+        ]
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    files["facets.json"] = {
+        "source": "".join(digits[source_keys.index(r.source)] for r in docs),
+        "field": "".join(digits[field_keys.index(r.field)] for r in docs),
+        "kind": "".join("f" if r.kind == "follow_up" else "r" for r in docs),
+        "several": "".join("1" if others[r.record_id] else "0" for r in docs),
+        "foldUnder": fold_under,
+        "days": days,
+    }
+    files["meta.json"] = {
+        "count": len(docs),
+        "until": end.isoformat(),
+        "chunk": CHUNK,
+        "keyFiles": KEY_FILES,
+        "sources": [{"key": k, "name": sources[k].name} for k in source_keys],
+        "fields": [{"key": k, "name": FIELD_NAMES.get(k, k)} for k in field_keys],
+        "namespaces": sorted({key.split(":", 1)[0] for key in key_ids}),
+        "split": split,
+        "stopWords": STOP_WORDS,
+        "letters": LETTERS,
+    }
+    return Files(files)
+
+
+def build_search(root: Path, sources: Mapping[str, Source], out: Path = OUT) -> int:
+    """Write the search files for the records under `root`; return how many are searched."""
+    sources = {key: source for key, source in sources.items() if source.enabled}
+    runs = {key: run for key, run in load_runs(root).items() if key in sources}
+    if not runs:
+        return 0
+    end = last_full_day(runs.values())
+    records = [r for key in runs for r in load_state(root, key).values()]
+    # The same works and problems as the site's pages (pipeline/build.py).
+    overrides = crossmatch.load_overrides(root / "overrides.yaml")
+    entities = crossmatch.match([r for r in records if _published(r) <= end], overrides)
+    files = index(sources, records, entities, end)
+    files.write(out)
+    return files.files["meta.json"]["count"]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="pipeline.search", description=__doc__)
+    parser.add_argument("--local", action="store_true", help="index local-data/ instead of data/")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=OUT,
+        help="folder to write; files of an earlier index are removed",
+    )
+    args = parser.parse_args(argv)
+    root = REPOSITORY / ("local-data" if args.local else "data")
+    count = build_search(root, load_sources(SOURCES_FILE), args.out)
+    if not count:
+        print(f"No records under {root}; no search files written.", file=sys.stderr)
+        return 0
+    print(f"Search files for {count} records written to {args.out}.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -10,6 +10,8 @@
     "dev:example": "OBSERVAITORY_DATA=example astro dev",
     "dev:local": "OBSERVAITORY_DATA=local astro dev",
     "build": "astro build",
+    "search": "cd .. && uv run python -m pipeline.search",
+    "search:local": "cd .. && uv run python -m pipeline.search --local",
     "preview": "astro preview"
   },
   "dependencies": {

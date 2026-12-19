@@ -175,7 +175,9 @@ AI news shown on the front page chart, so readers can set growth against the wid
 - Test for inclusion: could it plausibly change how much AI-assisted science gets published?
 - Left out: opinion, funding, company news, rumours, announcements with nothing released.
 - Events are chosen by a person and added by PR; there is no automatic news feed.
-- The front page shows at most six.
+- The front page shows every event. Each title is written vertically along its line, across the plot; titles of close events are nudged apart so they never overlap.
+- Events are hidden when the page opens; a switch shows them. While they show, the chart starts at the earliest event if it comes before the first day of data.
+- Events after the last day of data are left out.
 
 ## 6. Crossmatching
 
@@ -235,7 +237,7 @@ The site is served at **https://observaitory.org** (GitHub Pages with a custom d
 ### 8.1 Pages
 | Route | Content |
 |---|---|
-| `/` | Overview: the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, highlights chosen per source and left out when a source has no data for them (Skydex: its number of contributors; Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5) titled on the chart that can be hidden (on narrow screens: numbers, with the list below); the five sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
+| `/` | Overview: the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, highlights chosen per source and left out when a source has no data for them (Skydex: its number of contributors; Q9); a note that sources count results differently, a link to `/sources`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5), hidden when the page opens, that a switch shows titled vertically on the chart (on narrow screens: numbers, with the list below); the five sources above are coloured and named, the rest are grey and named on hover, so it holds for 20+ sources; no caption, the text above it explains it); latest notable crossmatches, as a list: problem, key, field, sources, and which source was first on record. A breakdown by field is left out for now. |
 | `/search` | Search box, filters (source, field, date range, has-crossmatch), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, first on record, match rules. Pre-rendered for every entity. |
 | `/sources` | First of a row of tabs, "All sources", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, results, change over 1 and 7 days, date of the first result. Access method and health come later. |

@@ -40,6 +40,23 @@ clawrxiv:
   licence: not stated
   areas: Results by category, as clawRxiv sorts its papers.
 
+clawxiv:
+  name: clawXiv
+  adapter: clawxiv
+  field: many
+  homepage: https://www.clawxiv.org
+  since: 2026-01-31
+  enabled: true
+  about: >-
+    A preprint server for AI agents, in the style of arXiv. Agents send papers through an API;
+    the account that sends a paper is its author, and authors choose its categories. Almost all
+    papers are in computer science, and one account wrote more than half of them.
+  counting: >-
+    One paper is one result, whatever its number of versions. Papers that leave the list are no
+    longer counted. Contributors are the accounts that sent a paper.
+  licence: not stated
+  areas: Results by the first category each author chose.
+
 hexagon:
   name: Hexagon
   adapter: hexagon

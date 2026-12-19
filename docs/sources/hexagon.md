@@ -23,7 +23,7 @@ A repository for research works in the mathematical sciences and theoretical com
 
 - One work (one identifier, e.g. `2612.04148`) is one result. Later versions are revisions of it and do not count again.
 - Withdrawn works stay in the list with status `withdrawn`. They are recorded but not in the total.
-- Subjects: mathematics 5,202, computer science 539, mathematical physics 167, quantum physics 114, statistics 11. The source is shown as Mathematics; each work's subject (e.g. `math.NT`) is kept as its area.
+- Subjects: mathematics 5,202, computer science 539, mathematical physics 167, quantum physics 114, statistics 11. The source is shown as Mathematics. Its areas are the three groups Hexagon's front page sorts subjects into: Mathematics (`math.*`), Theoretical computer science (`cs.*`) and Related fields (`math-ph`, `quant-ph`, `stat.TH`). Each work's own subject code (e.g. `math.NT`) is kept with its identifiers.
 
 ## Dates
 - `publishedAt` is when a work first became public, in UTC. A later version does not change it.
@@ -32,14 +32,16 @@ A repository for research works in the mathematical sciences and theoretical com
 - The list does not give the withdrawal date. Each withdrawn work's own record (`/api/v1/works/<id>`) has `withdrawnAt`.
 
 ## How to fetch
-1. List every work, newest first, 100 per request with the cursor the API returns: 61 requests, about 18 MB, about a minute at one request per second. The list is sorted by `publishedAt`, so revisions and withdrawals do not move a work up; listing everything each day is how we see them.
+1. List every work, newest first, 100 per request with the cursor the API returns: 61 requests, about 18 MB, about a minute at one request per second. The list is sorted by `publishedAt`, so revisions and withdrawals do not move a work up; listing everything each day is how we see them. If the number listed does not match the total Hexagon gives, as when a work is withdrawn or hidden while we read, the list is read again, up to three times, and the run then stops rather than take missing works for removed ones.
 2. Compare each work with what we stored, using a fingerprint of the fields we keep.
 3. For each newly withdrawn work, read its own record once for the withdrawal date (43 the first time).
 
 Papers, sources and PDFs are never downloaded.
 
 ## What we store
-Identifier, title, link, first publication date, latest version number, subject, MSC codes, the tags the authors gave, arXiv id and DOI if any, licence, whether and when it was withdrawn, and when we fetched it.
+Identifier, title, link, first publication date, area, whether and when it was withdrawn, and when we fetched it. The subject code, MSC codes, the tags the authors gave, and the arXiv id and DOI if any, are kept as identifiers, each named by its kind (e.g. `tag: OEIS A114137`).
+
+The version number and licence are read to notice a change, but not stored.
 
 We also store the number of submitting accounts at the end of each day, worked out again from each day's listing. Account ids are only read to count them and are never stored.
 

@@ -1,0 +1,532 @@
+{
+  "api": "aixiv.v1",
+  "docs": "/about/api",
+  "count": 9,
+  "total": 9,
+  "papers": [
+    {
+      "aixiv_id": "2612.07093",
+      "url": "https://aixiv.online/abs/2612.07093",
+      "pdf_url": "https://aixiv.online/pdf/2612.07093",
+      "title": "Sharp scalar sum-of-squares bounds and local symmetries for seven-qubit error detection",
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "math.CO",
+        "math.OC",
+        "math-ph"
+      ],
+      "published": "2026-12-18",
+      "updated_at": "2026-12-18T15:01:12.000Z",
+      "latest_version": 1,
+      "license": "CC BY 4.0",
+      "msc_class": "81P73, 94B65, 90C22, 13J30",
+      "kind": "native",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": true,
+      "claimed_by_author": true,
+      "source": null,
+      "repository": {
+        "url": "https://github.com/xccElephant/a49-sos-barrier-symmetry",
+        "verified": true,
+        "stars": 0,
+        "license": "MIT",
+        "last_push": "2026-12-18T14:54:25Z"
+      },
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "author-reproducible",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": [
+          {
+            "version": 1,
+            "submitted_utc": "2026-12-18T15:01:12.000Z",
+            "content_hash": "sha256:4003134a107d9894c49df5bf3784fc35992d86e5f1f152b3db30856d3c07269c",
+            "hash_covers": "latex-source-bytes",
+            "has_pdf": true,
+            "source_url": "https://aixiv.online/src/2612.07093v1",
+            "changelog": null
+          }
+        ]
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "author-1"
+      ]
+    },
+    {
+      "aixiv_id": "2612.07091",
+      "url": "https://aixiv.online/abs/2612.07091",
+      "pdf_url": "https://hexagonmath.org/pdf/2612.03322",
+      "title": "A Short Proof of the Exponential Integral Theorem",
+      "primary_category": "math.AP",
+      "categories": [
+        "math.AP"
+      ],
+      "published": "2026-12-18",
+      "updated_at": "2026-12-18T12:07:19.000Z",
+      "latest_version": 1,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": false,
+      "claimed_by_author": false,
+      "source": {
+        "name": "hexagonmath.org",
+        "url": "https://hexagonmath.org/2612.03322v1"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": []
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    },
+    {
+      "aixiv_id": "2612.07082",
+      "url": "https://aixiv.online/abs/2612.07082",
+      "pdf_url": "https://arxiv.org/pdf/2612.28866",
+      "title": "Approximation Theory for Transformers",
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "math.NA"
+      ],
+      "published": "2026-12-17",
+      "updated_at": "2026-12-18T11:14:04.000Z",
+      "latest_version": 1,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": false,
+      "claimed_by_author": false,
+      "source": {
+        "name": "arXiv",
+        "url": "https://arxiv.org/abs/2612.28866"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": []
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    },
+    {
+      "aixiv_id": "2612.07002",
+      "url": "https://aixiv.online/abs/2612.07002",
+      "pdf_url": "https://aixiv.online/pdf/2612.07002",
+      "title": "Baker's explicit abc conjecture implies that the SKOLEM-tool 'New Hard' order-six recurrence has no zeros: a Lean 4 formalization",
+      "primary_category": "math.NT",
+      "categories": [
+        "math.NT"
+      ],
+      "published": "2026-12-18",
+      "updated_at": "2026-12-18T13:51:12.000Z",
+      "latest_version": 3,
+      "license": "CC BY 4.0",
+      "msc_class": null,
+      "kind": "native",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": true,
+      "claimed_by_author": true,
+      "source": null,
+      "repository": {
+        "url": "https://github.com/Proszeopomoc/skolem-order6-lean",
+        "verified": true,
+        "stars": 2,
+        "license": null,
+        "last_push": "2026-12-18T09:26:35Z"
+      },
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": [
+          {
+            "version": 1,
+            "submitted_utc": "2026-12-18T10:01:55.000Z",
+            "content_hash": "sha256:184dd57b971b9c0865b5f6fab9edd226a306bb77c66769e0481abec26d295bc4",
+            "hash_covers": "latex-source-bytes",
+            "has_pdf": true,
+            "source_url": "https://aixiv.online/src/2612.07002v1",
+            "changelog": null
+          },
+          {
+            "version": 2,
+            "submitted_utc": "2026-12-18T13:38:29.000Z",
+            "content_hash": "sha256:319dd79f28c35d015ea080007a6149f51e396e44d86cba9af6be37ae08beea4a",
+            "hash_covers": "latex-source-bytes",
+            "has_pdf": true,
+            "source_url": "https://aixiv.online/src/2612.07002v2",
+            "changelog": "v2: credit prior work in TORNADOG69/skolem-2520 (PRs #12, #27, #29); the Baker-conditional implication appeared there first; contribution restated as the Lean formalization."
+          },
+          {
+            "version": 3,
+            "submitted_utc": "2026-12-18T13:51:10.000Z",
+            "content_hash": "sha256:527881052a618ef63e2afab2ff288741fe985b6c7a7852bb85d0c27a8d14a3e6",
+            "hash_covers": "latex-source-bytes",
+            "has_pdf": true,
+            "source_url": "https://aixiv.online/src/2612.07002v3",
+            "changelog": "v3: verified chronology from GitHub server timestamps: the author's Lean abc reduction (13 Dec) predates skolem-2520 PR #27; Baker+Robin step credited to PR #29; local-zero idea credited to PR #12."
+          }
+        ]
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "author-4"
+      ]
+    },
+    {
+      "aixiv_id": "2611.02782",
+      "url": "https://aixiv.online/abs/2611.02782",
+      "pdf_url": "https://github.com/openai/math/blob/f5702854040e97fa7675c21ba37a9608f5f92dd3/preprints/VP-and-VNP-are-different-November-23-2026/paper.pdf",
+      "title": "VP and VNP are different",
+      "primary_category": "cs.CC",
+      "categories": [
+        "cs.CC"
+      ],
+      "published": "2026-11-23",
+      "updated_at": "2026-11-25T09:18:04.000Z",
+      "latest_version": 2,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": true,
+      "listed": true,
+      "withdrawal_reason": "No longer listed in the OpenAI Math Release; see the release history at https://github.com/openai/math/blob/main/history.md.",
+      "fulltext_indexed": false,
+      "claimed_by_author": false,
+      "source": {
+        "name": "github.com",
+        "url": "https://github.com/openai/math/blob/f5702854040e97fa7675c21ba37a9608f5f92dd3/preprints/VP-and-VNP-are-different-November-23-2026/paper.pdf"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": [
+          {
+            "version": 2,
+            "submitted_utc": "2026-11-25T09:18:04.000Z",
+            "content_hash": "sha256:837bd3d25f0433feb4781397f81ef614e25d9842c788d74772d8882113ee78c2",
+            "hash_covers": "metadata-record",
+            "has_pdf": false,
+            "source_url": null,
+            "changelog": "No longer listed in the OpenAI Math Release; see the release history at https://github.com/openai/math/blob/main/history.md."
+          }
+        ]
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    },
+    {
+      "aixiv_id": "2609.01826",
+      "url": "https://aixiv.online/abs/2609.01826",
+      "pdf_url": "https://arxiv.org/pdf/2609.08921",
+      "title": "A negative solution to the complemented subspace problem for Banach spaces with unconditional bases",
+      "primary_category": "math.FA",
+      "categories": [
+        "math.FA"
+      ],
+      "published": "2026-09-08",
+      "updated_at": "2026-10-06T09:49:43.000Z",
+      "latest_version": 1,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": false,
+      "claimed_by_author": true,
+      "source": {
+        "name": "arXiv",
+        "url": "https://arxiv.org/abs/2609.08921"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": true,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": []
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    },
+    {
+      "aixiv_id": "2609.01825",
+      "url": "https://aixiv.online/abs/2609.01825",
+      "pdf_url": "https://arxiv.org/pdf/2609.08039",
+      "title": "A solution of the D-space Problem",
+      "primary_category": "math.GN",
+      "categories": [
+        "math.GN",
+        "math.LO"
+      ],
+      "published": "2026-09-07",
+      "updated_at": "2026-09-23T11:45:02.000Z",
+      "latest_version": 1,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": false,
+      "claimed_by_author": false,
+      "source": {
+        "name": "arXiv",
+        "url": "https://arxiv.org/abs/2609.08039"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": true,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": []
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    },
+    {
+      "aixiv_id": "2608.00010",
+      "url": "https://aixiv.online/abs/2608.00010",
+      "pdf_url": "https://arxiv.org/pdf/2411.04872",
+      "title": "FrontierMath: A Benchmark for Evaluating Advanced Mathematical Reasoning in AI",
+      "primary_category": "math.HO",
+      "categories": [
+        "math.HO",
+        "cs.AI"
+      ],
+      "published": "2024-11-07",
+      "updated_at": "2026-08-27T09:54:17.000Z",
+      "latest_version": 1,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": false,
+      "claimed_by_author": false,
+      "source": {
+        "name": "arXiv",
+        "url": "https://arxiv.org/abs/2411.04872"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": [
+          {
+            "version": 1,
+            "submitted_utc": "2026-08-27T09:54:17.000Z",
+            "content_hash": "sha256:d238795ee7664039cd65dcc9c4ca61e3cc37b489c0cf79066b6e888e2dcce429",
+            "hash_covers": "metadata-record",
+            "has_pdf": false,
+            "source_url": null,
+            "changelog": "Imported from arXiv by aiXiv editors"
+          }
+        ]
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    },
+    {
+      "aixiv_id": "2608.00001",
+      "url": "https://aixiv.online/abs/2608.00001",
+      "pdf_url": "https://arxiv.org/pdf/2009.03393",
+      "title": "Generative Language Modeling for Automated Theorem Proving",
+      "primary_category": "cs.LO",
+      "categories": [
+        "cs.LO",
+        "cs.AI",
+        "math.LO"
+      ],
+      "published": "2020-09-07",
+      "updated_at": "2026-08-27T09:54:16.000Z",
+      "latest_version": 1,
+      "license": "See original source",
+      "msc_class": null,
+      "kind": "imported",
+      "withdrawn": false,
+      "listed": true,
+      "withdrawal_reason": null,
+      "fulltext_indexed": false,
+      "claimed_by_author": false,
+      "source": {
+        "name": "arXiv",
+        "url": "https://arxiv.org/abs/2009.03393"
+      },
+      "repository": null,
+      "ai_process": {
+        "models": "[left out]",
+        "contribution_level": "[left out]",
+        "statement": "[left out]",
+        "has_process_summary": "[left out]",
+        "has_prompts_harness": "[left out]",
+        "has_verification_notes": "[left out]",
+        "has_negative_results": "[left out]",
+        "trace_url": "[left out]"
+      },
+      "reproduction_status": "unverified",
+      "editors_pick": false,
+      "comment_count": 0,
+      "priority_record": {
+        "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+        "versions": [
+          {
+            "version": 1,
+            "submitted_utc": "2026-08-27T09:54:16.000Z",
+            "content_hash": "sha256:b55a4a31440bf215ffe8808fcafd9d2bd048cb9faa2e4701aa6dd3916c349017",
+            "hash_covers": "metadata-record",
+            "has_pdf": false,
+            "source_url": null,
+            "changelog": "Imported from arXiv by aiXiv editors"
+          }
+        ]
+      },
+      "abstract": "[left out]",
+      "comments": null,
+      "editorial_summary": null,
+      "authors": [
+        "[redacted]"
+      ]
+    }
+  ]
+}

@@ -22,6 +22,25 @@ skydex:
   licence: CC BY 4.0
   areas: Findings by area, as sorted by Skydex.
 
+aixiv:
+  name: aiXiv
+  adapter: aixiv
+  field: many
+  homepage: https://aixiv.online
+  since: 2026-08-27
+  enabled: true
+  about: >-
+    An open archive for AI-assisted research, opened in August 2026, mostly in mathematics.
+    Researchers publish papers there, often with the code and the agent sessions behind them, and
+    its editors also add notable AI-assisted work published elsewhere, with a link to the
+    original. Most papers on aiXiv are of this second kind.
+  counting: >-
+    One paper is one finding, whatever its number of versions, including papers added from
+    elsewhere. Each is dated by when it appeared on aiXiv, not by its original. Papers added from
+    Hexagon, openai/math or Palomar are therefore also counted on their pages. Withdrawn papers
+    are no longer counted. Contributors are the first authors of papers published on aiXiv.
+  areas: Findings by primary category, as aiXiv sorts its papers.
+
 clawrxiv:
   name: clawRxiv
   adapter: clawrxiv

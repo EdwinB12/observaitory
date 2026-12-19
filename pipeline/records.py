@@ -1,0 +1,84 @@
+"""The common record format: one result, or one follow-up, from one source (spec.md §5.1)."""
+
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime, timedelta
+from typing import Literal
+
+import polars as pl
+
+_UTC = pl.Datetime("us", "UTC")
+
+SCHEMA = pl.Schema(
+    {
+        "record_id": pl.String,
+        "source": pl.String,
+        "source_id": pl.String,
+        "url": pl.String,
+        "title": pl.String,
+        "field": pl.String,
+        "subfield": pl.String,
+        "kind": pl.String,
+        "parent_id": pl.String,
+        "batch_size": pl.Int64,
+        "identifiers": pl.List(pl.String),
+        "ai_models": pl.List(pl.String),
+        "published_at": _UTC,
+        "fetched_at": _UTC,
+        "fingerprint": pl.String,
+        "status": pl.String,
+        "withdrawn_at": _UTC,
+    }
+)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Record:
+    """One record. It never holds names of people or labels given by the source."""
+
+    record_id: str
+    source: str
+    source_id: str
+    url: str
+    title: str
+    field: str
+    kind: Literal["result", "follow_up"]
+    published_at: datetime | None
+    fetched_at: datetime
+    subfield: str | None = None
+    parent_id: str | None = None
+    batch_size: int | None = None
+    identifiers: list[str] = field(default_factory=list)
+    ai_models: list[str] | None = None
+    fingerprint: str | None = None
+    status: Literal["active", "withdrawn", "removed"] = "active"
+    withdrawn_at: datetime | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("published_at", "fetched_at", "withdrawn_at"):
+            value = getattr(self, name)
+            if value is not None and value.utcoffset() != timedelta(0):
+                raise ValueError(f"{self.record_id}: {name} must be in UTC")
+        if (self.status == "active") != (self.withdrawn_at is None):
+            raise ValueError(f"{self.record_id}: withdrawn_at must be set only when not active")
+        if (self.kind == "follow_up") != (self.parent_id is not None):
+            raise ValueError(f"{self.record_id}: only follow-ups have a parent")
+
+
+def to_frame(records: Iterable[Record]) -> pl.DataFrame:
+    """Return the records as a table, in a stable order."""
+    rows = [asdict(record) for record in sorted(records, key=lambda r: r.record_id)]
+    return pl.DataFrame(rows, schema=SCHEMA)
+
+
+def from_frame(frame: pl.DataFrame) -> list[Record]:
+    """Rebuild the records of a table written by `to_frame`."""
+    if frame.schema != SCHEMA:
+        raise ValueError("the table does not have the record columns")
+    records = []
+    for row in frame.iter_rows(named=True):
+        for name in ("published_at", "fetched_at", "withdrawn_at"):
+            if row[name] is not None:
+                row[name] = row[name].astimezone(UTC)
+        records.append(Record(**row))
+    return records

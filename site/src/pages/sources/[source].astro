@@ -140,6 +140,10 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   #daily { min-height: 400px; }
   #contributors { min-height: 220px; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 24px; }
+  /* Side by side, the two plates share one height and their captions line up. */
+  .pair > :global(figure) { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+  .pair :global(.fig) { display: flex; flex-direction: column; }
+  #contributors { flex: 1; }
   .areas { display: grid; align-content: center; gap: 12px; min-height: 220px; margin: 0; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.3; }
   .areas div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 10px; align-items: center; }
   .areas dd { display: flex; align-items: center; gap: 8px; margin: 0; padding-right: 3rem; color: var(--muted); }

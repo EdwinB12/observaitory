@@ -51,7 +51,7 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 | Source | Field | A record is | Planned access | History | Notes |
 |---|---|---|---|---|---|
 | **Hexagon** (hexagonmath.org) | Mathematics, TCS | A work (versions are revisions and count once) | Read API `/api/v1/works`, listed in full daily | First publication time of each work | Checked: `docs/sources/hexagon.md`. Opened 2026-09-28; first work 2026-09-01. |
-| **Left to Solve** (lefttosolve.com) | Mathematics | An open problem listed as solved | GitHub issues in `lefttosolve2/open-math-agents` ⚠︎, or site API if one exists | Issue timestamps | ~60k problems, ~2.6k+ solved; 90% OEIS. Issue numbers above 300,000 ⚠︎, which matters for rate limits (see §12). Launched 2026-11-26. |
+| **Left to Solve** (lefttosolve.com) | Mathematics | An accepted proof (steps of a reduction are follow-ups, not counted) | The site's list of every accepted proof, `/api/solved`, read once a day | Acceptance time of each proof | Checked: `docs/sources/lefttosolve.md`. Opened 2026-11-26. Its records are published under CC BY-SA 4.0. |
 | **Palomar** (palomar-registry.org) | Mathematics (Lean formalizations) | An entry, i.e. one formalization (versions are revisions and count once) | Listing API at `data.palomar-registry.org`, listed in full daily | Day of first registration, in each entry's id | Checked: `docs/sources/palomar.md`. Opened 2026-08-08. Metadata under CC0. |
 | **Skydex** (skydex.org) | Astronomy | A finding (one file; a batch counts once) | Files in `macrogrants/skydex` | Publication timestamps kept by Skydex | Checked: `docs/sources/skydex.md`. First finding 2026-12-09. |
 | **openai/math** | Mathematics | A manuscript (grouped into families) | Repository files + formalization catalog | Commit history | ~721 manuscripts, ~373 families ⚠︎. |
@@ -188,6 +188,7 @@ Lowercase `namespace:id`.
 | `doi` | `doi:10.5281/zenodo.25134529` | DOI |
 | `arxiv` | `arxiv:2611.11645` | arXiv id, without version |
 | `hex` | `hex:<id>` | Hexagon work id, without version |
+| `lefttosolve` | `lefttosolve:oeis-a068780` | Left to Solve problem id |
 | `palomar` | `palomar:PALOMAR-2026-12-19-000023` | Palomar entry id, without version |
 | `skydex` | `skydex:<id>` | Skydex entry |
 | `tic`, `gaia`, `simbad` | `gaia:DR3 …` | astronomical catalogue ids, for Skydex objects |
@@ -280,14 +281,14 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 - No names of people are collected (§5.1). Some may still appear in a title or a link, such as a GitHub username.
 - Generic bot User-Agent with the repository URL; no personal contact details.
 - Takedown: a source or author can ask for removal through a GitHub issue; we honour it by excluding the record in future snapshots and noting it in `overrides.yaml`.
-- Licence: code under MIT; derived data under CC BY 4.0, subject to each source's own terms (compatibility checked per source, Q8).
+- Licence: code under MIT; derived data under CC BY 4.0, subject to each source's own terms (compatibility checked per source, Q8). Left to Solve's records are under CC BY-SA 4.0, as some of their titles are.
 
 ## 12. Decisions and open questions
 
 ### 12.1 Decided (2026-12-19)
 | # | Decision |
 |---|---|
-| Q2 | **Left to Solve: look for a data dump or a site API first.** Backfilling through ~300k GitHub issues (5,000 requests/hour) is the fallback only. |
+| Q2 | **Left to Solve: look for a data dump or a site API first.** Backfilling through ~300k GitHub issues (5,000 requests/hour) is the fallback only. Answered (Q2a): the site lists every accepted proof in one file, `/api/solved`. |
 | Q5 | **Data PRs auto-merge** when `ci.yml` passes and no source's record count dropped by more than 10%. A larger drop leaves the PR open for manual review. |
 | Q6 | **Custom domain: `observaitory.org`**, served by GitHub Pages (`CNAME` file in `site/public/`, DNS pointing to GitHub Pages, HTTPS enforced). |
 | Deployment | **The site is not deployed for now.** We build and preview it locally. `deploy.yml` and the custom domain wait until the maintainer decides to go live. |
@@ -300,15 +301,15 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Hexagon | **A work counts once**; later versions are revisions. Works published before the opening on 2026-09-28 count. Contributors are counted by submitting account, not stored. The source's field is Mathematics. Its areas are the three groups Hexagon's front page uses: Mathematics, Theoretical computer science and Related fields; each work's subject code is kept with its identifiers. |
 | Q9 | **Front-page highlights are chosen per source by the maintainer.** Skydex shows its number of contributors. The source's start date is not shown. |
 | Palomar | **Every entry counts once**, whether it formalizes a known result or a new one, so Palomar's numbers count formalizations; versions are revisions. Contributors are the GitHub accounts owning registered repositories, counted and not stored. Areas are the groups of the first arXiv class. Entries that leave the registry are recorded as removed. |
+| Left to Solve | **Each accepted proof is one result**, proof or disproof; steps of a reduction are follow-ups of their problem and are not counted. The site's review outcome is not stored or used. Contributors are the credited GitHub accounts, counted and not stored. Areas are where the problem comes from (MathOverflow, OEIS, arXiv, Erdős problems…). Titles from the OEIS, MathOverflow and Mathematics Stack Exchange are CC BY-SA 4.0, so Left to Solve's records are published under CC BY-SA 4.0. |
 | Licence | **Code: MIT. Derived data: CC BY 4.0**, subject to each source's own terms. |
 
 ### 12.2 Open
 | # | Question | Why it matters |
 |---|---|---|
-| Q2a | Does Left to Solve offer a dump or API? (Answered during its access check.) | Backfill cost and feasibility. |
 | Q3 | What exactly counts as one record per source (paper vs version, manuscript vs family, issue vs solved problem)? Settled for Skydex and Hexagon. | Comparable statistics. |
 | Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? 97% list identifiers, but as free text that needs cleaning. | Astronomy crossmatching. |
-| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. Hexagon: not stated; we keep metadata only and can ask before going public. | Legal. |
+| Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. Hexagon: not stated; we keep metadata only and can ask before going public. Palomar: yes (CC0). Left to Solve: partly CC BY-SA 4.0, so its records are published under that licence. | Legal. |
 | Q10 | Do we keep the AI models a source declares (`ai_models`), or is that a label too? Skydex has no such field; Hexagon has one (`tools`), not stored for now. | Data model; later sources. |
 
 ## 13. Milestones

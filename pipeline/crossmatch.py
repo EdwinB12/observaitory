@@ -31,11 +31,13 @@ _OWN_NAMESPACE = {"hexagon": "hex"}
 _ARXIV_IS_PROBLEM = {"lefttosolve"}
 
 _OEIS = re.compile(r"\bA(\d{6})\b")
-# Only after "problem" or "#", so that years and names such as Erdős–Szekeres are not read.
+# After "problem" or "#", any number. Straight after the name, as in "Erdős 689: …", only
+# below 1900, so that years are not read, nor a divisibility such as "Erdős 3 | k".
 # Titles may come in TeX, as in "Erd\H{o}s Problem \#125".
 _ERDOS = re.compile(
-    r"Erd(?:[őöo]|o\u030b|\\H\s*\{?o\}?|\{\\H\s*\{?o\}?\})s(?:['’]s?)?"
-    r"\s+(?:problems?\s*(?:\\?#)?|\\?#)\s*(\d+)\b",
+    r"Erd(?:[őöo]|o\u030b|\\H\s*\{?o\}?|\{\\H\s*\{?o\}?\})s"
+    r"(?:(?:['’]s?)?\s+(?:problems?\s*(?:\\?#)?|\\?#)\s*(?P<marked>\d+)\b"
+    r"|\s+(?P<bare>1[0-8]\d\d|[1-9]\d{0,2})\b(?!\.\d|\s*[|∣]))",
     re.I,
 )
 _ARXIV = re.compile(r"(?<![\d.])(\d{4}\.\d{4,5})(?:v\d+)?(?!\d)")
@@ -149,7 +151,8 @@ def keys(record: Record) -> set[tuple[Role, str]]:
     for match in _OEIS.finditer(record.title):
         found.add(("problem", _key("oeis", f"a{match.group(1)}")))
     for match in _ERDOS.finditer(record.title):
-        found.add(("problem", _key("erdos", str(int(match.group(1))))))
+        number = match["marked"] or match["bare"]
+        found.add(("problem", _key("erdos", str(int(number)))))
     return found
 
 

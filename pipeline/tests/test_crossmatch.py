@@ -93,6 +93,9 @@ def test_problem_keys_from_identifiers_and_titles() -> None:
         "An exact formula for Erdős' problem 125",
         "An exact formula for Erdős’s problem #125",
         "Erdo\u030bs problem 125",
+        "Erdős 125: ternary and quaternary sums",
+        "Sums of digits (Erdős 125, uniform variant)",
+        "Erdős 125(ii): a uniform bound",
     ],
 )
 def test_erdos_problems_are_read_however_the_title_writes_them(title: str) -> None:
@@ -100,7 +103,14 @@ def test_erdos_problems_are_read_however_the_title_writes_them(title: str) -> No
 
 
 def test_years_and_names_are_not_erdos_problems() -> None:
-    for title in ("An Erdős 1946 conjecture", "The Erdős–Szekeres theorem", "Erdős 548"):
+    for title in (
+        "An Erdős 1946 conjecture",
+        "After Romanov 1934 and Erdős 1950",
+        "Erdős (1973)",
+        "The Erdős–Szekeres theorem",
+        "Joins of odd cycles (Dirac, Erdős 3 | k)",
+        "Erdős's 3 conjectures",
+    ):
         assert not {k for role, k in keys(at("aixiv", "1", title=title)) if role == "problem"}, (
             title
         )

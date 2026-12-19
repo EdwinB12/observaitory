@@ -36,3 +36,20 @@ hexagon:
     One work is one result, whatever its number of versions. Withdrawn works are left out of the
     total. Contributors are the accounts that submitted works.
   licence: the licence each work's authors chose, mostly CC BY 4.0
+
+palomar:
+  name: Palomar
+  adapter: palomar
+  field: mathematics
+  homepage: https://palomar-registry.org
+  since: 2026-08-08
+  enabled: true
+  about: >-
+    A public registry of Lean 4 formalizations, each checked by machine at one pinned commit of a
+    GitHub repository, with a named human author or maintainer. It is not limited to AI-assisted
+    work. Most entries formalize a result first published elsewhere.
+  counting: >-
+    One entry is one result, whatever its number of versions, so these numbers count
+    formalizations, not new results. Entries that leave the registry are no longer counted.
+    Contributors are the GitHub accounts that own the registered repositories.
+  licence: CC0 1.0

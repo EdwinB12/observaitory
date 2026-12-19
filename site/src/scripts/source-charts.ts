@@ -1,6 +1,7 @@
 /** Draws the figures of a source's page from the JSON embedded in it. */
 import * as Plot from "@observablehq/plot";
 import { formatCount, formatDate, plural, threeDayAverage, type SourcePage } from "../lib/overview";
+import { EVENT_ROW, eventMarks, placeEvents, TITLES_MIN_WIDTH } from "./events";
 
 const page: SourcePage = JSON.parse(document.getElementById("source-data")!.textContent!);
 const style = {
@@ -45,15 +46,49 @@ if (page.followUps > 0) {
   });
 }
 
-/** Days to label: every day if there is room, otherwise evenly spread. */
-function dayTicks(width: number): Date[] {
-  const step = Math.ceil(page.dates.length / Math.max(2, Math.floor(width / 90)));
-  return page.dates.filter((_, i) => i % step === 0).map(noon);
+/** Figure 1 starts at the first day, or earlier if the event before it comes first. */
+const firstDay = new Date(
+  Math.min(noon(page.dates[0]).getTime(), ...page.events.map((e) => noon(e.date).getTime())),
+);
+const lastDay = noon(page.dates.at(-1)!);
+
+/** Days to label from `from`: every day if there is room, otherwise evenly spread. */
+function dayTicks(width: number, from: Date = noon(page.dates[0])): Date[] {
+  const count = Math.round((lastDay.getTime() - from.getTime()) / DAY) + 1;
+  const step = Math.ceil(count / Math.max(2, Math.floor(width / 90)));
+  return Array.from({ length: Math.ceil(count / step) }, (_, i) => shift(from, i * step));
 }
 const dayLabel = (date: Date) =>
   date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function drawPanel({ label, one, many, values, color, height }: Panel, width: number) {
+/** Event titles on the first panel (on narrow screens, numbers that refer to the list) and
+ * a dashed line for each event across every panel. */
+function drawDaily(width: number): Element[] {
+  const withTitles = width >= TITLES_MIN_WIDTH;
+  const plotWidth = width - 46 - 8;
+  // An event before the first day would sit on the axis: leave about 14 pixels before it.
+  const days = (lastDay.getTime() - firstDay.getTime()) / DAY + 1;
+  const room = firstDay < noon(page.dates[0]) ? (14 / plotWidth) * days : 0;
+  const domain: [Date, Date] = [shift(firstDay, -0.5 - room), shift(lastDay, 0.5)];
+  const events = placeEvents(page.events, domain[0].getTime(), domain[1].getTime(), plotWidth, withTitles);
+  const rows = withTitles ? 0 : Math.max(0, ...events.map((e) => e.row + 1));
+  document.getElementById("events")?.classList.toggle("on-chart", withTitles);
+  return panels.map((panel, i) =>
+    drawPanel(panel, width, domain, i === 0 ? eventMarks(events, withTitles) : eventLines(events), i === 0 ? rows : 0),
+  );
+}
+
+const eventLines = (events: { date: Date }[]) => [
+  Plot.ruleX(events, { x: "date", stroke: "var(--text)", strokeOpacity: 0.45, strokeDasharray: "2 3" }),
+];
+
+function drawPanel(
+  { label, one, many, values, color, height }: Panel,
+  width: number,
+  domain: [Date, Date],
+  events: Plot.Markish[],
+  eventRows: number,
+) {
   const averages = threeDayAverage(values);
   const days = page.dates.map((day, i) => ({
     date: noon(day),
@@ -65,21 +100,22 @@ function drawPanel({ label, one, many, values, color, height }: Panel, width: nu
   }));
   return Plot.plot({
     width,
-    height,
+    height: height + eventRows * EVENT_ROW,
     marginLeft: 46,
     marginRight: 8,
-    marginTop: 28,
+    marginTop: 28 + eventRows * EVENT_ROW,
     marginBottom: 26,
     style,
     x: {
       type: "utc",
       label: null,
-      domain: [shift(days[0].date, -0.5), shift(days.at(-1)!.date, 0.5)],
-      ticks: dayTicks(width),
+      domain,
+      ticks: dayTicks(width, firstDay),
       tickFormat: dayLabel,
     },
     y: { label, grid: true, nice: true, ticks: height > 200 ? 5 : 3, tickFormat: formatCount },
     marks: [
+      ...events,
       Plot.rectY(days, {
         x1: (d) => shift(d.date, -0.36),
         x2: (d) => shift(d.date, 0.36),
@@ -145,5 +181,5 @@ function keepDrawn(id: string, draw: (width: number, height: number) => Element[
     last = `${box.clientWidth}x${box.clientHeight}`;
   }).observe(box);
 }
-keepDrawn("daily", (width) => panels.map((panel) => drawPanel(panel, width)));
+keepDrawn("daily", (width) => drawDaily(width));
 keepDrawn("contributors", (width, height) => [drawContributors(width, height)]);

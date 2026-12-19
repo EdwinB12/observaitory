@@ -68,7 +68,7 @@ uv run python -m pipeline.run --source skydex --local   # real data, into local-
 uv run python -m pipeline.run --all       # every enabled source, into data/
 uv run pytest                             # tests (no network)
 uv run ruff check . && uv run ruff format .
-cd site && npm install && npm run dev     # local site, official data from data/ (example data until it exists); dev and build first write the search files, so they need uv
+cd site && npm install && npm run dev     # local site, official data from data/ (example data until it exists); dev and build first write the search and Erdős board files, so they need uv
 cd site && npm run dev:example            # local site, example data
 cd site && npm run dev:local              # local site, real records from local-data/
 cd site && npm run build                  # static build → site/dist

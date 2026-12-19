@@ -5,6 +5,7 @@ import SourceTabs from "../../components/SourceTabs.astro";
 import Page from "../../layouts/Page.astro";
 import "katex/dist/katex.min.css";
 import { dataKind, loadSourcePages } from "../../lib/data";
+import { sourceDescription } from "../../lib/previews";
 import { renderTitle } from "../../lib/math";
 import { formatChange, formatCount, formatDate, growth, plural, type SourcePage } from "../../lib/overview";
 
@@ -49,7 +50,7 @@ const areasFigure = page.contributors.length > 0 ? 3 : 2;
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
 
-<Page title={`${page.name}: observAItory`} description={`Daily statistics on ${page.name}: findings, follow-ups and how they are counted.`}>
+<Page title={`${page.name}: observAItory`} description={sourceDescription(page)} image={`/og/${page.key}.png`}>
   <Notice slot="notice" />
   <SourceTabs sources={all} current={page.key} />
 

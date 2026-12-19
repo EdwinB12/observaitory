@@ -26,6 +26,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       about: "A made-up source, used to work on the layout of this page.",
       counting: "One made-up item is one result.",
       licence: null,
+      areas: null,
       snapshot: exampleOverview.snapshot,
       fetchedAt: `${exampleOverview.snapshot}T23:59:00Z`,
       dates,

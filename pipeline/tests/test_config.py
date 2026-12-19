@@ -14,6 +14,9 @@ example:
   repo: example/repo
   since: 2026-01-02
   enabled: true
+  areas: >-
+    Results by area,
+    as sorted by Example.
 """
 
 
@@ -37,6 +40,7 @@ def test_valid_source_is_parsed(tmp_path: Path) -> None:
     assert source.enabled is True
     assert source.since == date(2026, 1, 2)
     assert source.settings == {"repo": "example/repo"}
+    assert source.areas == "Results by area, as sorted by Example."
 
 
 @pytest.mark.parametrize(

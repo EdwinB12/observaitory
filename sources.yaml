@@ -1,9 +1,9 @@
 # Tracked sources. A source is added here by a person, through a pull request,
 # once its access check is recorded in docs/sources/<source>.md (spec.md §4, §13).
 #
-# `since` is the launch date; `about`, `counting` and `licence` are shown on the source's page,
-# in neutral words. These four are optional. Any key not listed in spec.md §5.3, such as
-# `repo`, is passed to the adapter.
+# `since` is the launch date; `about`, `counting`, `licence` and `areas` (the caption of the areas
+# figure) are shown on the source's page, in neutral words. These five are optional. Any key not
+# listed in spec.md §5.3, such as `repo`, is passed to the adapter.
 
 skydex:
   name: Skydex
@@ -20,6 +20,7 @@ skydex:
     One finding is one result, and a batch of objects counts once. Follow-ups, which check, correct
     or extend a finding, are counted separately.
   licence: CC BY 4.0
+  areas: Results by area, as sorted by Skydex.
 
 hexagon:
   name: Hexagon
@@ -36,3 +37,22 @@ hexagon:
     One work is one result, whatever its number of versions. Withdrawn works are left out of the
     total. Contributors are the accounts that submitted works.
   licence: the licence each work's authors chose, mostly CC BY 4.0
+  areas: Results by subject group, as on Hexagon's front page.
+
+palomar:
+  name: Palomar
+  adapter: palomar
+  field: mathematics
+  homepage: https://palomar-registry.org
+  since: 2026-08-08
+  enabled: true
+  about: >-
+    A public registry of Lean 4 formalizations, each checked by machine at one pinned commit of a
+    GitHub repository, with a named human author or maintainer. It is not limited to AI-assisted
+    work. Most entries formalize a result first published elsewhere.
+  counting: >-
+    One entry is one result, whatever its number of versions, so these numbers count
+    formalizations, not new results. Entries that leave the registry are no longer counted.
+    Contributors are the GitHub accounts that own the registered repositories.
+  licence: CC0 1.0
+  areas: Results by area, from the first arXiv class of each entry.

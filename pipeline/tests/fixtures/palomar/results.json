@@ -1,0 +1,221 @@
+[
+ {
+  "abbreviated": false,
+  "abstract": "[left out]",
+  "authors": [
+   {
+    "name": "[redacted]"
+   }
+  ],
+  "classification": {
+   "arxiv": [
+    "cs.IT",
+    "cs.DS"
+   ],
+   "msc2020": [
+    "94A17",
+    "60B20",
+    "11H06",
+    "68Q17"
+   ]
+  },
+  "formalization": {
+   "theorem_names": [
+    "CirculantClaim.conditional_bound",
+    "CirculantClaim.matrix_exists",
+    "CirculantClaim.matrix_average"
+   ]
+  },
+  "id": "PALOMAR-2026-12-18-000181",
+  "path": "entries/PALOMAR-2026-12-18-000181-v1.json",
+  "preview": {
+   "artifact_tree_sha256": "1fdca07e5d4493ad996b958e2a020e9d1443793d006a9af7513ee7666283f7f8",
+   "version": 1
+  },
+  "published_at": "2026-12-18T22:49:36Z",
+  "source": {
+   "commit": "0000000000000000000000000000000000000000",
+   "project_path": "lean",
+   "repository": "owner-1/repository"
+  },
+  "source_omitted": false,
+  "status": "registered",
+  "title": "Entropy of partial circulant products and binary Toeplitz matrices",
+  "version": 1,
+  "versions": 1
+ },
+ {
+  "abbreviated": false,
+  "abstract": "[left out]",
+  "authors": [
+   {
+    "name": "[redacted]"
+   }
+  ],
+  "classification": {
+   "arxiv": [
+    "quant-ph",
+    "cs.IT"
+   ],
+   "msc2020": [
+    "81P70",
+    "03B35"
+   ]
+  },
+  "formalization": {
+   "theorem_names": [
+    "PalomarHamming.physicalCode_hamming"
+   ]
+  },
+  "id": "PALOMAR-2026-12-18-000137",
+  "path": "entries/PALOMAR-2026-12-18-000137-v1.json",
+  "preview": {
+   "artifact_tree_sha256": "5d4a956cfd54ff970e2ac641fd3109ce45decd3d2f43e6a2a7b52a3a202cb535",
+   "version": 1
+  },
+  "published_at": "2026-12-18T16:47:37Z",
+  "source": {
+   "commit": "0000000000000000000000000000000000000000",
+   "project_path": null,
+   "repository": "owner-2/repository"
+  },
+  "source_omitted": false,
+  "status": "registered",
+  "title": "The Quantum Hamming Bound in Arbitrary Local Dimension",
+  "version": 1,
+  "versions": 1
+ },
+ {
+  "abbreviated": false,
+  "abstract": "[left out]",
+  "authors": [
+   {
+    "name": "[redacted]"
+   }
+  ],
+  "classification": {
+   "arxiv": [
+    "math.CO"
+   ],
+   "msc2020": [
+    "05C35"
+   ]
+  },
+  "formalization": {
+   "theorem_names": [
+    "Erdos1033.erdos_1033.variants.lower_4574_3125",
+    "Erdos1033.erdos_1033.variants.lower_4574_3125_of_triangle",
+    "Erdos1033.erdos_1033.variants.lower_99_68",
+    "Erdos1033.erdos_1033.variants.lower_99_68_of_triangle",
+    "Erdos1033.erdos_1033.variants.upper_385_263",
+    "Erdos1033.erdos_1033.variants.exact_3682"
+   ]
+  },
+  "id": "PALOMAR-2026-12-11-000012",
+  "path": "entries/PALOMAR-2026-12-11-000012-v3.json",
+  "preview": {
+   "artifact_tree_sha256": "89b2f347f75d9e1fb0603e08eba3560aedab6b79cbf517a9074e1724b41f00b8",
+   "version": 3
+  },
+  "published_at": "2026-12-14T07:53:22Z",
+  "source": {
+   "commit": "0000000000000000000000000000000000000000",
+   "project_path": null,
+   "repository": "owner-3/repository"
+  },
+  "source_omitted": false,
+  "status": "registered",
+  "title": "Erdős Problem 1033: a triangle of degree sum more than 4574n/3125 in every graph with more than n²/4 edges, for every n, and the exact value h(3682) = 5390",
+  "version": 3,
+  "versions": 3
+ },
+ {
+  "abbreviated": true,
+  "abstract": "[left out]",
+  "authors": [
+   {
+    "name": "[redacted]"
+   }
+  ],
+  "classification": {
+   "arxiv": [
+    "math.CO",
+    "math.OC"
+   ],
+   "msc2020": [
+    "05B20",
+    "68V20"
+   ]
+  },
+  "formalization": {
+   "theorem_names": [
+    "TensorStability.signed_trace_witness",
+    "TensorStability.geometric_activation",
+    "TensorStability.real_trace_forces_ratio_one",
+    "TensorStability.complex_trace_forces_ratio_one",
+    "TensorStability.matching_sign_square_bound",
+    "TensorStability.variance_expansion",
+    "TensorStability.covariance_identity",
+    "TensorStability.strict_covariance"
+   ]
+  },
+  "id": "PALOMAR-2026-11-27-000016",
+  "path": "entries/PALOMAR-2026-11-27-000016-v1.json",
+  "preview": {
+   "artifact_tree_sha256": "b06b9663c5cd3d012dd05e2c8a694134e2ec73b1ebd1e40b071fd43182a34dba",
+   "version": 1
+  },
+  "published_at": "2026-11-27T05:55:48Z",
+  "source": {
+   "commit": "0000000000000000000000000000000000000000",
+   "project_path": null,
+   "repository": "owner-4/repository"
+  },
+  "source_omitted": false,
+  "status": "registered",
+  "title": "Tensor stability and flat orthogonal optimization",
+  "version": 1,
+  "versions": 1
+ },
+ {
+  "abbreviated": false,
+  "abstract": "[left out]",
+  "authors": [
+   {
+    "name": "[redacted]"
+   }
+  ],
+  "classification": {
+   "arxiv": [
+    "math.CO",
+    "math.MG"
+   ],
+   "msc2020": [
+    "52C10",
+    "11R21"
+   ]
+  },
+  "formalization": {
+   "theorem_names": [
+    "UnitDistance.erdos_unit_distance_uniform_constant_false"
+   ]
+  },
+  "id": "PALOMAR-2026-08-08-000001",
+  "path": "entries/PALOMAR-2026-08-08-000001-v3.json",
+  "preview": {
+   "artifact_tree_sha256": "db8df5e171cedcb329ad10982f77704846c305935513106d5b5aa86128855f0b",
+   "version": 3
+  },
+  "published_at": "2026-08-14T07:52:09Z",
+  "source": {
+   "commit": "0000000000000000000000000000000000000000",
+   "project_path": null,
+   "repository": "owner-5/repository"
+  },
+  "source_omitted": false,
+  "status": "registered",
+  "title": "kim-em/erdos-unit-distance-comparator",
+  "version": 3,
+  "versions": 3
+ }
+]

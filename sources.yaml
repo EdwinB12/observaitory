@@ -20,3 +20,19 @@ skydex:
     One finding is one result, and a batch of objects counts once. Follow-ups, which check, correct
     or extend a finding, are counted separately.
   licence: CC BY 4.0
+
+hexagon:
+  name: Hexagon
+  adapter: hexagon
+  field: mathematics
+  homepage: https://hexagonmath.org
+  since: 2026-09-28
+  enabled: true
+  about: >-
+    A repository for research works in the mathematical sciences and theoretical computer science,
+    created in response to the changes AI has brought to mathematics research. Works are screened
+    automatically and then published; acceptance is not a judgement of correctness.
+  counting: >-
+    One work is one result, whatever its number of versions. Withdrawn works are left out of the
+    total. Contributors are the accounts that submitted works.
+  licence: the licence each work's authors chose, mostly CC BY 4.0

@@ -2,6 +2,7 @@
 
 import json
 import re
+import threading
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -256,11 +257,34 @@ def test_a_long_run_says_how_far_it_is(
 ) -> None:
     site.fetch()
     assert capsys.readouterr().err == ""
-    monkeypatch.setattr(palomar, "PROGRESS", 2)
+    monkeypatch.setattr(palomar, "PROGRESS", 3)
     site.fetch()
     assert capsys.readouterr().err.splitlines() == [
-        f"palomar: {done} of 5 entries read" for done in (0, 2, 4)
+        f"palomar: {done} of 5 entries read" for done in (0, 3)
     ]
+
+
+def test_records_are_read_three_at_a_time(
+    site: FakePalomar, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lock, now, most = threading.Lock(), 0, 0
+    request = palomar._request
+
+    def counted(client: httpx.Client, path: str, **query: object) -> object:
+        nonlocal now, most
+        with lock:
+            now += 1
+            most = max(most, now)
+        threading.Event().wait(0.02)
+        try:
+            return request(client, path, **query)
+        finally:
+            with lock:
+                now -= 1
+
+    monkeypatch.setattr(palomar, "_request", counted)
+    assert len(site.fetch().changed) == 5
+    assert most == palomar.RECORDS_AT_ONCE == 3
 
 
 def test_entries_stored_before_are_read_once_more(site: FakePalomar) -> None:

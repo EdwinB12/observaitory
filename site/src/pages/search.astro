@@ -2,6 +2,7 @@
 import "katex/dist/katex.min.css";
 import Notice from "../components/Notice.astro";
 import Page from "../layouts/Page.astro";
+import { dataKind } from "../lib/data";
 ---
 
 <Page
@@ -27,7 +28,7 @@ import Page from "../layouts/Page.astro";
         <label class="check"><input id="several" type="checkbox" disabled /> On several platforms</label>
       </div>
     </form>
-    <p id="status" class="status" aria-live="polite">Loading the search…</p>
+    <p id="status" class="status" aria-live="polite" data-kind={dataKind}>Loading the search…</p>
     <ul id="results" class="results"></ul>
     <button id="more" class="more" type="button" hidden>Show more</button>
     <p class="note">
@@ -165,7 +166,9 @@ import Page from "../layouts/Page.astro";
   index = await SearchIndex.open();
   if (!index) {
     status.textContent =
-      "Search needs real records: its files are built from them by the pipeline (python -m pipeline.search), and there are none here.";
+      status.dataset.kind === "example"
+        ? "Search is not available with example data."
+        : "The search could not be loaded. Please try again later.";
   } else {
     for (const s of index.meta.sources) source.add(new Option(s.name, s.key));
     for (const f of index.meta.fields) field.add(new Option(f.name, f.key));

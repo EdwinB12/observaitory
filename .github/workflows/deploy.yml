@@ -1,10 +1,16 @@
 name: Publish the site
 
-# Builds the site from the official data on main and puts it on GitHub Pages. Started by hand
-# only, while the site is being tested (spec.md §12.1). To take the site down: repository
-# Settings > Pages > Unpublish site. Running this again puts it back.
+# Builds the site from the official data on main and puts it on GitHub Pages (spec.md §12.1).
+# To take the site down: disable this workflow (Actions > Publish the site > ...), then
+# repository Settings > Pages > Unpublish site. Running this again puts it back.
 
 on:
+  push:
+    branches: [main]
+    paths-ignore: ["changelog/**", "docs/**", "*.md"]
+  schedule:
+    # The merge of a data PR starts no workflow, and the data update may start hours late.
+    - cron: "47 5,11,17 * * *"
   workflow_dispatch:
 
 permissions:

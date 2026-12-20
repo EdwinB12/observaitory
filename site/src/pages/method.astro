@@ -40,9 +40,8 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         item, and a link to its page on the platform. Full texts and PDFs are never copied.
       </p>
       <p>
-        Names of people are never stored. We credit authors by linking to each item on its platform, which names them, and each
-        platform's page on this site credits the platform and gives its licence. Some names can still appear inside a title or
-        a link.
+        Names of people are never stored. Authors are credited by the link to each item, where the platform names them, and every
+        platform's page credits it and its licence. Some names can still appear inside a title or a link.
       </p>
     </section>
 
@@ -85,7 +84,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>Dates</h2>
       <p>
         A contribution is dated by the day it first appeared publicly on the platform, not by a date its authors give for the
-        work. Older work that a platform imports is dated by the day the platform added it. All days are in UTC.
+        work. Older work that a platform imports is dated by the day the platform added it. Days start and end at midnight UTC.
       </p>
       <p>
         Figures end on the last full day that every platform covers, so a day still in progress never looks like a slow one.
@@ -96,7 +95,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
     <section id="collection">
       <h2>How data is collected</h2>
       <p>
-        Every day, from 03:17 UTC, an automated run asks each platform what it holds. It uses the platform's API or public files
+        Every day, an automated run asks each platform what it holds. It uses the platform's API or public files
         where they exist, and reads its web pages only when they don't. The first run on each platform took everything; later
         runs take only what is new, edited or withdrawn.
       </p>
@@ -122,13 +121,12 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <ul>
         <li>
           We keep only the names of known models and tools, never the text around them, because those fields sometimes name
-          people too. A list kept by hand, <a href={`${repo}/blob/main/ai_models.yaml`}>ai_models.yaml</a>, sorts the names by
-          company and into models and tools: Claude Opus 5.5, for example, is a model, and Claude Code is a tool that runs it.
+          people too.
         </li>
         <li>A model or tool missing from the list is shown as "Other" until it is added.</li>
         <li>A contribution that names two models counts once for each.</li>
         <li>
-          These figures are on each platform's page. Platforms declare AI in very different ways, so we do not add them up
+          The figures of declared AI are on each platform's page. Platforms declare AI in very different ways, so we do not add them up
           across platforms, except on two pages: <a href="/observations/ai/">Which model, over time</a> and
           <a href="/observations/ai-together/">Models and tools used together</a>.
         </li>
@@ -138,7 +136,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
     <section id="events">
       <h2>AI news</h2>
       <p>
-        Some charts mark AI news, so that growth can be compared with what was happening at the time: major model releases,
+        Some charts mark AI events, so that growth can be understood in context: major model releases,
         scientific results by AI systems, research tools opened to the public, and changes in how a platform counts. An event is included if it
         could plausibly change how much AI-assisted research is posted. Each one is chosen by a person and links to the
         original announcement.
@@ -149,12 +147,12 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>Limitations</h2>
       <ul>
         <li>
-          <strong>History starts when tracking starts.</strong> Anything withdrawn from a platform before our first run there is
-          not on record, so we may not know the category of a follow-up to it.
+          <strong>History starts when tracking starts.</strong> Our record of a platform begins with our first run on it. Anything
+          withdrawn before then is missing, and a follow-up to such an item may have no category.
         </li>
         <li>
           <strong>The same work can count on several platforms.</strong> For example, aiXiv also lists papers first posted on
-          other platforms we track, so they count on both. We match copies of the same work, and contributions on the same
+          other platforms, such as Hexagon and Palomar, so they count on both. We match copies of the same work, and contributions on the same
           problem, by identifier, by title and by hand, but we miss some.
         </li>
         <li>
@@ -177,7 +175,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       </p>
       <p>
         A removed item disappears from the whole site, past days included, and is never stored again. We keep only its
-        identifier and the day of the request, without a name or a reason. Published snapshots are never edited, so the item
+        identifier and the day of the request, without a name or a reason. Snapshots are never edited, so the item
         remains in the history of the project's public repository.
       </p>
       <p>

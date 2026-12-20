@@ -40,7 +40,7 @@ export interface SourcePage {
   /** Every day since the first result. The three lists below follow the same order. */
   dates: string[];
   cumulative: number[];
-  /** AI news from the first day on, and the last one before it, oldest first. */
+  /** AI events from the first day on, and the last one before it, oldest first. */
   events: NewsEvent[];
   newResults: number[];
   newFollowUps: number[];

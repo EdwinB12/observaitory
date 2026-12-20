@@ -32,7 +32,7 @@ function readOverview() {
   return overview;
 }
 
-/** AI news, with official and local data alike; the example data has its own made-up events. */
+/** AI events, with official and local data alike; the example data has its own made-up events. */
 export const loadEvents = () => parseEvents(readFileSync("../data/events.yaml", "utf-8"));
 
 export function loadOverview(): Overview {

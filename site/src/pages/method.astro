@@ -27,7 +27,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <a href="#dates">Dates</a>
       <a href="#collection">How data is collected</a>
       <a href="#declared-ai">Declared AI</a>
-      <a href="#events">AI news</a>
+      <a href="#events">AI events</a>
       <a href="#limits">Limitations</a>
       <a href="#contact">Corrections and platforms</a>
     </nav>
@@ -52,23 +52,24 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         <li>One finding, paper or solved problem is <strong>one contribution</strong>. A batch counts once, whatever its size.</li>
         <li>Null results count, and so does everything else posted on a platform, whether or not it mentions AI.</li>
         <li>
-          <strong>Follow-ups</strong> (audits, corrections, replies) count too, and so do the <strong>steps</strong> of a proof,
-          which Left to Solve posts one by one before it. Each platform's page also shows how many of its contributions they are.
+          <strong>Follow-ups</strong> (audits, corrections, replies) count too. So do the <strong>steps</strong> of a proof, which
+          Left to Solve posts one by one before the full proof. Each platform's page shows how many of its contributions are
+          follow-ups.
         </li>
         <li>
-          A contribution that is <strong>withdrawn</strong> is no longer counted in the total. The number of withdrawals is
-          recorded and shown on each platform's page.
+          A <strong>withdrawn</strong> contribution leaves the total. Each platform's page shows how many were withdrawn.
         </li>
         <li>
           <strong>Submitters</strong> are counted where a platform shows who submitted what. Only the number is kept, never the
           names.
         </li>
         <li>
-          <strong>Categories</strong> are the platform's own. A follow-up or a step without one takes the category of the contribution it belongs to.
+          <strong>Categories</strong> are the platform's own. A follow-up or a step that has none takes the category of the
+          contribution it belongs to.
         </li>
-        <li>No verification or status labels are shown, neither the platforms' nor ours.</li>
+        <li>We show no verification or status labels, neither the platforms' nor our own.</li>
       </ul>
-      <p>Within these rules, each platform says what one contribution is:</p>
+      <p>Within these rules, here is what one contribution is on each platform:</p>
       <dl class="sources">
         {sources.map((s) => (
           <div>
@@ -83,7 +84,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>Dates</h2>
       <p>
         A contribution is dated by the day it first appeared publicly on the platform, not by a date its authors give for the
-        work. Where a platform imported older work, it is dated when the platform added it. All days are UTC days.
+        work. Older work that a platform imports is dated by the day the platform added it. Days start and end at midnight UTC.
       </p>
       <p>
         Figures end on the last full day that every platform covers, so a day still in progress never looks like a slow one.
@@ -94,9 +95,9 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
     <section id="collection">
       <h2>How data is collected</h2>
       <p>
-        Every day, at 03:17 UTC or later, an automated run asks each platform what it holds, using its API or its public files where it
-        has them, and reading its pages only where it has none. Each platform's first run took everything; later runs take only
-        what is new, edited or withdrawn.
+        Every day, an automated run asks each platform what it holds. It uses the platform's API or public files
+        where they exist, and reads its web pages only when they don't. The first run on each platform took everything; later
+        runs take only what is new, edited or withdrawn.
       </p>
       <p>
         Each day's changes are saved as a snapshot that is never edited afterwards, so any past day can be rebuilt and checked.
@@ -113,29 +114,30 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
     <section id="declared-ai">
       <h2>Declared AI</h2>
       <p>
-        Some platforms say which AI was used: Left to Solve, aiXiv and Hexagon ask for it, Palomar requires it, Skydex and ProofXiv
-        mention it in their credits, and Askully's posts can say how the work was made. We record what they declare and never guess.
+        Some platforms say which AI was used. Left to Solve, aiXiv and Hexagon ask for it, and Palomar requires it. Skydex and
+        ProofXiv mention it in their credits, and Askully's posts can say how the work was made. We record what platforms declare
+        and never guess.
       </p>
       <ul>
         <li>
-          Only the names of known models and tools are kept, never the text around them, as those fields sometimes name people
-          too. A list kept by hand, <a href={`${repo}/blob/main/ai_models.yaml`}>ai_models.yaml</a>, groups the names by
-          company, model and tool, such as Claude Code running Claude Opus 5.5.
+          We keep only the names of known models and tools, never the text around them, because those fields sometimes name
+          people too.
         </li>
-        <li>An AI the list does not know yet is shown as "Other" until it is added.</li>
-        <li>A contribution that names two models counts for each.</li>
+        <li>A model or tool missing from the list is shown as "Other" until it is added.</li>
+        <li>A contribution that names two models counts once for each.</li>
         <li>
-          The figures are on each platform's page and are not added up across platforms, which declare in very
-          different ways, except in <a href="/observations/ai/">Which model, over time</a> and <a href="/observations/ai-together/">Models and tools used together</a>.
+          The figures of declared AI are on each platform's page. Platforms declare AI in very different ways, so we do not add them up
+          across platforms, except on two pages: <a href="/observations/ai/">Which model, over time</a> and
+          <a href="/observations/ai-together/">Models and tools used together</a>.
         </li>
       </ul>
     </section>
 
     <section id="events">
-      <h2>AI news</h2>
+      <h2>AI events</h2>
       <p>
-        Some charts show AI news, so growth can be set against the wider story: major model releases, scientific results
-        by AI systems, research tools opened to the public, and changes in how a platform counts. An event is included if it
+        Some charts mark AI events, so that growth can be understood in context: major model releases,
+        scientific results by AI systems, research tools opened to the public, and changes in how a platform counts. An event is included if it
         could plausibly change how much AI-assisted research is posted. Each one is chosen by a person and links to the
         original announcement.
       </p>
@@ -145,17 +147,13 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>Limitations</h2>
       <ul>
         <li>
-          <strong>Contributions vary in size.</strong> A Left to Solve step, a Skydex finding and an aiXiv paper each count as
-          one contribution, though they can be very different amounts of work. Compare totals with that in mind.
-        </li>
-        <li>
-          <strong>History starts when tracking starts.</strong> Anything withdrawn from a platform before our first run is not on
-          record, and the category of such an item may be unknown.
+          <strong>History starts when tracking starts.</strong> Our record of a platform begins with our first run on it. Anything
+          withdrawn before then is missing, and a follow-up to such an item may have no category.
         </li>
         <li>
           <strong>The same work can count on several platforms.</strong> For example, aiXiv also lists papers first posted on
-          other tracked platforms, and they count on each. We match copies of a work, and contributions on the same problem, by
-          identifier, by title and by hand, but some matches are missed.
+          other platforms, such as Hexagon and Palomar, so they count on both. We match copies of the same work, and contributions on the same
+          problem, by identifier, by title and by hand, but we miss some.
         </li>
         <li>
           <strong>Only what platforms post is seen.</strong> AI-assisted work that appears elsewhere, such as in journals or on
@@ -177,8 +175,8 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       </p>
       <p>
         A removed item disappears from the whole site, past days included, and is never stored again. We keep only its
-        identifier and the day of the request, without a name or a reason. Snapshots already published are never edited, so
-        the item stays in the history of the project's public repository.
+        identifier and the day of the request, without a name or a reason. Snapshots are never edited, so the item
+        remains in the history of the project's public repository.
       </p>
       <p>
         The code is under the MIT licence. The data is under CC BY 4.0, subject to each platform's own terms; Left to Solve's

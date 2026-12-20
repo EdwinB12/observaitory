@@ -261,7 +261,7 @@ const facts = data.weeks.length
     );
     $("caption").innerHTML =
       `${esc(label)}: the share of each ${by} among the AI models named each week. Shaded: the running total of contributions naming a model.` +
-      (events ? (shown.length ? (titles ? " Dashed lines: AI news." : " Dashed lines: AI news, numbered as in the list below.") : " No AI news falls within these weeks.") : "");
+      (events ? (shown.length ? (titles ? " Dashed lines: AI events." : " Dashed lines: AI events, numbered as in the list below.") : " No AI events fall within these weeks.") : "");
   }
 
   function show(e: PointerEvent): void {

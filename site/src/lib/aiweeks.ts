@@ -18,7 +18,7 @@ export interface AiWeeks {
   perSource: Record<string, Week[]>;
   /** Every source together. */
   all: Week[];
-  /** AI news within the weeks; not in the file, read from `data/events.yaml`. */
+  /** AI events within the weeks; not in the file, read from `data/events.yaml`. */
   events: NewsEvent[];
 }
 

@@ -32,6 +32,10 @@ _RETRACTED = "R"
 sleep: Callable[[float], None] = time.sleep
 
 
+class IncompleteList(Exception):
+    """The papers listed do not match the total the site gives."""
+
+
 def fetch(
     source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
 ) -> Listing:
@@ -120,17 +124,25 @@ def _declared_ai(byline: str) -> list[str]:
 
 
 def _list(client: httpx.Client) -> list[dict[str, Any]]:
-    """Every paper in the public list, without duplicates."""
+    """Every paper in the public list, without duplicates.
+
+    The list must match the total that comes with it: a paper missing from a list cut short
+    would be recorded as removed."""
     papers: dict[str, dict[str, Any]] = {}
     offset = 0
     while True:
-        page = get(client, f"{API}/papers?limit={PAGE_SIZE}&offset={offset}&sort=new").json()
+        answer = get(client, f"{API}/papers?limit={PAGE_SIZE}&offset={offset}&sort=new")
+        page = answer.json()
         sleep(PAUSE)
         for paper in page:
             papers.setdefault(paper["id"], paper)
         if len(page) < PAGE_SIZE:
-            return list(papers.values())
+            break
         offset += PAGE_SIZE
+    total = answer.headers.get("X-Total-Count", "an unknown number of")
+    if str(len(papers)) != total:
+        raise IncompleteList(f"listed {len(papers)} papers, but ProofXiv reports {total}")
+    return list(papers.values())
 
 
 def _domain(client: httpx.Client, slug: str, seen: dict[str, str | None]) -> str | None:

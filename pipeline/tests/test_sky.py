@@ -130,7 +130,7 @@ def test_the_sky_file(tmp_path: Path) -> None:
             subfield="Galaxies",
             published_at=utc(2),
         ),  # fmt: skip
-        at("skydex", "rock", position=[30.0, 0.0], subfield="Solar System"),
+        at("skydex", "rock", position=[30.0, 0.0], identifiers=["WISE 9"], subfield="Solar System"),
         at("skydex", "survey", identifiers=["TIC 5"], subfield="Stars"),
         at(
             "example",
@@ -147,9 +147,10 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert titles == ["audit", "again", "batch", "star"]
     # Of everything but the Solar System, the copy, the late and the other field.
     assert (sky["total"], sky["placed"]) == (5, 4)
-    # Results only, the copy under its first posting: star, again, batch and survey.
-    assert (sky["results"], sky["naming"]) == (4, 3)
-    assert sky["named"] == [("TIC", 2), ("Gaia", 1)]
+    # Results only, the copy under its first posting: star, again, batch, survey, and rock, which
+    # is not on the map.
+    assert (sky["results"], sky["naming"]) == (5, 4)
+    assert sky["named"] == [("TIC", 2), ("Gaia", 1), ("WISE", 1)]
     assert sky["categories"] == ["Stars", "Galaxies", "None"]
     ((name, ra, dec, _, _, category, catalogue_, results, rows),) = sky["objects"]
     assert (name, ra, dec, results) == ("TIC 1", 10.0, 20.0, 2)

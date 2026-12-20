@@ -19,7 +19,7 @@ export interface Sky {
   /** Astronomy contributions, and how many of them are on the map. */
   total: number;
   placed: number;
-  /** Those that are results, how many of them name a catalogue, and how many name each, most first. */
+  /** Results, with those of the Solar System, how many of them name a catalogue, and how many name each, most first. */
   results: number;
   naming: number;
   named: [string, number][];

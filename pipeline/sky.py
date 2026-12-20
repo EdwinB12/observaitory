@@ -295,15 +295,15 @@ def files(
         if record.record_id in first_of and first_of[record.record_id] != record.record_id:
             continue  # a copy: listed under the first posting
         category = root.subfield or record.subfield
-        if category in LEFT_OUT:
-            continue
-        total += 1
         if record.kind == "result":
             results += 1
             postings = [record, *copies.get(record.record_id, [])]
             found_in = catalogues_named(i for p in postings for i in p.identifiers)
             named_by.update(found_in)
             naming += bool(found_in)
+        if category in LEFT_OUT:
+            continue
+        total += 1
         if root.kind == "result" and root.record_id not in of_result:
             lead, members = placed(root)
             found = []

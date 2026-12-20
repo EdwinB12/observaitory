@@ -1,7 +1,7 @@
 name: Update data
 
 # Once a day: fetch every enabled source, store what changed under data/, and open a
-# data PR that merges by itself once CI passes (spec.md §10).
+# data PR that merges by itself once CI passes, unless a source failed or dropped (spec.md §10).
 
 on:
   schedule:
@@ -50,7 +50,7 @@ jobs:
         if: steps.open.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        # A failing source does not stop the others; the PR body says which one failed.
+        # A failing source does not stop the others; it holds the PR, whose body says why.
         run: uv run python -m pipeline.run --all --summary "$RUNNER_TEMP/summary.json" || true
       - name: Write the PR body
         id: report
@@ -71,6 +71,10 @@ jobs:
           git switch -c "$branch"
           git add data
           if git diff --cached --quiet; then
+            if [ "$REVIEW" = "true" ]; then
+              echo "::error::Every source failed, so there is no data to open a PR with."
+              exit 1
+            fi
             echo "Nothing changed."
             exit 0
           fi
@@ -80,7 +84,7 @@ jobs:
           # A PR opened with GITHUB_TOKEN starts no workflow, so start CI on the branch here.
           gh workflow run ci.yml --ref "$branch"
           if [ "$REVIEW" = "true" ]; then
-            echo "::warning::A source dropped by more than 10%; the PR waits for the maintainer."
+            echo "::warning::A source failed or dropped by more than 10%; the PR waits for the maintainer."
           else
             gh pr merge "$branch" --auto --merge
           fi

@@ -68,8 +68,9 @@ def update(
     client: httpx.Client,
     now: datetime,
     local: bool = False,
-) -> int:
-    """Fetch what changed at one source and store it. Returns the number of records changed."""
+) -> tuple[int, list[str]]:
+    """Fetch what changed at one source and store it. Returns the number of records changed and
+    the adapter's warnings."""
     state = load_stored(root, source.key)
     out = excluded(root)
     listing = adapter.fetch(source, known_fingerprints(state), client, now)
@@ -108,7 +109,7 @@ def update(
         f"{follow_ups} follow-ups. {len(changes)} records changed"
         + (f", saved in {path}." if path else ".")
     )
-    return len(changes)
+    return len(changes), listing.warnings
 
 
 def main(
@@ -131,7 +132,7 @@ def main(
         "--summary",
         metavar="PATH",
         type=Path,
-        help="also write each source's number of contributions before and after, as JSON",
+        help="also write each source's contributions before and after, error and warnings, as JSON",
     )
     args = parser.parse_args(argv)
 
@@ -161,17 +162,22 @@ def main(
     with new_client() as client:
         for source in selected:
             before = contributions(root, source.key)
-            entry: dict[str, object] = {"name": source.name, "before": before, "error": None}
+            entry: dict[str, object] = {
+                "name": source.name,
+                "before": before,
+                "error": None,
+                "warnings": [],
+            }
             # One failing source must not stop the others, but the run still reports it.
             try:
                 if source.adapter not in adapters:
                     raise RuntimeError(f"no adapter '{source.adapter}' yet")
-                entry["changed"] = update(
+                entry["changed"], entry["warnings"] = update(
                     source, adapters[source.adapter], root, client, now, args.local
                 )
             except Exception as error:
                 print(f"error: {source.key}: {error}", file=sys.stderr)
-                entry |= {"error": str(error), "changed": 0}
+                entry |= {"error": str(error) or type(error).__name__, "changed": 0}
                 failed = True
             summary[source.key] = entry | {"after": contributions(root, source.key)}
     build(root, sources)

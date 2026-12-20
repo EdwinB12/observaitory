@@ -9,6 +9,7 @@ import sys
 import time
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from urllib.parse import urlencode
@@ -25,14 +26,15 @@ from pipeline.records import Record
 from pipeline.sources.base import Listing, RawRecord
 
 DATA = "https://data.palomar-registry.org"
-PAUSE = 1.0  # seconds between requests
+PAUSE = 1.0  # seconds after each request, before the next one in its place
+RECORDS_AT_ONCE = 3  # full records read at the same time; the listing is read page by page
 LISTINGS = 3  # tries at a complete list, as the registry can change while we read
 # What we read from each project's files; it ends the fingerprint, so reading more re-reads every
 # entry once. "ai1" added the declared AI.
 READ = ":ai1"
 UNREAD = ":ai-unread"  # ends the fingerprint of an entry whose declaration is to be read again
 FILES_AT_ONCE = 50  # projects whose file is read in one query
-PROGRESS = 250  # entries between two lines of progress, about every five minutes
+PROGRESS = 300  # entries between two lines of progress, about every two minutes
 FAILURES = 3  # full records that fail in a row before the others are left for the next run
 LONGEST_FILE = 200_000  # characters of a formalization.yaml; real ones have a few thousand
 # The group of an arXiv class, by the part before the dot. Anything else is "Other".
@@ -213,23 +215,34 @@ def _declarations(
     title that the listing may shorten, which is put back here.
     """
     paths: dict[str, str | None] = {}
-    failures = 0
-    for done, entry in enumerate(entries):
-        # Only a run that reads many entries, such as the first one, says how far it is.
-        if done % PROGRESS == 0 and len(entries) > PROGRESS:
-            print(f"palomar: {done:,} of {len(entries):,} entries read", file=sys.stderr)
-        # A shortened title cannot be stored, so those records are always asked for.
-        if failures >= FAILURES and not entry["shortened"]:
-            continue
+    failures = shown = 0
+
+    def read(entry: dict[str, Any]) -> dict[str, Any] | None:
         try:
-            record = _request(client, f"entries/{entry['id']}-v{entry['version']}.json")
+            return _request(client, f"entries/{entry['id']}-v{entry['version']}.json")
         except (httpx.HTTPError, ValueError):
-            failures += 1
-            continue
-        failures = 0
-        if entry["shortened"]:
-            entry["title"], entry["shortened"] = str(record["title"]), False
-        paths[entry["id"]] = record["formalization"].get("formalization_metadata_path")
+            return None
+
+    with ThreadPoolExecutor(RECORDS_AT_ONCE) as pool:
+        for start in range(0, len(entries), RECORDS_AT_ONCE):
+            # Only a run that reads many entries, such as the first one, says how far it is.
+            if start >= shown and len(entries) > PROGRESS:
+                print(f"palomar: {start:,} of {len(entries):,} entries read", file=sys.stderr)
+                shown += PROGRESS
+            batch = [
+                entry
+                for entry in entries[start : start + RECORDS_AT_ONCE]
+                # A shortened title cannot be stored, so those records are always asked for.
+                if failures < FAILURES or entry["shortened"]
+            ]
+            for entry, record in zip(batch, pool.map(read, batch), strict=True):
+                if record is None:
+                    failures += 1
+                    continue
+                failures = 0
+                if entry["shortened"]:
+                    entry["title"], entry["shortened"] = str(record["title"]), False
+                paths[entry["id"]] = record["formalization"].get("formalization_metadata_path")
 
     def place(entry: dict[str, Any], *, copy: bool) -> tuple[str, str, str] | None:
         repository, commit = entry["source"].get("repository"), entry["source"].get("commit")

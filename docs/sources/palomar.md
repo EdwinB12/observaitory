@@ -12,7 +12,7 @@ Most entries formalize a result published elsewhere: in a sample of 40, 33 were 
 ## Permission
 - The metadata is dedicated to the public domain under CC0 1.0 ([licence](https://data.palomar-registry.org/LICENSE)), so it can be republished in our CC BY 4.0 data.
 - Palomar asks machines to read its JSON and not to scrape its pages. Its `robots.txt` sets no restrictions and no content signals.
-- No rate limit is documented. We send one request per second.
+- No rate limit is documented. We read the listing at one request per second, and full records 3 at a time, each followed by a second's pause (decided 2026-12-20).
 
 ## What we count
 | | |

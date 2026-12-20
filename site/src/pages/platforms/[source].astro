@@ -109,7 +109,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
           <div id="daily" role="img" aria-label={dailyText(page.dates, page.newResults.map((n, i) => n + page.newFollowUps[i]), page.followUps > 0)}></div>
           <noscript>The figure needs JavaScript.</noscript>
         </div>
-        New contributions each day{page.followUps > 0 && ", with the follow-ups among them below"}. The gold line is the average of each day with the day before and the day after.{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}
+        New contributions each day{page.followUps > 0 && ", with the follow-ups among them below"}. The gold line is the average of each day with the day before and the day after.{page.withdrawn > 0 && ` The bars include ${plural(page.withdrawn, "contribution")} withdrawn since, which the total above leaves out.`}{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}
       </Figure>
       {page.events.length > 0 && (
         <ol id="events">

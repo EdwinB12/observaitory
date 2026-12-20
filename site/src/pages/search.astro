@@ -139,7 +139,7 @@ import Page from "../layouts/Page.astro";
       hits = null;
       results.replaceChildren();
       more.hidden = true;
-      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}, up to ${formatDate(index.meta.until)}.`;
+      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}. Data up to ${formatDate(index.meta.until)}.`;
       return;
     }
     status.textContent = "Searching…";

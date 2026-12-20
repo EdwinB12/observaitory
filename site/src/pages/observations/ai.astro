@@ -75,8 +75,8 @@ const facts = data.weeks.length
         <svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Weekly share of each company among the AI models named"></svg>
         <div class="legend" id="legend"></div>
       </Fragment>
-      <span id="caption"></span> Models are as the platforms declare them, never checked; tools are not counted. The last week ends
-      on {formatDate(data.until)}.
+      <span id="caption"></span> Models are as the platforms declare them, never checked; tools are not counted. Data up to
+      {" "}{formatDate(data.until)}.
     </Figure>
     <ol id="events" hidden></ol>
   </div>

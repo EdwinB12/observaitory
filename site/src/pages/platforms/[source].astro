@@ -78,7 +78,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   <SourceTabs sources={all} current={page.key} />
 
   <div class="read head">
-    <p class="meta">{page.field}, up to {formatDate(page.snapshot)}</p>
+    <p class="meta">{page.field} · Data up to {formatDate(page.snapshot)}</p>
     <div class="name">
       <h1>{page.name}</h1>
       <a class="visit" href={page.homepage} aria-label={`Visit ${page.name}`} title={`Visit ${page.name}`}>

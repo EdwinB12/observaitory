@@ -34,7 +34,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
   <div class="read title">
     <p class="meta">
-      {dataKind === "example" ? "Example snapshot" : "Snapshot"} of {formatDate(data.snapshot)}
+      {dataKind === "example" ? "Example data" : "Data"} up to {formatDate(data.snapshot)}
       {data.fetchedAt && (
         <span class="fetched">
           {" "}· fetched {new Date(data.fetchedAt).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC, updated daily
@@ -94,7 +94,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
             aria-label={`Cumulative contributions per platform at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
-        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " Events adds AI news to the timeline."}
+        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " Events adds AI news to the timeline."} Data up to {formatDate(data.snapshot)}.
       </Figure>
       <ol id="events" hidden>
         {data.events.map(({ date, title, url }, i) => (

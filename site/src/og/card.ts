@@ -108,7 +108,7 @@ export function sourceCard(page: SourcePage): string {
   <text x="${PAD}" y="476" font-family="${HEAD}" font-size="34" fill="${tokens.ink}">${total === 1 ? "contribution" : "contributions"} · <tspan fill="${tokens.gold}">${escape(formatChange(week))}</tspan> in 7 days</text>
   <polyline points="${line(page.cumulative, 820, 250, 316, 210)}" fill="none" stroke="${tokens.gold}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
   <line x1="820" x2="1136" y1="460.5" y2="460.5" stroke="${tokens.ink}" stroke-opacity="0.2"/>`;
-  return frame(page.field.toUpperCase(), `DATA TO ${shortDate(page.snapshot)} · UPDATED DAILY`, body);
+  return frame(page.field.toUpperCase(), `DATA UP TO ${shortDate(page.snapshot)} · UPDATED DAILY`, body);
 }
 
 export function overviewCard(data: Overview, largest: Overview["sources"], colours: Map<string, string>): string {
@@ -135,7 +135,7 @@ export function overviewCard(data: Overview, largest: Overview["sources"], colou
   const n = data.sources.length;
   return frame(
     `${n} PLATFORM${n === 1 ? "" : "S"} TRACKED`,
-    `DATA TO ${shortDate(data.dates.at(-1)!)} · COUNTS DIFFER BY PLATFORM`,
+    `DATA UP TO ${shortDate(data.dates.at(-1)!)} · COUNTS DIFFER BY PLATFORM`,
     body,
   );
 }
@@ -164,7 +164,7 @@ export function sourcesCard(pages: SourcePage[], colours: Map<string, string>): 
   <text x="${PAD}" y="232" font-family="${HEAD}" font-size="64" letter-spacing="-2" fill="${tokens.text}">Platforms</text>
   ${rows}`;
   const latest = pages.map((p) => p.snapshot).sort().at(-1)!;
-  return frame(`${pages.length} PLATFORMS TRACKED`, `DATA TO ${shortDate(latest)} · COUNTS DIFFER BY PLATFORM`, body);
+  return frame(`${pages.length} PLATFORMS TRACKED`, `DATA UP TO ${shortDate(latest)} · COUNTS DIFFER BY PLATFORM`, body);
 }
 
 /** A site colour as SVG attributes. The renderer does not know `color-mix`, so it is worked out here. */
@@ -197,7 +197,7 @@ function observationCard(title: string[], value: number, text: string[], until: 
   <text x="${PAD - 2}" y="420" font-family="${HEAD}" font-weight="700" font-size="84" letter-spacing="-3" fill="${tokens.gold}">${formatCount(value)}</text>
   <text font-family="${HEAD}" font-size="26" fill="${tokens.ink}">${lines(text, 458, 32, 26)}</text>
   ${figure}`;
-  return frame("OBSERVATIONS", `DATA TO ${shortDate(until)}`, body);
+  return frame("OBSERVATIONS", `DATA UP TO ${shortDate(until)}`, body);
 }
 /** Where the figure goes: left, top, width and height. */
 const FIGURE = { x: 516, y: 168, w: 620, h: 320 };

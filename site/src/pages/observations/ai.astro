@@ -73,6 +73,7 @@ const facts = data.weeks.length
           )}
         </div>
         <svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Weekly share of each company among the AI models named"></svg>
+        <p id="none" class="none" aria-live="polite" hidden></p>
         <div class="legend" id="legend"></div>
       </Fragment>
       <span id="caption"></span> Models are as the platforms declare them, never checked; tools are not counted. Data up to
@@ -104,7 +105,10 @@ const facts = data.weeks.length
   let by = "company";
   let events = false;
   const n = data.weeks.length;
-  const W = 640, L = 40, R = 46, CH = 230; // prettier-ignore
+  const L = 40, R = 46, CH = 230; // prettier-ignore
+  // On a narrow screen, drawn at the screen's width: shrunk, its labels could not be read.
+  const MAX_WIDTH = 640;
+  let W = MAX_WIDTH;
   // The top of the plot: it moves down when event numbers sit above the plot.
   let T = 16;
   const x = (i: number) => L + ((W - L - R) * (i + 0.5)) / n;
@@ -145,14 +149,16 @@ const facts = data.weeks.length
   }
 
   function draw(): void {
+    const width = svg.getBoundingClientRect().width;
+    W = width ? Math.min(MAX_WIDTH, Math.round(width)) : MAX_WIDTH;
     let g = "";
     const rows = data.weeks.map((_, i) => week(i));
     // Only the events within this view's data, numbered within it.
     const first = rows.findIndex((r) => r.shares);
     const last = rows.length - 1 - [...rows].reverse().findIndex((r) => r.shares);
     const shown = !events || first < 0 ? [] : marks.filter((e) => e.i >= first && e.i <= last);
-    const titles = svg.getBoundingClientRect().width >= TITLES_MIN_WIDTH;
-    const unit = W / Math.max(1, svg.getBoundingClientRect().width); // viewBox units per pixel
+    const titles = width >= TITLES_MIN_WIDTH;
+    const unit = W / Math.max(1, width); // viewBox units per pixel
     // On narrow screens, numbers in rows above the plot, so close ones never overlap.
     const placed: { x: number; row: number }[] = [];
     for (const e of shown) {
@@ -216,12 +222,15 @@ const facts = data.weeks.length
     }
     g += `<line class="hover" id="hover" x1="0" x2="0" y1="${T}" y2="${T + CH}" style="display:none"/>`;
     svg.innerHTML = g;
+    const label = source === "all" ? "All platforms together" : data.sources.find((s) => s.key === source)!.name;
+    $("none").hidden = first >= 0;
+    $("none").textContent =
+      first >= 0 ? "" : `${label}: no week has ${data.min} contributions naming a model, so there are no lines to draw. The shaded curve is the running total.`;
     $("legend").innerHTML =
-      names()
+      (first < 0 ? [] : names())
         .map(([name, colour, dashed]) => `<span><i class="${dashed ? "dashed" : ""}" style="--c:${colour}"></i>${esc(name)}</span>`)
         .join("") +
       `<span><i class="cumulative-key"></i>running total (right axis)</span>`;
-    const label = source === "all" ? "All platforms together" : data.sources.find((s) => s.key === source)!.name;
     $("caption").innerHTML =
       `${esc(label)}, by week (from Monday, UTC). Each line is a share of all the AI model names given that week, so the lines add up to 100%. A contribution naming several models counts once for each; weeks with fewer than ${data.min} contributions naming a model have no share.` +
       (source === "all" ? " Every name counts the same, so platforms with more contributions weigh more, and a work posted on two platforms counts on both." : "") +
@@ -316,6 +325,7 @@ const facts = data.weeks.length
   svg :global(.event-title) { font: 10px var(--f-ui); fill: var(--text); stroke: var(--card); stroke-width: 4; paint-order: stroke; }
   svg :global(a:hover .event-title) { text-decoration: underline; }
   svg :global(.hover) { stroke: var(--text); stroke-width: 1; opacity: 0.5; }
+  .none { margin: 10px 0 0; font-family: var(--f-ui); font-size: 0.95rem; color: var(--text); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
   .legend :global(i) { display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: 4px; border-top: 3px solid var(--c); filter: saturate(2) brightness(1.05); }
   .legend :global(i.dashed) { border-top-style: dashed; }

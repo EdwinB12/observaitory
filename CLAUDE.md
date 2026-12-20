@@ -45,6 +45,7 @@ pipeline/
   records.py          the common record format
   store.py            change-only snapshots, and the state rebuilt from them
   github.py, http.py  polite access to GitHub and the web
+  check.py            checks the snapshots before a merge, in CI
   run.py              command line entry point
   crossmatch.py       assigns canonical problem keys
   build.py            data of the front page and source pages; the entity registry

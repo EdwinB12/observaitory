@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { LAUNCHED } from "../lib/launch";
 
 interface Props {
   title: string;
@@ -24,6 +25,7 @@ const fonts =
     <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!LAUNCHED && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={url} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="observAItory" />

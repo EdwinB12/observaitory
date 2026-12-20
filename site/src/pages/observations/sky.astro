@@ -72,14 +72,24 @@ const inline = example ? sky : null;
         <p class="status" id="status">Loading the map…</p>
         <div class="legend" id="legend"></div>
       </Fragment>
-      All-sky map in galactic coordinates; the dashed line is the ecliptic. Each object is placed from what its platform gives (a position, a Gaia number or a name holding its
-      coordinates), never looked up in a catalogue. Larger points have more contributions, follow-ups left out; small points are objects from the tables
-      of batches. Colours show the platform's category for the work, or the catalogue of the object's name. The Solar System is
-      left out. Data up to {formatDate(sky.until)}.
+      All-sky map in galactic coordinates. Larger points have more contributions; the dashed line is the ecliptic. Data up to {formatDate(sky.until)}.
     </Figure>
   </div>
 
   <section class="read works" id="works" hidden aria-live="polite"></section>
+
+  <div class="read notes">
+    <h2>What this map shows</h2>
+    <p>
+      Each object is placed from what its platform gives: a position, a Gaia number, or a name that holds its coordinates. We do
+      not look objects up in a catalogue, so those known only by another kind of name are missing. The Solar System is left out, as
+      its objects move.
+    </p>
+    <p>
+      The size of a point does not count follow-ups. The small points are objects from the tables of batches, contributions that
+      cover many objects at once. Colours show the platform's category for the work, or the catalogue of the object's name.
+    </p>
+  </div>
   <div id="tip" role="tooltip"></div>
   <script type="application/json" id="sky-data" set:html={embed({ inline })} />
 </Page>
@@ -348,4 +358,6 @@ const inline = example ? sky : null;
   .works :global(li.under) { padding-left: 22px; }
   .works :global(li > a) { color: var(--text); }
   .works :global(.info) { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.88rem; color: var(--muted); }
+  .notes { margin-top: 2.6rem; }
+  .notes p { margin: 0.7rem 0 0; }
 </style>

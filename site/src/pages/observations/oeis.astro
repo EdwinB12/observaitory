@@ -59,15 +59,22 @@ const data = { ...strip, example: dataKind === "example" };
         <div class="strip" id="strip" role="group" aria-label="Blocks of OEIS sequences. Use the arrow keys to go from square to square and Enter to list its sequences."></div>
         <div class="legend" id="legend"></div>
       </Fragment>
-      OEIS sequences A000000 to {A(blocks * strip.block - 1)}, in blocks of 1,000, a row being 25,000 sequences (10,000 on
-      narrow screens); empty blocks have no sequence with work on the platforms we follow. A sequence counts when a contribution
-      names it, in its identifiers or its title; the steps of a proof are included. Platform pages
-      leave steps out when they count shared problems, so their numbers can differ. The figure shows where work was posted, not what it
-      found. Data up to {formatDate(strip.until)}.
+      OEIS sequences A000000 to {A(blocks * strip.block - 1)}, one square for each 1,000. Empty blocks have no work on the platforms
+      we follow. Data up to {formatDate(strip.until)}.
     </Figure>
   </div>
 
   <section class="read works" id="works" hidden aria-live="polite"></section>
+
+  <div class="read notes">
+    <h2>What this figure shows</h2>
+    <p>The figure shows where work was posted, not what it found.</p>
+    <p>
+      A sequence counts when a contribution names it, in its identifiers or its title. The steps of a proof, which Left to Solve
+      posts one by one before it, are included. Platform pages leave steps out when they count shared problems, so their numbers
+      can differ.
+    </p>
+  </div>
   <div id="tip" role="tooltip"></div>
   <script type="application/json" id="strip-data" set:html={embed(data)} />
 </Page>
@@ -271,4 +278,6 @@ const data = { ...strip, example: dataKind === "example" };
   .works :global(li span) { color: var(--muted); font-size: 0.92rem; }
   .works :global(li .several) { color: var(--accent); }
   .works :global(.more) { margin-top: 12px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
+  .notes { margin-top: 2.6rem; }
+  .notes p { margin: 0.7rem 0 0; }
 </style>

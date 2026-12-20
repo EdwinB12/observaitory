@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -237,3 +238,29 @@ def test_declared_ai_counts_models_and_tools_per_contribution() -> None:
         "noAi": 1,
     }
     assert declared_ai([record("e")], catalogue) is None
+
+
+def test_own_and_imported_papers(tmp_path: Path) -> None:
+    (tmp_path / "sources.yaml").write_text(SOURCES)
+    source = load_sources(tmp_path / "sources.yaml")["example"]
+    records = [
+        record("a"),
+        record("b", identifiers=["original: https://arxiv.org/abs/2611.11645"]),
+        record("c", identifiers=["original: https://example.org/c"]),
+        record("gone", status="withdrawn", withdrawn_at=utc(2)),
+    ]
+    end, authors = date(2026, 1, 3), {date(2026, 1, 2): 7, date(2026, 1, 4): 9}
+    page = source_page(source, records, {}, end, utc(4), authors_listed=authors)
+    assert page is not None and "imports" not in page
+    source = replace(source, imports="https://example.org/about")
+    page = source_page(source, records, {}, end, utc(4), authors_listed=authors)
+    assert page is not None
+    assert page["imports"] == {
+        "own": 1,
+        "imported": 2,
+        "explained": "https://example.org/about",
+        "authors": 7,
+    }
+    # Not counted yet: the page leaves the number out.
+    page = source_page(source, records, {}, end, utc(4))
+    assert page is not None and "authors" not in page["imports"]

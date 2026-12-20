@@ -40,6 +40,8 @@ class Listing:
     contributors: int | None = None
     # On a first run, the same count at the end of each past day, if it can be worked out.
     contributor_history: dict[date, int] = field(default_factory=dict)
+    # How many different authors its papers name, where most papers are imports. Never who.
+    authors_listed: int | None = None
     # Anything a person should look at.
     warnings: list[str] = field(default_factory=list)
     # Declared AI that ai_models.yaml does not know, with how often. Never stored (spec.md §7.1).

@@ -32,6 +32,8 @@ class Source:
     ai: str | None = None
     # Its follow-ups are the steps of a proof, posted before it: the site calls them "steps".
     steps: bool = False
+    # Where it explains that it also lists papers published elsewhere, if it does.
+    imports: str | None = None
     settings: dict[str, Any] = field(default_factory=dict)
 
 
@@ -44,7 +46,7 @@ _REQUIRED: dict[str, type] = {
 }
 
 # Text for the source's page.
-_OPTIONAL_TEXT = ("about", "counting", "licence", "areas", "ai")
+_OPTIONAL_TEXT = ("about", "counting", "licence", "areas", "ai", "imports")
 
 
 def load_sources(path: Path = SOURCES_FILE) -> dict[str, Source]:

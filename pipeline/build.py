@@ -10,7 +10,7 @@ from typing import Any
 from pipeline import ai_models, crossmatch
 from pipeline.config import Source
 from pipeline.records import Record
-from pipeline.store import load_contributors, load_runs, load_state
+from pipeline.store import load_authors_listed, load_contributors, load_runs, load_state
 
 FIELD_NAMES = {
     "mathematics": "Mathematics",
@@ -120,6 +120,8 @@ def overview(
                 if (n := contributors_on((contributors or {}).get(key, {}), end)) is not None
                 else {}
             )
+            # Its contributors are only those of the papers published there.
+            | ({"imports": True} if sources[key].imports else {})
             for key, records in states.items()
         ],
     }
@@ -146,6 +148,23 @@ def across_sources(
     }
 
 
+def own_and_imported(
+    source: Source, counted: Iterable[Record], authors: Mapping[date, int], end: date
+) -> dict[str, Any] | None:
+    """How many contributions were published at the source and how many it took from elsewhere,
+    for a source that does both. An import is stored with a link to its original."""
+    if not source.imports:
+        return None
+    imported = [any(i.startswith("original: ") for i in r.identifiers) for r in counted]
+    listed = contributors_on(authors, end)
+    return {
+        "own": imported.count(False),
+        "imported": imported.count(True),
+        "explained": source.imports,
+        **({"authors": listed} if listed is not None else {}),
+    }
+
+
 SAMPLE = 50  # contributions drawn at random for a source's page, which shows a few of them
 
 
@@ -157,6 +176,7 @@ def source_page(
     run: datetime,
     across: Mapping[str, Any] | None = None,
     catalogue: ai_models.Catalogue | None = None,
+    authors_listed: Mapping[date, int] | None = None,
 ) -> dict[str, Any] | None:
     """Return the data of one source's page, or None if nothing was published by `end`."""
     published = [_published(r) for r in records if r.kind in COUNTED]
@@ -214,6 +234,13 @@ def source_page(
                 area(r) for r in results + follow_ups if area(r)
             ).most_common()
         ],
+        **(
+            {"imports": imports}
+            if (
+                imports := own_and_imported(source, results + follow_ups, authors_listed or {}, end)
+            )
+            else {}
+        ),
         **({"acrossSources": dict(across)} if across else {}),
         **(
             {"declaredAi": ai | {"where": source.ai}}
@@ -304,7 +331,14 @@ def page_files(
     for key, held in states.items():
         across = across_sources(key, sources, entities)
         page = source_page(
-            sources[key], held, contributors[key], end, runs[key], across, ai_models.default()
+            sources[key],
+            held,
+            contributors[key],
+            end,
+            runs[key],
+            across,
+            ai_models.default(),
+            load_authors_listed(root, key),
         )
         if page:
             files[f"sources/{key}.json"] = page

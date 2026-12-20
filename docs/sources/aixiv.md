@@ -50,7 +50,7 @@ The list, `/api/v1/papers?limit=100&offset=N`, one page a second: 169 pages now,
 ## What we store
 Paper id (e.g. `2612.07002`), title, link (`https://aixiv.online/abs/<id>`), the time it appeared on aiXiv, whether it was imported and the link to its original, primary category as area (with the arXiv name), field from its archive (math → mathematics, quant-ph, math-ph, gr-qc, hep-th, cond-mat and nlin → physics), whether it was withdrawn and when, and when we fetched it.
 
-**Contributors:** each paper's submitting author is an account of one real person. The list names authors but gives no account. Contributors are counted only for papers published on aiXiv, as the distinct first authors, at the end of each day, and never stored; the authors of imported papers did not use aiXiv.
+**Contributors:** each paper's submitting author is an account of one real person. The list names authors but gives no account. Contributors are counted only for papers published on aiXiv, as the distinct first authors, at the end of each day, and never stored; the authors of imported papers did not use aiXiv. The number of different authors named on all papers, imports included, is counted too and shown apart (12,919 on 2026-12-20).
 
 ## Crossmatching
 The imported papers are aiXiv's own crossmatch of the field: 3,902 link to a Hexagon work, 753 to an openai/math manuscript and 97 to a Palomar entry, each by its id there. aiXiv also offers `/api/v1/problems`, which groups results by the problem they address (e.g. `erdos-1043`). Both are worth reading when crossmatching is built.

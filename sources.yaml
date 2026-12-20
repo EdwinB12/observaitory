@@ -61,7 +61,10 @@ aixiv:
     One paper is one contribution, whatever its number of versions, including papers added from
     elsewhere. Each is dated by when it appeared on aiXiv, not by its original. Papers added from
     Hexagon or Palomar are therefore also counted on their pages. Withdrawn papers
-    are no longer counted. Submitters are the first authors of papers published on aiXiv.
+    are no longer counted. Submitters are the first authors of papers published on aiXiv itself, not
+    of those its editors added.
+  # Where aiXiv explains that its editors add papers published elsewhere.
+  imports: https://aixiv.online/about
   areas: Contributions by primary category, as aiXiv sorts its papers.
   ai: >-
     aiXiv asks each paper for the models used, as free text.

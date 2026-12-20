@@ -108,8 +108,22 @@ def load_contributors(root: Path, source: str) -> dict[date, int]:
     return {date.fromisoformat(day): count for day, count in days.items()}
 
 
+def load_authors_listed(root: Path, source: str) -> dict[date, int]:
+    """Return the number of authors a source's papers name, at the end of each day counted."""
+    path = root / "contributors" / f"{source}.json"
+    if not path.exists():
+        return {}
+    days = json.loads(path.read_text(encoding="utf-8")).get("authors_listed", {})
+    return {date.fromisoformat(day): count for day, count in days.items()}
+
+
 def save_contributors(
-    root: Path, source: str, count: int | None, history: Mapping[date, int], now: datetime
+    root: Path,
+    source: str,
+    count: int | None,
+    history: Mapping[date, int],
+    now: datetime,
+    authors_listed: int | None = None,
 ) -> None:
     """Add the count for the last full day. Days already stored are not changed.
 
@@ -127,9 +141,13 @@ def save_contributors(
         difference = count - history[today] if history else 0
         days = {day: n for day, n in history.items() if day < today}
     days.setdefault(today - timedelta(days=1), count - difference)
-    text = json.dumps(
-        {"difference": difference, "days": {d.isoformat(): days[d] for d in sorted(days)}}, indent=2
-    )
+    content = {"difference": difference, "days": {d.isoformat(): days[d] for d in sorted(days)}}
+    authors = load_authors_listed(root, source)
+    if authors_listed is not None:
+        authors.setdefault(today - timedelta(days=1), authors_listed)
+    if authors:
+        content["authors_listed"] = {d.isoformat(): authors[d] for d in sorted(authors)}
+    text = json.dumps(content, indent=2)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text + "\n", encoding="utf-8")
 

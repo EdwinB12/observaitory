@@ -1,7 +1,7 @@
 ---
 import Notice from "../components/Notice.astro";
 import Page from "../layouts/Page.astro";
-import { CONTACT, ISSUES, REPOSITORY as repo } from "../lib/contact";
+import { CONTACT, ISSUES } from "../lib/contact";
 import { loadSourcePages } from "../lib/data";
 
 // Every rule on this page is in spec.md (§5, §7, §10, §11); change both together.
@@ -101,9 +101,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       </p>
       <p>
         Each day's changes are saved as a snapshot that is never edited afterwards, so any past day can be rebuilt and checked.
-        Every number on the site is computed from these snapshots. The run's results reach the site through a public pull
-        request in the <a href={repo}>project's repository</a>. If a platform's total drops by more than a tenth, that day's
-        data waits for a person to review it.
+        Every number on the site is computed from these snapshots.
       </p>
       <p>
         The run identifies itself as <code>observaitory-bot</code>, respects each platform's robots.txt and terms, and keeps its

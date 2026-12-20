@@ -71,7 +71,7 @@ def test_not_stated_and_unknown(catalogue: Catalogue) -> None:
 
 
 def test_declared_text_is_kept_trimmed_once() -> None:
-    assert ai_models.declared([" gpt-6 ", None, "gpt-6", "", "x" * 90]) == ["gpt-6", "x" * 80]
+    assert ai_models.declared([" gpt-6 ", None, "gpt-6", "", "x" * 3000]) == ["gpt-6", "x" * 2000]
 
 
 def test_free_text_keeps_only_known_names(catalogue: Catalogue) -> None:
@@ -161,3 +161,27 @@ def test_phrases_saying_an_ai_was_used_give_ai_not_named() -> None:
 )
 def test_names_and_phrases_from_palomar(declared: str, names: list[str]) -> None:
     assert ai_models.Reader().fields([declared]) == names
+
+
+def test_a_long_description_is_read_whole() -> None:
+    reader = ai_models.Reader()
+    work = "statements, the lemma and reduction proofs, the certificate generator, a critic"
+    assert reader.fields([f"Claude Opus 5.5 ({work}, and more), then Opus 4.6"]) == [
+        "Claude Opus 5.5",
+        "Opus 4.6",
+    ]
+    assert reader.unknown == {}
+
+
+def test_a_description_beside_a_known_name_is_not_an_unknown_ai() -> None:
+    reader = ai_models.Reader()
+    assert reader.fields(["GPT-6 Astra (OpenAI): prover, adversary, for the port to 4.35"]) == [
+        "GPT-6 Astra",
+        "OpenAI",
+    ]
+    assert reader.unknown == {}
+    # What looks like a name, stands alone or is joined by a plus sign is still one.
+    assert reader.fields(["GPT-6, Newmodel"]) == ["GPT-6", ai_models.OTHER]
+    assert reader.fields(["GPT-6, newmodel-2"]) == ["GPT-6", ai_models.OTHER]
+    assert reader.fields(["newmodel"]) == [ai_models.OTHER]
+    assert reader.fields(["claude-code + newtool"]) == ["claude-code", ai_models.OTHER]

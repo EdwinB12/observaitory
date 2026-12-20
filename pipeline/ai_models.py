@@ -20,9 +20,12 @@ NOT_NAMED = "AI, not named"
 # Stored when a source declares an AI that the list does not know. The text itself is not stored,
 # as declared fields sometimes name people or accounts too.
 OTHER = "Other AI"
-MAX_LENGTH = 80  # characters kept of one declared name
+MAX_LENGTH = 80  # characters kept of one declared text the list does not know
+LONGEST = 2000  # characters read of one declared text
 # Items of a declared list: commas, semicolons and plus signs outside brackets.
 _LIST = re.compile(r"\s*(?:[,;]|\s\+\s?|\+\s)\s*(?![^()]*\))")
+# Beside a known name, a description rather than another name: "reviewer", "for the move to 4.35".
+_DESCRIPTION = re.compile(r"^[a-z](?:\D*|\S+(?:\s+\S+){2,})$")
 # In free text, a hint that AI was used, without a name.
 _AI_HINT = re.compile(r"\b(AI|LLMs?|language models?|AI agents?)\b")
 # In free text, a bare family name ("Claude", "Gemini") counts only after one of these…
@@ -102,8 +105,13 @@ class Reader:
         """The names in fields that only name the AI, such as a model field."""
         kept: list[str] = []
         unnamed = False
-        parts = (part for value in declared(values) for part in _LIST.split(value))
-        for text in declared(parts):
+        parts: dict[str, bool] = {}  # each part, and whether it stands beside a known name
+        for value in declared(values):
+            # Plus signs join names of equal standing, so what they join is never a description.
+            beside = " + " not in value and bool(_spans(self.catalogue, value, free=False))
+            for part in declared(_LIST.split(value)):
+                parts[part] = parts.get(part, True) and beside
+        for text, beside in parts.items():
             if _says_nothing(self.catalogue, text):
                 continue
             spans = _spans(self.catalogue, text, free=False)
@@ -113,8 +121,10 @@ class Reader:
                 continue
             if not spans and self.catalogue.not_ai and self.catalogue.not_ai.match(text):
                 continue
+            if not spans and beside and _DESCRIPTION.match(text):
+                continue
             if not spans:
-                self.unknown[text] += 1
+                self.unknown[text[:MAX_LENGTH]] += 1
             for name in [text[start:end] for start, end, _ in spans] or [OTHER]:
                 if name not in kept:
                     kept.append(name)
@@ -129,7 +139,7 @@ def declared(values: Iterable[object]) -> list[str]:
     """Declared texts, cleaned: spaces collapsed, trimmed, once each."""
     kept: list[str] = []
     for value in values:
-        text = " ".join(str(value).split())[:MAX_LENGTH] if value is not None else ""
+        text = " ".join(str(value).split())[:LONGEST] if value is not None else ""
         if text and text not in kept:
             kept.append(text)
     return kept

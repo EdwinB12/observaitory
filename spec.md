@@ -265,7 +265,7 @@ All series are computed per UTC day from the snapshots, each time the site is bu
 | Withdrawals | records that became `withdrawn` or `removed` |
 | Source health | last successful fetch, record count change, errors |
 
-New results per day count everything published that day, even if withdrawn since, so past days never change. Added up, they can therefore exceed the total, which leaves withdrawn results out.
+New results per day count everything published that day, even if withdrawn since, so past days never change. Added up, they can therefore exceed the total, which leaves withdrawn results out. The caption of a source's daily figure says so, with the number, when the source has any.
 
 ### 7.1 Declared AI models
 Some sources say which AI was used. We record what they declare, never a guess, and never anything about the people.

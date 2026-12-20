@@ -1,6 +1,7 @@
 ---
 import Figure from "../components/Figure.astro";
 import Notice from "../components/Notice.astro";
+import Share from "../components/Share.astro";
 import Page from "../layouts/Page.astro";
 import { dataKind, loadOverview } from "../lib/data";
 import {
@@ -40,7 +41,10 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
         </span>
       )}
     </p>
-    <h1>Observing <span class="keep">AI-assisted</span> science</h1>
+    <div class="titled">
+      <h1>Observing <span class="keep">AI-assisted</span> science</h1>
+      <Share text={`observAItory: ${overviewDescription(data)}`} />
+    </div>
     <p class="sub">A daily record of contributions to AI-assisted research platforms.</p>
   </div>
 

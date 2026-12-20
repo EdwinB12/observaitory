@@ -1,7 +1,7 @@
 [project]
 name = "observaitory"
 version = "0.1.0"
-description = "Observing AI-assisted science"
+description = "Observing AI-assisted research"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"

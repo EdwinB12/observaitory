@@ -1,6 +1,6 @@
 # observAItory: product spec
 
-*Observing AI-assisted science.*
+*Observing AI-assisted research.*
 
 Status: draft v0.1 (2026-12-19). This document is the source of truth for what we build. Facts about external sources come from research in December 2026 and are **unverified until an adapter confirms them** (marked ⚠︎).
 
@@ -40,7 +40,7 @@ It runs entirely on GitHub: Actions collects and processes the data, the reposit
 | Who | Wants to |
 |---|---|
 | Researchers | Check whether a problem (e.g. an OEIS conjecture or Erdős problem) has already been addressed by AI, and where. |
-| Journalists and analysts | Get reliable, sourced numbers on how much AI-assisted science is being published, and how fast. |
+| Journalists and analysts | Get reliable, sourced numbers on how much AI-assisted research is being published, and how fast. |
 | Platform maintainers | See their platform in context; spot duplicates of work published elsewhere. |
 | Curious readers | Browse what AI agents have been producing across fields. |
 
@@ -200,7 +200,7 @@ AI news shown on the front page chart and on each source's Figure 1, so readers 
 | `title` | short and neutral: what happened, never what it caused |
 | `url` | the original announcement, not press coverage |
 
-- Test for inclusion: could it plausibly change how much AI-assisted science gets published?
+- Test for inclusion: could it plausibly change how much AI-assisted research gets published?
 - Left out: business news (funding, partnerships, hiring), opinion, rumours, announcements with nothing released. Releases by companies, such as models and tools, are in.
 - Events are chosen by a person and added by PR; there is no automatic news feed.
 - `data/events.yaml` is the only list. The site reads it at each build, for every figure, and the pipeline's files hold no copy of it, so a new event shows everywhere at the next build.
@@ -296,7 +296,7 @@ The menu lists only the pages that are built; the others join it when they exist
 
 | Route | Content |
 |---|---|
-| `/` | Overview: the snapshot's date, when the data was last fetched and that it updates daily; the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, each source's number of contributors, left out when a source gives none (Q9); a note that sources count results differently, a link to `/platforms`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5), shown as numbers above the chart with the list of titles below, that a switch hides; every source is a thick line in its own colour, named at its end (names that would overlap are spread apart, with a short leader to their line; on narrow screens, a key under the figure names them instead), with the colours of the five sources above matching their cells; colours repeat beyond ten sources (eight until 2026-12-20), and the names tell the lines apart; a caption, like every other figure). The latest crossmatches are not shown there (decided 2026-12-20): each source's page gives its own, and the observations show shared problems. A breakdown by field is left out for now. |
+| `/` | Overview: the snapshot's date, when the data was last fetched and that it updates daily; a search bar that opens `/search` with the same search already run (decided 2026-12-20); the five largest sources by number of results, largest first, each with its field, latest count, change since yesterday and change over 7 days; below these, below a hairline, each source's number of contributors, left out when a source gives none (Q9); a note that sources count results differently, a link to `/platforms`, and no total across sources; Figure 1 (cumulative records per source at each daily snapshot, one line per source, with a log / linear scale switch that opens on log, and AI news events (§5.5), shown as numbers above the chart with the list of titles below, that a switch hides; every source is a thick line in its own colour, named at its end (names that would overlap are spread apart, with a short leader to their line; on narrow screens, a key under the figure names them instead), with the colours of the five sources above matching their cells; colours repeat beyond ten sources (eight until 2026-12-20), and the names tell the lines apart; a caption, like every other figure). The latest crossmatches are not shown there (decided 2026-12-20): each source's page gives its own, and the observations show shared problems. A breakdown by field is left out for now. |
 | `/search` | Search box, filters (source, field, date range), result list. Query state in the URL hash. |
 | `/problem/<key>` | One entity: key, label, field, timeline of appearances across sources, match rules. Pre-rendered for every entity. |
 | `/platforms` | First of a row of tabs, "All platforms", followed by one tab per source, largest first. Each tab is a page of its own. This one is a table: field, contributions, change over 1 and 7 days, submitters (a dash where the source gives none), date of the first contribution, sorted by that date, oldest first. Access method and health come later. |

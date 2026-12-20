@@ -92,3 +92,26 @@ test("only a number with no prefix may be a platform's own", async () => {
   for (const query of ["2612.00231", " 2612.00231v1 "]) assert.equal(index.bareNumber(query), true, query);
   for (const query of ["hex:2612.00231", "arxiv:2612.00231", "graph"]) assert.equal(index.bareNumber(query), false, query);
 });
+
+test("the matching contributions are those listed, folded and posted again", async () => {
+  // 0 is a step of 1; 2 is another posting of 1, on platform B.
+  const before = { ...files };
+  Object.assign(files, {
+    "meta.json": { ...(files["meta.json"] as object), count: 3, sources: [{ key: "a", name: "A" }, { key: "b", name: "B" }] },
+    "facets.json": {
+      source: "001", field: "000", kind: "frr", foldUnder: { 0: 1 }, copyOf: { 2: 1 },
+      days: [["2026-01-02", 0], ["2026-01-01", 1]],
+    },
+    "words/gr.json": { graph: [0, 1, 1] },
+  });
+  try {
+    const index = await open();
+    const all = await index.search("graph");
+    assert.deepEqual([all.matches, all.ids, [...all.folded], all.copies], [3, [1], [[1, [0]]], 1]);
+    // On B alone, only the second posting matches, listed under the first: nothing is grouped.
+    const b = await index.search("graph", { source: "b" });
+    assert.deepEqual([b.matches, b.ids, b.copies], [1, [1], 0]);
+  } finally {
+    Object.assign(files, before);
+  }
+});

@@ -45,7 +45,7 @@ import { dataKind } from "../lib/data";
 </Page>
 
 <script>
-  import { SearchIndex, type Filters, type Hits } from "../lib/search";
+  import { SearchIndex, type Filters, type Hits, type Row } from "../lib/search";
   import { formatCount, formatDate, plural } from "../lib/overview";
 
   const PAGE = 25;
@@ -102,12 +102,75 @@ import { dataKind } from "../lib/data";
   let run = 0;
   /** What the status line says once the shown contributions are loaded. */
   let summary = "";
+  /** What is grouped under the entries of the list, or nothing. */
+  let grouped = "";
 
   /** Says that a file could not be loaded; the button then tries again. */
   function failed(): void {
     status.textContent = "Part of the search could not be loaded. Please try again.";
     more.textContent = "Try again";
     more.hidden = false;
+  }
+
+  /** One contribution. Those grouped under it open on demand. */
+  async function entry(id: number, row: Row, nested = false): Promise<HTMLLIElement> {
+    const [title, url, day, postings] = row;
+    const info = [
+      ...(nested ? [] : [`<span>${escape(index!.sourceName(id))}</span>`, `<span>${escape(index!.fieldName(id))}</span>`]),
+      `<time datetime="${day}">${formatDate(day)}</time>`,
+    ];
+    if (!nested && index!.isFollowUp(id)) info.push(`<span>${index!.followUpWord(id)}</span>`);
+    const under = nested ? [] : (hits!.folded.get(id) ?? []);
+    if (under.length) {
+      const version = index!.towards(id);
+      const text = version
+        ? `and ${plural(under.length, "more step")} towards <code>${escape(version)}</code>`
+        : `and ${plural(under.length, index!.followUpWord(id))}`;
+      info.push(`<button type="button" class="unfold" aria-expanded="false">${text}</button>`);
+    }
+    if (postings.length) {
+      const links = postings.map(([n, link]) => `<a href="${escape(link)}">${escape(index!.meta.sources[n].name)}</a>`);
+      info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);
+    }
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${escape(url)}">${await titleHtml(title)}</a><span class="info">${info.join("")}</span>`;
+    const button = li.querySelector<HTMLButtonElement>(".unfold");
+    if (button) unfolds(li, button, under);
+    return li;
+  }
+
+  /** Makes a button open and close the contributions grouped under an entry, a page at a time. */
+  function unfolds(li: HTMLLIElement, button: HTMLButtonElement, ids: number[]): void {
+    const box = document.createElement("div");
+    box.hidden = true;
+    const list = document.createElement("ul");
+    list.className = "under";
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "rest";
+    box.append(list, next);
+    li.append(box);
+    let open = 0;
+    let busy = false;
+    const load = async () => {
+      if (busy) return;
+      busy = true;
+      const page = ids.slice(open, open + PAGE);
+      const rows = await index!.rows(page).catch(() => null);
+      if (rows) {
+        list.append(...(await Promise.all(page.map((id) => entry(id, rows.get(id)!, true)))));
+        open += page.length;
+      }
+      next.textContent = rows ? `Show more (${formatCount(ids.length - open)} left)` : "Could not be loaded. Try again";
+      next.hidden = open >= ids.length;
+      busy = false;
+    };
+    button.addEventListener("click", () => {
+      box.hidden = !box.hidden;
+      button.setAttribute("aria-expanded", String(!box.hidden));
+      if (!box.hidden && open === 0) load();
+    });
+    next.addEventListener("click", load);
   }
 
   async function showMore(): Promise<void> {
@@ -117,31 +180,17 @@ import { dataKind } from "../lib/data";
     const rows = await index.rows(ids).catch(() => null);
     if (mine !== run) return;
     if (!rows) return failed();
-    const items: HTMLLIElement[] = [];
-    for (const id of ids) {
-      const [title, url, day, postings] = rows.get(id)!;
-      const info = [
-        `<span>${escape(index.sourceName(id))}</span>`,
-        `<span>${escape(index.fieldName(id))}</span>`,
-        `<time datetime="${day}">${formatDate(day)}</time>`,
-      ];
-      if (index.isFollowUp(id)) info.push(`<span>${index.followUpWord(id)}</span>`);
-      const folded = hits.folded.get(id);
-      const version = index.towards(id);
-      if (folded && version) info.push(`<span>and ${plural(folded, "more step")} towards <code>${escape(version)}</code></span>`);
-      else if (folded) info.push(`<span>and ${plural(folded, index.followUpWord(id))}</span>`);
-      if (postings.length) {
-        const links = postings.map(([n, link]) => `<a href="${escape(link)}">${escape(index.meta.sources[n].name)}</a>`);
-        info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);
-      }
-      const li = document.createElement("li");
-      li.innerHTML = `<a href="${escape(url)}">${await titleHtml(title)}</a><span class="info">${info.join("")}</span>`;
-      items.push(li);
-    }
+    const items = await Promise.all(ids.map((id) => entry(id, rows.get(id)!)));
     if (mine !== run) return;
     results.append(...items);
     shown += ids.length;
     status.textContent = summary;
+    if (grouped) {
+      const detail = document.createElement("span");
+      detail.className = "detail";
+      detail.textContent = grouped;
+      status.append(" ", detail);
+    }
     more.textContent = "Show more";
     more.hidden = shown >= hits.ids.length;
   }
@@ -172,15 +221,18 @@ import { dataKind } from "../lib/data";
     if (!found) return failed();
     const what = found.identifier ? ` with the identifier ${index.named(query) ? query : found.identifier}` : query && !ignored ? ` for “${query}”` : "";
     const folded = { "follow-up": 0, step: 0 } as Record<string, number>;
-    for (const [id, n] of found.folded) folded[index.followUpWord(id)] += n;
+    for (const [id, under] of found.folded) folded[index.followUpWord(id)] += under.length;
     const under = [
-      ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other platforms"] : []),
-      ...Object.entries(folded).filter(([, n]) => n).map(([word, n]) => plural(n, word)),
+      ...(folded.step ? [`${plural(folded.step, "step")} of a proof`] : []),
+      ...(folded["follow-up"] ? [plural(folded["follow-up"], "follow-up")] : []),
+      ...(found.copies ? [`${plural(found.copies, "other posting")} of the same ${found.copies === 1 ? "work" : "works"}`] : []),
     ];
+    const entries = found.ids.length === 1 ? "1 entry" : `${formatCount(found.ids.length)} entries`;
+    grouped = under.length ? `Grouped under these entries: ${new Intl.ListFormat("en-GB").format(under)}.` : "";
     summary =
       found.ids.length === 0
         ? `No contributions${what}${filtered ? " with these filters" : ""}.`
-        : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${new Intl.ListFormat("en-GB").format(under)} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
+        : `${plural(found.matches, "contribution")}${what}${under.length ? `, listed as ${entries}` : ""}.`;
     if (index.bareNumber(query)) {
       summary += ` This was read as an arXiv number. For a platform's own number, add its prefix, such as hex:${query}.`;
     }
@@ -227,12 +279,20 @@ import { dataKind } from "../lib/data";
   .filters label { display: flex; align-items: center; gap: 8px; }
   .filters select, .filters input { font-family: var(--f-ui); font-size: 0.95rem; padding: 4px 8px; }
   .status { margin-top: 28px; font-family: var(--f-ui); color: var(--ink); }
+  .status :global(.detail) { display: block; margin-top: 2px; font-size: 0.92rem; color: var(--muted); }
   .results { margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
   .results:empty { border-top: 0; }
   .results :global(li) { padding: 12px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; overflow-wrap: anywhere; }
   .results :global(a) { color: var(--text); }
   .results :global(.katex) { font-size: 1.05em; }
   .results :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .results :global(.unfold), .results :global(.rest) { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer; }
+  .results :global(.unfold:hover), .results :global(.rest:hover) { text-decoration-color: var(--ink); }
+  .results :global(.unfold::after) { content: " ▸"; text-decoration: none; }
+  .results :global(.unfold[aria-expanded="true"]::after) { content: " ▾"; }
+  .results :global(.rest) { margin: 8px 0 0 16px; font-family: var(--f-ui); font-size: 0.92rem; }
+  .results :global(.under) { margin: 8px 0 0; padding: 0 0 0 16px; border-left: 1px solid var(--rule); list-style: none; }
+  .results :global(.under li) { padding: 6px 0; border-bottom: 0; font-size: 0.95rem; }
   .results :global(.also) { color: var(--gold); }
   .results :global(.also a) { color: var(--gold); text-decoration-color: var(--rule); }
   .results :global(.also a:hover) { text-decoration-color: var(--gold); }

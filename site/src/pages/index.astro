@@ -55,14 +55,14 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
   <div class="plate">
     <dl class="ledger">
-      {largest.map(({ key, name, field, cumulative, contributors }) => (
+      {largest.map(({ key, name, field, cumulative, contributors, imports }) => (
         <div>
           <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/platforms/${key}/`}>{name}</a></dt>
           <dd class="detail">{field}</dd>
           <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
           <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
           <dd class="detail">{formatChange(growth(cumulative, 7))} in 7 days</dd>
-          {contributors !== undefined && <dd class="detail facts">{formatCount(contributors)} submitters</dd>}
+          {contributors !== undefined && <dd class="detail facts">{formatCount(contributors)} submitters{imports && " of its own papers"}</dd>}
         </div>
       ))}
     </dl>

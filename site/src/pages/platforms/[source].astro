@@ -100,6 +100,19 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     </dl>
   </div>
 
+  {page.imports && (
+    <div class="read imports">
+      <p>
+        {formatCount(page.imports.own)} of its papers were published on {page.name} itself. The other {formatCount(page.imports.imported)} were
+        published elsewhere and <a href={page.imports.explained}>added by its editors</a>.
+      </p>
+      <p>
+        The submitters are only those of the papers published on {page.name}.{page.imports.authors !== undefined &&
+          ` All its papers together name ${formatCount(page.imports.authors)} different authors.`}
+      </p>
+    </div>
+  )}
+
   <section aria-labelledby="t-daily">
     <div class="read">
       <h2 id="t-daily">Contributions each day</h2>
@@ -270,6 +283,8 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
 <style>
   /* KaTeX sets maths at 1.21em; in a title it should match the words around it. */
   .random :global(.katex) { font-size: 1.05em; }
+  .imports { padding-top: 24px; }
+  .imports p + p { margin-top: 12px; }
   .across h2 { margin-bottom: 14px; }
   .across p + p { margin-top: 12px; }
   .head { padding-block: clamp(2rem, 5vh, 3rem) 2rem; }

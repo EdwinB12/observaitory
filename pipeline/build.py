@@ -1,5 +1,6 @@
 """Turn the stored records into the small JSON files the site is built from (spec.md §7)."""
 
+import random
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
@@ -145,7 +146,7 @@ def across_sources(
     }
 
 
-LATEST = 10
+SAMPLE = 50  # contributions drawn at random for a source's page, which shows a few of them
 
 
 def source_page(
@@ -176,7 +177,9 @@ def source_page(
         parent = by_id.get(r.parent_id) if r.parent_id else None
         return r.subfield or (parent.subfield if parent else None)
 
-    latest = sorted(results, key=lambda r: (r.published_at or r.fetched_at, r.record_id))
+    # Drawn again each day, and the same for every build of a day.
+    draw = random.Random(f"{source.key} {end}")
+    sample = draw.sample(sorted(results, key=lambda r: r.record_id), min(SAMPLE, len(results)))
     return {
         "key": source.key,
         "name": source.name,
@@ -217,14 +220,14 @@ def source_page(
             if catalogue and (ai := declared_ai(results + follow_ups, catalogue))
             else {}
         ),
-        "latest": [
+        "sample": [
             {
                 "title": r.title,
                 "url": r.url,
                 "date": _published(r).isoformat(),
                 "followUps": per_result[r.record_id],
             }
-            for r in latest[: -LATEST - 1 : -1]
+            for r in sample
         ],
     }
 

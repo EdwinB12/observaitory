@@ -47,7 +47,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
             count: Math.round(total * share),
           }))
         : [],
-      latest: Array.from({ length: Math.min(10, total) }, (_, i) => ({
+      sample: Array.from({ length: Math.min(50, total) }, (_, i) => ({
         title: `Example contribution ${total - i}`,
         url: "https://example.org/",
         date: exampleOverview.snapshot,

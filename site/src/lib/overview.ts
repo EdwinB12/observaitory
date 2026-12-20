@@ -73,7 +73,8 @@ export interface SourcePage {
     /** Where the source declares it, for the caption. */
     where?: string | null;
   };
-  latest: { title: string; url: string; date: string; followUps: number }[];
+  /** Contributions drawn at random, steps and follow-ups left out; the page shows a few. */
+  sample: { title: string; url: string; date: string; followUps: number }[];
 }
 
 /** Average of each day with the day before and the day after. The first and last days have none. */

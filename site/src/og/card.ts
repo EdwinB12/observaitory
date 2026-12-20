@@ -20,6 +20,7 @@ import {
 } from "../lib/figures";
 import type { Strip } from "../lib/oeis";
 import type { Sky } from "../lib/sky";
+import logoSource from "../components/Logo.astro?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import { formatChange, formatCount, growth, type Overview, type SourcePage } from "../lib/overview";
 
@@ -65,12 +66,23 @@ const dataLabel = () => {
     ${mono(W / 2, PAD + 37, text, tokens.gold, "middle", 20)}`;
 };
 
-/** The card, its wordmark, top-right note and footer; `body` fills the rest. */
+/** The site's logo, taken from its component so that there is one drawing of it. */
+const logo = (x: number, y: number, size: number): string => {
+  const shape = logoSource.match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+  if (!shape) throw new Error("No drawing found in Logo.astro");
+  const coloured = shape
+    .replace('class="planet"', `fill="${tokens.ink}"`)
+    .replace('class="ring"', `stroke="${tokens.gold}"`);
+  return `<g transform="translate(${x} ${y}) scale(${size / 24})">${coloured}</g>`;
+};
+
+/** The card, its logo and wordmark, top-right note and footer; `body` fills the rest. */
 function frame(topRight: string, footerLeft: string, body: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${tokens.paper}"/>
   <rect x="24.5" y="24.5" width="${W - 49}" height="${H - 49}" rx="4" fill="${tokens.card}" stroke="${tokens.ink}" stroke-opacity="0.2"/>
-  <text x="${PAD}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
+  ${logo(PAD - 2, PAD + 1, 52)}
+  <text x="${PAD + 64}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
   ${mono(W - PAD, PAD + 36, topRight, tokens.muted, "end")}
   ${dataLabel()}
   ${body}

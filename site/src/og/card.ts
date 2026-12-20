@@ -251,7 +251,7 @@ export function skyCard(sky: Sky): string {
     <path d="${eclipticLine()}" fill="none" stroke="${tokens.text}" stroke-width="1.6" stroke-dasharray="5 3" stroke-opacity="0.9"/>
   </g>`;
   const count = sky.objects.length + sky.batch.length;
-  return observationCard(["The sky of", "AI-assisted", "astronomy"], count, ["objects on the map"], sky.until, figure);
+  return observationCard(["The sky of", "AI-assisted", "astronomy"], count, ["points on the map"], sky.until, figure);
 }
 
 /** The lines by company, every platform together, as when the page opens. */

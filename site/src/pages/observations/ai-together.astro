@@ -14,15 +14,16 @@ const data = loadAiPairs();
 const example = dataKind === "example";
 const { names } = companies(data);
 const facts = [
-  [formatCount(data.nodes.length), "AIs named"],
+  [formatCount(data.nodes.filter((n) => n.kind === "model").length), "models named"],
+  [formatCount(data.nodes.filter((n) => n.kind === "tool").length), "tools named"],
   [formatCount(data.links.length), "different pairs"],
-  [formatCount(data.several), "contributions name two or more"],
+  [formatCount(data.several), "contributions name more than one"],
 ] as const;
 const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 100);
 ---
 
 <Page
-  title="AIs named together: The observAItory"
+  title="Models and tools named together: The observAItory"
   image="/og/observations-ai-together.png"
   description="Which AI models and tools the contributions on the platforms we follow name together."
 >
@@ -31,12 +32,12 @@ const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 10
   <div class="read head">
     <p class="eyebrow">Observations</p>
     <div class="titled">
-      <h1>AIs named together</h1>
-      <Share text="AIs named together, on the observAItory" />
+      <h1>Models and tools named together</h1>
+      <Share text="Models and tools named together, on the observAItory" />
     </div>
     <p class="lede">
       Which AI models and tools are named in the same contribution, across all platforms. Named together does not mean
-      that one ran inside the other. Tap an AI to see the ones named with it.
+      that one ran inside the other. Tap a model or tool to see the ones named with it.
     </p>
     <dl class="facts">
       {facts.map(([value, text]) => (
@@ -72,17 +73,17 @@ const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 10
           <aside class="panel" id="panel" aria-live="polite"></aside>
         </div>
       </Fragment>
-      Each circle is an AI, its area following the contributions naming it; a ring is a tool. A line joins two AIs named in
-      the same contribution, thicker when more often. Data up to {formatDate(data.until)}.
+      Each circle is a model, its area following the contributions naming it; a ring is a tool. A line joins two names given
+      in the same contribution, thicker when more often. Data up to {formatDate(data.until)}.
     </Figure>
   </div>
 
   <div class="read notes">
     <h2>What these numbers are</h2>
     <p>
-      A line means that two AIs were named in the same contribution, not that one ran inside the other. Many contributions
+      A line means that two models or tools were named in the same contribution, not that one ran inside the other. Many contributions
       list each setup they used: "Claude Opus 5.5, Claude Code, GPT-6.2 Astra, Codex" joins Opus to Codex as well as to
-      Claude Code. Of the {formatCount(data.several)} contributions naming two AIs or more, {oneCompany}% name AIs of one company only.
+      Claude Code. Of the {formatCount(data.several)} contributions naming more than one, {oneCompany}% name models and tools of one company only.
     </p>
     <p>
       Platforms declare AI in different ways, so those that ask for every model and tool give most of the pairs, and one
@@ -90,8 +91,8 @@ const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 10
       work posted on two platforms counts on both.
     </p>
     <p>
-      A name without a version, such as Claude, is for contributions that give none. Company names alone, and AIs not yet in
-      our list, are left out. See also <a href="/observations/ai/">Which AI, over time</a>.
+      A name without a version, such as Claude, is for contributions that give none. Company names alone, and models or tools
+      not yet in our list, are left out. See also <a href="/observations/ai/">Which model, over time</a>.
     </p>
   </div>
 
@@ -154,7 +155,7 @@ const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 10
     svg.innerHTML = `<defs>${defs}</defs><g class="links">${lines}</g><g class="nodes">${circles}</g>`;
     svg.setAttribute(
       "aria-label",
-      aiPairsText({ min, ais: placed.length, pairs: links.slice(0, 3).map(([a, b, n]) => [a.node.name, b.node.name, n]) }),
+      aiPairsText({ min, models: placed.filter((p) => p.node.kind === "model").length, tools: placed.filter((p) => p.node.kind === "tool").length, pairs: links.slice(0, 3).map(([a, b, n]) => [a.node.name, b.node.name, n]) }),
     );
     if (chosen !== null && !placed.some((p) => p.node === data.nodes[chosen!])) highlight(null);
     else highlight(chosen === null ? null : data.nodes[chosen].name);
@@ -180,7 +181,7 @@ const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 10
       panel.innerHTML = top.length
         ? `<h3 class="label">Strongest pairs</h3><ol>${top
             .map(([a, b, n]) => `<li><button type="button" data-name="${esc(a.node.name)}">${esc(shortName(a.node.name))} + ${esc(shortName(b.node.name))}</button><span>${formatCount(n)}</span></li>`)
-            .join("")}</ol><p class="hint">Tap an AI to see the ones named with it. Drag a circle to move it.</p>`
+            .join("")}</ol><p class="hint">Tap a model or tool to see the ones named with it. Drag a circle to move it.</p>`
         : `<p class="hint">No pair is named that often. Move the slider to the left.</p>`;
       return;
     }

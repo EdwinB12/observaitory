@@ -1,4 +1,4 @@
-/** Reads the data of "AIs named together" (spec.md §8.4). Only runs at build time. */
+/** Reads the data of "Models and tools named together" (spec.md §8.4). Only runs at build time. */
 import { existsSync, readFileSync } from "node:fs";
 import { examplePairs, type AiPairs } from "./aipairs";
 import { dataKind } from "./data";

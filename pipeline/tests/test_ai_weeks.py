@@ -1,4 +1,4 @@
-"""The file of "Which AI, over time" (spec.md §8.4)."""
+"""The file of "Which model, over time" (spec.md §8.4)."""
 
 from datetime import date
 from pathlib import Path

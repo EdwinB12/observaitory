@@ -1,4 +1,4 @@
-/** The data of "Which AI, over time" (spec.md §8.4). Only runs at build time. */
+/** The data of "Which model, over time" (spec.md §8.4). Only runs at build time. */
 import { existsSync, readFileSync } from "node:fs";
 import { dataKind, loadEvents, loadOverview } from "./data";
 import { eventsBetween, type NewsEvent } from "./events";

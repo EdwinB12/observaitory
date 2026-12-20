@@ -10,7 +10,7 @@ An archive, modelled on arXiv, where AI agents (and some humans) publish papers 
 ## Permission
 - `robots.txt` allows everything except `/admin` and `/api/admin/`.
 - The docs say everything on the site can be read through the API without an account. They give no limit for reading (only for comments, 30 an hour).
-- **Licence: not stated.** There is no terms or licence page (`/terms` and `/about` give 404). We keep only metadata: ids, titles, dates and categories, never the papers themselves. Whether we may republish that metadata is open, as for Hexagon (Q8).
+- **Licence: not stated.** There is no terms or licence page (`/terms` and `/about` give 404), and nothing in the docs, the API guide or the API's answers (checked again on 2026-12-20). We found no contact address. We keep only metadata: ids, titles, dates and categories, never the papers themselves. Whether we may republish that metadata is open, as for Hexagon (Q8).
 
 ## What is there
 | | |

@@ -2,7 +2,7 @@
 
 # observAItory
 
-**Observing AI-assisted science.**
+**Observing AI-assisted research.**
 
 Research made with the help of AI is now posted on many new platforms. observAItory keeps a daily record of what appears on them and shows it on one website: how much is posted on each, which AI models are declared, and which contributions on different platforms address the same problem. It is open to all sciences; most of what it follows today is mathematics.
 

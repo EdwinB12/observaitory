@@ -35,6 +35,7 @@ class FakeProofXiv:
         self.papers = json.loads((FIXTURES / "papers.json").read_text())
         self.details = json.loads((FIXTURES / "details.json").read_text())
         self.problems = json.loads((FIXTURES / "problems.json").read_text())
+        self.total: str | None = str(len(self.papers))
         self.requests: list[httpx.Request] = []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
@@ -44,7 +45,8 @@ class FakeProofXiv:
         if path == "papers":
             start = int(request.url.params["offset"])
             size = int(request.url.params["limit"])
-            return httpx.Response(200, json=self.papers[start : start + size])
+            headers = {"X-Total-Count": self.total} if self.total else {}
+            return httpx.Response(200, json=self.papers[start : start + size], headers=headers)
         kind, _, key = path.partition("/")
         found = (self.details if kind == "papers" else self.problems).get(key)
         return httpx.Response(200, json=found) if found else httpx.Response(404)
@@ -123,6 +125,20 @@ def test_a_retracted_or_hidden_paper_is_withdrawn(site: FakeProofXiv) -> None:
     again = records(site.fetch(dict(first.listed)))
     assert set(again) == {NEWEST, site.papers[1]["id"]}
     assert all(r.status == "withdrawn" and r.withdrawn_at == NOW for r in again.values())
+
+
+@pytest.mark.parametrize("total", ["7", "5", None])
+def test_a_list_that_does_not_match_the_total_fails(site: FakeProofXiv, total: str | None) -> None:
+    site.total = total
+    with pytest.raises(proofxiv.IncompleteList, match="listed 6 papers, but ProofXiv reports"):
+        site.fetch()
+
+
+def test_a_list_of_several_pages_is_read_whole(
+    site: FakeProofXiv, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(proofxiv, "PAGE_SIZE", 3)
+    assert len(site.fetch().listed) == 6
 
 
 def test_requests_are_polite(site: FakeProofXiv) -> None:

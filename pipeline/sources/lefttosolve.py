@@ -60,24 +60,29 @@ def fetch(
     listed: dict[str, str | None] = {}
     new = [p for p in proofs if known.get(f"{source.key}:{p['id']}") != _fingerprint(p)]
     warnings: list[str] = []
-    bodies: dict[str, str] | None = {}
+    bodies: dict[str, str] = {}
     if pulls := [p["pull"] for p in new if p.get("pull")]:
         try:
             bodies = pull_request_bodies(client, pulls)
         except (httpx.HTTPError, RuntimeError) as error:
             warnings.append(f"reductions' pull requests could not be read: {error}")
-            bodies = None
+        else:
+            if unread := len(set(pulls) - bodies.keys()):
+                warnings.append(
+                    f"{unread} of {len(set(pulls))} reductions' pull requests could not be read; "
+                    "they are tried again on the next run"
+                )
     for proof in proofs:
         listed[f"{source.key}:{proof['id']}"] = _fingerprint(proof)
     changed: list[RawRecord] = []
     for proof in new:
         fingerprint = _fingerprint(proof)
         if proof.get("pull"):
-            if bodies is None:
+            if proof["pull"] not in bodies:
                 # Read again on the next run: the fingerprint will not match.
                 fingerprint += UNREAD
             else:
-                proof["ai"] = _declared_in(bodies.get(proof["pull"], ""), reader)
+                proof["ai"] = _declared_in(bodies[proof["pull"]], reader)
         record_id = f"{source.key}:{proof['id']}"
         listed[record_id] = fingerprint
         changed.append(

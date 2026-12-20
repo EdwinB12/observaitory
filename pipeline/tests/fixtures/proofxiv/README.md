@@ -6,4 +6,6 @@ Recorded on 2026-12-19 from ProofXiv's public API (`https://proofxiv.org/api/v1`
 - `details.json`: the answer of `/papers/<id>` for each of them, by id.
 - `problems.json`: the answer of `/problems/<slug>` for each problem they address, by slug.
 
+The list's `X-Total-Count` header (seen on 2026-12-20) is set by the test to the number of papers here.
+
 Changed for the tests: only the fields the adapter reads are kept; bylines and abstracts are replaced by `[left out]`, and submitting accounts by `account-1`…

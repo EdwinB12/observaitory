@@ -49,7 +49,7 @@ Identifier, title (the heading of the finding's page: `short_description`, else 
 We also store the number of contributors at the end of each day.
 
 ## Crossmatching
-97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched.
+97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched. A note in brackets that links to an account or repository (GitHub, GitLab, a Skydex profile) is left out, and so is an identifier that is only such a link, as they name people (decided 2026-12-20; one finding had one).
 
 ## Positions
 Checked on all findings on 19 December 2026. 1,314 of 1,788 findings give `coords` (ICRS degrees). By category: Compact objects 307 of 354, Exoplanets 150 of 166, Extragalactic 166 of 230, Stars and transients 495 of 783, Solar System 193 of 251 (almost all with an observation date: the place of a moving body at one time). 34 of 620 follow-ups give their own.

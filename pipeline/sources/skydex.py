@@ -39,8 +39,9 @@ CREDITS = ("discoverer", "found_by", "measured_by")
 # What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit,
 # "ai3" its Agent-Model, Agent-Platform and Authored-by trailers, "ai3-t" the page's heading as
 # the title.
-# "pos" the position of the object and the table of a batch's objects.
-READ = "ai3-t-pos"
+# "pos" the position of the object and the table of a batch's objects, "pos2" identifiers without
+# links to accounts.
+READ = "ai3-t-pos2"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
@@ -304,13 +305,27 @@ def _title(header: dict[str, Any]) -> str | None:
     return None
 
 
+# A link to someone's account or repository, and a note in brackets that holds one.
+_ACCOUNT = r"(?:github\.com|gitlab\.com|skydex\.org/u)/"
+_ACCOUNT_LINK = re.compile(_ACCOUNT, re.I)
+_ACCOUNT_NOTE = re.compile(
+    rf"\s*(?:\([^()]*{_ACCOUNT}[^()]*\)|\[[^\[\]]*{_ACCOUNT}[^\[\]]*\])", re.I
+)
+
+
 def _identifiers(value: object) -> list[str]:
-    """Return identifiers as the source wrote them: a list, or a mapping of catalogue to id."""
+    """Return the identifiers the source gives, as a list or a mapping of catalogue to id, as
+    written but without links to accounts, which name people and no object (spec.md §5.1)."""
+    cleaned = (_ACCOUNT_NOTE.sub("", text).strip() for text in _written(value))
+    return list(dict.fromkeys(i for i in cleaned if i and not _ACCOUNT_LINK.search(i)))
+
+
+def _written(value: object) -> list[str]:
     if isinstance(value, dict):
         return [f"{key}: {entry}" for key, entry in value.items() if entry]
     if isinstance(value, list):
-        found = [i for entry in value for i in (_identifiers(entry) or [str(entry)]) if entry]
-        return list(dict.fromkeys(found))
+        found = [i for entry in value for i in (_written(entry) or [str(entry)]) if entry]
+        return found
     return []
 
 

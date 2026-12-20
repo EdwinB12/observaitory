@@ -1,0 +1,339 @@
+---
+import Figure from "../../components/Figure.astro";
+import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
+import Page from "../../layouts/Page.astro";
+import { embed } from "../../lib/embed";
+import { companies } from "../../lib/aipairs";
+import { loadAiPairs } from "../../lib/aipairs-data";
+import { dataKind } from "../../lib/data";
+import { formatCount, formatDate } from "../../lib/overview";
+
+// spec.md §8.4.
+const data = loadAiPairs();
+const example = dataKind === "example";
+const { names } = companies(data);
+const facts = [
+  [formatCount(data.nodes.length), "AIs named"],
+  [formatCount(data.links.length), "different pairs"],
+  [formatCount(data.several), "contributions name two or more"],
+] as const;
+const oneCompany = Math.round((data.oneCompany / Math.max(1, data.several)) * 100);
+---
+
+<Page
+  title="AIs named together: The observAItory"
+  image="/og/observations-ai-together.png"
+  description="Which AI models and tools the contributions on the platforms we follow name together."
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <p class="eyebrow">Observations</p>
+    <div class="titled">
+      <h1>AIs named together</h1>
+      <Share text="AIs named together, on the observAItory" />
+    </div>
+    <p class="lede">
+      Which AI models and tools are named in the same contribution, across all platforms. Named together does not mean
+      that one ran inside the other. Tap an AI to see the ones named with it.
+    </p>
+    <dl class="facts">
+      {facts.map(([value, text]) => (
+        <div>
+          <dd>{value}</dd>
+          <dt>{text}</dt>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <div class="plate">
+    <Figure number={1} example={example}>
+      <Fragment slot="content">
+        <div class="controls">
+          <label class="slider">
+            <span>Pairs named together at least</span>
+            <span class="range">
+              <input type="range" id="min" min="0" max="100" step="1" value="50" aria-describedby="min-value" />
+              <output id="min-value" for="min"></output> times
+            </span>
+          </label>
+          <div class="legend" aria-label="Key">
+            {names.map((c) => (
+              <span><i class="dot" data-company={c}></i>{c}</span>
+            ))}
+            <span><i class="disc"></i>model</span>
+            <span><i class="ring"></i>tool</span>
+          </div>
+        </div>
+        <div class="stage">
+          <svg id="net" role="group" aria-label="Network of the AI models and tools named in the same contribution"></svg>
+          <aside class="panel" id="panel" aria-live="polite"></aside>
+        </div>
+      </Fragment>
+      Each circle is an AI, its area following the contributions naming it; a ring is a tool. A line joins two AIs named in
+      the same contribution, thicker when more often. Data up to {formatDate(data.until)}.
+    </Figure>
+  </div>
+
+  <div class="read notes">
+    <h2>What these numbers are</h2>
+    <p>
+      A line means that two AIs were named in the same contribution, not that one ran inside the other. Many contributions
+      list each setup they used: "Claude Opus 5.5, Claude Code, GPT-6.2 Astra, Codex" joins Opus to Codex as well as to
+      Claude Code. Of the {formatCount(data.several)} contributions naming two AIs or more, {oneCompany}% name AIs of one company only.
+    </p>
+    <p>
+      Platforms declare AI in different ways, so those that ask for every model and tool give most of the pairs, and one
+      submitter posting many contributions with the same list makes a thick line. Every platform is added together, and a
+      work posted on two platforms counts on both.
+    </p>
+    <p>
+      A name without a version, such as Claude, is for contributions that give none. Company names alone, and AIs not yet in
+      our list, are left out. See also <a href="/observations/ai/">Which AI, over time</a>.
+    </p>
+  </div>
+
+  <script type="application/json" id="pairs-data" set:html={embed(data)} />
+</Page>
+
+<script>
+  import { companies, layout, minimum, position, shortName, type AiPairs, type Placed } from "../../lib/aipairs";
+  import { aiPairsText } from "../../lib/descriptions";
+  import { formatCount, formatDate } from "../../lib/overview";
+
+  const data: AiPairs = JSON.parse(document.getElementById("pairs-data")!.textContent!);
+  const $ = (id: string) => document.getElementById(id)!;
+  const svg = $("net") as unknown as SVGSVGElement;
+  const panel = $("panel");
+  const slider = $("min") as HTMLInputElement;
+  const esc = (t: string) =>
+    t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const { colour } = companies(data);
+  document.querySelectorAll<HTMLElement>(".legend .dot").forEach((i) => (i.style.background = colour(i.dataset.company!)));
+  const strongest = data.links[0]?.[2] ?? 1;
+  slider.value = String(position(100, strongest));
+
+  let W = 900, H = 640, narrow = false; // prettier-ignore
+  let placed: Placed[] = [];
+  let links: [Placed, Placed, number][] = [];
+  let chosen: number | null = null; // index into data.nodes
+  const index = new Map(data.nodes.map((n, i) => [n.name, i]));
+
+  // A gentle curve, always bending the same way, so crossing lines read as threads rather than a mesh.
+  const curve = (a: Placed, b: Placed) => {
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y; // prettier-ignore
+    return `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${(mx - dy * 0.12).toFixed(1)},${(my + dx * 0.12).toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+  };
+  const log = (n: number) => Math.log(Math.max(1, n)) / Math.log(Math.max(2, strongest));
+
+  function draw(): void {
+    narrow = svg.getBoundingClientRect().width < 600;
+    [W, H] = narrow ? [460, 680] : [900, 640];
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const min = minimum(Number(slider.value), strongest);
+    $("min-value").textContent = formatCount(min);
+    ({ placed, links } = layout(data, min, W, H, narrow));
+    const named = new Set([...placed].sort((a, b) => b.node.count - a.node.count).slice(0, narrow ? 10 : 26).map((p) => p.node.name));
+    let defs = "", lines = "", circles = ""; // prettier-ignore
+    [...links].sort((a, b) => a[2] - b[2]).forEach(([a, b, n], k) => {
+      defs += `<linearGradient id="g${k}" gradientUnits="userSpaceOnUse" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"><stop offset="0" style="stop-color:${colour(a.node.company)}"/><stop offset="1" style="stop-color:${colour(b.node.company)}"/></linearGradient>`;
+      lines += `<path class="link" data-a="${esc(a.node.name)}" data-b="${esc(b.node.name)}" d="${curve(a, b)}" stroke="url(#g${k})" stroke-width="${(0.6 + 8.4 * log(n)).toFixed(2)}" stroke-opacity="${(0.15 + 0.6 * log(n)).toFixed(2)}"/>`;
+    });
+    for (const p of placed) {
+      const c = colour(p.node.company);
+      const tool = p.node.kind === "tool";
+      const text = `${p.node.name}, ${p.node.company} ${p.node.kind}, named in ${formatCount(p.node.count)} contributions`;
+      circles += `<g class="node${named.has(p.node.name) ? " named" : ""}" data-name="${esc(p.node.name)}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(text)}">
+        <circle class="halo" r="${(p.r * 1.9).toFixed(1)}" style="fill:${c}"/>
+        <circle class="core" r="${(tool ? p.r - 1.5 : p.r).toFixed(1)}" style="fill:${tool ? "var(--card)" : c};stroke:${tool ? c : "var(--card)"};stroke-width:${tool ? Math.max(2, p.r / 5).toFixed(1) : 1.5}"/>
+        ${tool ? `<circle r="${Math.max(1.5, p.r / 4.5).toFixed(1)}" style="fill:${c}"/>` : ""}
+        <text y="${(p.r + (narrow ? 20 : 18)).toFixed(1)}">${esc(shortName(p.node.name))}</text></g>`;
+    }
+    svg.innerHTML = `<defs>${defs}</defs><g class="links">${lines}</g><g class="nodes">${circles}</g>`;
+    svg.setAttribute(
+      "aria-label",
+      aiPairsText({ min, ais: placed.length, pairs: links.slice(0, 3).map(([a, b, n]) => [a.node.name, b.node.name, n]) }),
+    );
+    if (chosen !== null && !placed.some((p) => p.node === data.nodes[chosen!])) highlight(null);
+    else highlight(chosen === null ? null : data.nodes[chosen].name);
+    details();
+  }
+
+  /** Dims what is not joined to `name`, and names what is. */
+  function highlight(name: string | null): void {
+    const near = new Set<string>(name ? [name] : []);
+    if (name) for (const [a, b] of links) if (a.node.name === name || b.node.name === name) near.add(a.node.name).add(b.node.name);
+    svg.querySelectorAll<SVGGElement>(".node").forEach((g) => {
+      g.classList.toggle("faded", !!name && !near.has(g.dataset.name!));
+      g.classList.toggle("near", !!name && near.has(g.dataset.name!));
+    });
+    svg.querySelectorAll<SVGPathElement>(".link").forEach((l) =>
+      l.classList.toggle("faded", !!name && l.dataset.a !== name && l.dataset.b !== name),
+    );
+  }
+
+  function details(): void {
+    if (chosen === null) {
+      const top = links.slice(0, 6);
+      panel.innerHTML = top.length
+        ? `<h3 class="label">Strongest pairs</h3><ol>${top
+            .map(([a, b, n]) => `<li><button type="button" data-name="${esc(a.node.name)}">${esc(shortName(a.node.name))} + ${esc(shortName(b.node.name))}</button><span>${formatCount(n)}</span></li>`)
+            .join("")}</ol><p class="hint">Tap an AI to see the ones named with it. Drag a circle to move it.</p>`
+        : `<p class="hint">No pair is named that often. Move the slider to the left.</p>`;
+      return;
+    }
+    const n = data.nodes[chosen];
+    const partners = data.links
+      .filter(([a, b]) => a === chosen || b === chosen)
+      .map(([a, b, c]) => ({ node: data.nodes[a === chosen ? b : a], c }))
+      .slice(0, 6);
+    const most = partners[0]?.c ?? 1;
+    const vague = n.name.endsWith(", version not stated") ? ", version not stated" : "";
+    panel.innerHTML = `<h3>${esc(shortName(n.name))}</h3>
+      <p class="sub">${esc(n.company)} · ${n.kind}${vague}</p>
+      <p class="big">${formatCount(n.count)}</p>
+      <p>contributions name it, the first on ${formatDate(n.first)}</p>
+      <h4 class="label">Most often with</h4>
+      <ol>${partners
+        .map(
+          (q) => `<li><button type="button" data-name="${esc(q.node.name)}">${esc(shortName(q.node.name))}</button><span>${formatCount(q.c)}</span><i style="width:${((q.c / most) * 100).toFixed(1)}%"></i></li>`,
+        )
+        .join("")}</ol>
+      <h4 class="label">Platforms</h4>
+      <ol>${n.platforms.map(([s, c]) => `<li><span>${esc(s)}</span><span>${formatCount(c)}</span></li>`).join("")}</ol>
+      <p class="hint"><button type="button" data-clear>Show the strongest pairs</button></p>`;
+  }
+
+  function choose(name: string | null): void {
+    chosen = name === null ? null : (index.get(name) ?? null);
+    highlight(name !== null && placed.some((p) => p.node.name === name) ? name : null);
+    details();
+  }
+
+  panel.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest("button");
+    if (!button) return;
+    choose(button.hasAttribute("data-clear") ? null : button.dataset.name!);
+  });
+
+  // Tap to choose, drag to move: a press that moves more than a few pixels is a drag.
+  let pressed: { g: SVGGElement; p: Placed; x: number; y: number; moved: boolean } | null = null;
+  const point = (e: PointerEvent) => {
+    const m = svg.getScreenCTM()!.inverse();
+    return new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
+  };
+  svg.addEventListener("pointerdown", (e) => {
+    const g = (e.target as Element).closest<SVGGElement>(".node");
+    if (!g) return;
+    const p = placed.find((q) => q.node.name === g.dataset.name)!;
+    pressed = { g, p, x: e.clientX, y: e.clientY, moved: false };
+    g.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (!pressed) {
+      const g = (e.target as Element).closest<SVGGElement>(".node");
+      if (chosen === null && e.pointerType === "mouse") highlight(g?.dataset.name ?? null);
+      return;
+    }
+    if (Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 5) pressed.moved = true;
+    if (!pressed.moved) return;
+    const at = point(e);
+    pressed.p.x = Math.max(0, Math.min(W, at.x));
+    pressed.p.y = Math.max(0, Math.min(H, at.y));
+    pressed.g.setAttribute("transform", `translate(${pressed.p.x.toFixed(1)},${pressed.p.y.toFixed(1)})`);
+    const name = pressed.p.node.name;
+    const sorted = [...links].sort((a, b) => a[2] - b[2]);
+    svg.querySelectorAll<SVGPathElement>(".link").forEach((path, k) => {
+      const [a, b] = sorted[k];
+      if (a.node.name !== name && b.node.name !== name) return;
+      path.setAttribute("d", curve(a, b));
+      const g = svg.querySelector(`#g${k}`)!;
+      g.setAttribute("x1", String(a.x)), g.setAttribute("y1", String(a.y)), g.setAttribute("x2", String(b.x)), g.setAttribute("y2", String(b.y));
+    });
+  });
+  svg.addEventListener("pointerup", () => {
+    if (pressed && !pressed.moved) choose(chosen === index.get(pressed.p.node.name) ? null : pressed.p.node.name);
+    pressed = null;
+  });
+  svg.addEventListener("pointerleave", () => chosen === null && !pressed && highlight(null));
+  svg.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest(".node")) choose(null);
+  });
+  svg.addEventListener("keydown", (e) => {
+    const g = (e.target as Element).closest<SVGGElement>(".node");
+    if (g && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      choose(g.dataset.name!);
+    }
+    if (e.key === "Escape") choose(null);
+  });
+  svg.addEventListener("focusin", (e) => {
+    const g = (e.target as Element).closest<SVGGElement>(".node");
+    if (g && chosen === null) highlight(g.dataset.name!);
+  });
+  svg.addEventListener("focusout", () => chosen === null && highlight(null));
+
+  slider.addEventListener("input", () => ($("min-value").textContent = formatCount(minimum(Number(slider.value), strongest))));
+  slider.addEventListener("change", draw);
+  let wasNarrow = narrow;
+  new ResizeObserver(() => {
+    const now = svg.getBoundingClientRect().width < 600;
+    if (now !== wasNarrow) (wasNarrow = now), draw();
+  }).observe(svg);
+  draw();
+  wasNarrow = narrow;
+</script>
+
+<style>
+  .head { padding-top: 2.5rem; }
+  .head .eyebrow { margin-bottom: 10px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
+  .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }
+  .facts dt { font-size: 0.9rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
+  .slider, .range { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .slider > span:first-child { white-space: nowrap; }
+  output { min-width: 4.5ch; font-family: var(--f-mono); font-size: 0.85rem; color: var(--text); text-align: right; }
+  input[type="range"] { width: 200px; accent-color: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.88rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; filter: var(--vivid); }
+  .legend .disc { background: var(--muted); }
+  .legend .ring { border: 2px solid var(--muted); }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 0 20px; margin-top: 8px; }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; }
+  svg :global(.link) { fill: none; stroke-linecap: round; filter: var(--vivid); transition: opacity 0.25s; }
+  svg :global(.node) { cursor: pointer; transition: opacity 0.25s; outline: none; }
+  svg :global(.node circle) { filter: var(--vivid); }
+  svg :global(.halo) { opacity: 0.16; }
+  svg :global(.node text) { display: none; font: 15px var(--f-ui); text-anchor: middle; fill: var(--text); stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+  svg :global(.node.named text), svg :global(.node.near text) { display: block; }
+  svg :global(.node.faded text) { display: none; }
+  svg :global(.faded) { opacity: 0.08; }
+  svg :global(.node.faded) { opacity: 0.18; }
+  svg :global(.node:focus-visible .core) { stroke: var(--text) !important; stroke-width: 2.5px !important; }
+  .panel { padding-top: 10px; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
+  .panel :global(h3) { margin: 0 0 2px; font: 400 1.45rem/1.1 var(--f-head); letter-spacing: -0.02em; color: var(--text); }
+  .panel :global(p) { margin: 0; }
+  .panel :global(.sub) { margin-bottom: 12px; }
+  .panel :global(.big) { font: 400 1.6rem/1.2 var(--f-head); color: var(--ink); }
+  .panel :global(.label) { margin: 16px 0 6px; font: 400 0.7rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .panel :global(h3.label) { margin-top: 0; }
+  .panel :global(ol) { margin: 0; padding: 0; list-style: none; }
+  .panel :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 3px 0; color: var(--text); }
+  .panel :global(li > span:last-of-type) { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .panel :global(li i) { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--ink); opacity: 0.4; }
+  .panel :global(button) { padding: 0; font: inherit; color: var(--action); text-align: left; background: none; border: 0; cursor: pointer; }
+  .panel :global(li button) { color: var(--text); }
+  .panel :global(button:hover) { text-decoration: underline; }
+  .panel :global(.hint) { margin-top: 12px; }
+  .notes { margin-top: 2.6rem; }
+  .notes p { margin: 0.7rem 0 0; }
+  @media (max-width: 760px) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .panel { padding-top: 16px; border-top: 1px solid var(--rule); }
+    input[type="range"] { width: 150px; }
+  }
+</style>

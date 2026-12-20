@@ -40,3 +40,12 @@ export function aiWeeksText(view: {
   if (first === last) return `${what}. Only the week of ${formatDate(weeks[last])} has enough names: ${at(last)}.`;
   return `${what}, from the week of ${formatDate(weeks[first])} to the week of ${formatDate(weeks[last])}. First week: ${at(first)}. Last week: ${at(last)}.`;
 }
+
+/** "AIs named together" (spec.md §8.2, §8.4): what is drawn, and the strongest pairs. */
+export function aiPairsText(view: { min: number; ais: number; pairs: [string, string, number][] }): string {
+  const { min, ais, pairs } = view;
+  const what = `Network of the AI models and tools named in the same contribution, pairs named together at least ${formatCount(min)} ${min === 1 ? "time" : "times"}`;
+  if (!pairs.length) return `${what}. No pair is named that often.`;
+  const strongest = pairs.slice(0, 3).map(([a, b, n]) => `${a} with ${b}, ${formatCount(n)}`);
+  return `${what}: ${formatCount(ais)} AIs and ${formatCount(pairs.length)} ${pairs.length === 1 ? "pair" : "pairs"}. Strongest: ${list(strongest)}.`;
+}

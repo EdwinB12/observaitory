@@ -27,9 +27,11 @@ from pipeline.sources import (
 )
 from pipeline.sources.base import Adapter
 from pipeline.store import (
+    excluded,
     find_changes,
     known_fingerprints,
     load_state,
+    load_stored,
     save_contributors,
     save_run,
     write_snapshot,
@@ -68,13 +70,19 @@ def update(
     local: bool = False,
 ) -> int:
     """Fetch what changed at one source and store it. Returns the number of records changed."""
-    state = load_state(root, source.key)
+    state = load_stored(root, source.key)
+    out = excluded(root)
     listing = adapter.fetch(source, known_fingerprints(state), client, now)
     records = [record for raw in listing.changed for record in adapter.to_records(source, raw)]
-    changes = find_changes(state, listing.listed, records, now)
+    # What was excluded on request is never stored again, whatever happens to it at the source.
+    changes = [
+        r for r in find_changes(state, listing.listed, records, now) if r.record_id not in out
+    ]
 
     state |= {record.record_id: record for record in changes}
-    if known_fingerprints(state) != listing.listed:
+    state = {key: record for key, record in state.items() if key not in out}
+    listed = {key: version for key, version in listing.listed.items() if key not in out}
+    if known_fingerprints(state) != listed:
         raise RuntimeError("the stored records do not match the list at the source")
     path = write_snapshot(root, source.key, changes, now)
     save_contributors(root, source.key, listing.contributors, listing.contributor_history, now)

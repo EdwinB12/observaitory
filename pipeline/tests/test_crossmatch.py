@@ -12,6 +12,7 @@ from pipeline.crossmatch import (
     to_frame,
 )
 from pipeline.records import Record
+from pipeline.store import load_stored
 from pipeline.tests.factory import record, utc
 
 
@@ -245,6 +246,24 @@ def test_overrides_are_read_from_yaml(tmp_path: Path) -> None:
     path.write_text("- action: merge\n  records: [a:1, b:2]\n")
     with pytest.raises(ValueError, match="match or a split"):
         load_overrides(path)
+
+
+def test_an_exclusion_has_only_ids_and_a_date(tmp_path: Path) -> None:
+    path = tmp_path / "overrides.yaml"
+    path.write_text("- action: exclude\n  records: [a:1]\n  date: 2026-01-11\n")
+    assert load_overrides(path) == [Override("exclude", ["a:1"])]
+    for wrong in ("  reason: x\n  date: 2026-01-11\n", ""):
+        path.write_text("- action: exclude\n  records: [a:1]\n" + wrong)
+        with pytest.raises(ValueError, match="nothing else"):
+            load_overrides(path)
+
+
+def test_official_overrides_name_records_we_hold() -> None:
+    """A mistyped id would silently leave an item on the site after its removal was asked."""
+    root = Path("data")
+    named = {rid for o in load_overrides(root / "overrides.yaml") for rid in o.records}
+    held = {rid for s in {r.split(":")[0] for r in named} for rid in load_stored(root, s)}
+    assert named <= held, f"unknown records: {sorted(named - held)}"
 
 
 def test_close_titles_are_proposed_not_matched() -> None:

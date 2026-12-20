@@ -1,10 +1,10 @@
 ---
 import Notice from "../components/Notice.astro";
 import Page from "../layouts/Page.astro";
+import { CONTACT, ISSUES, REPOSITORY as repo } from "../lib/contact";
 import { loadSourcePages } from "../lib/data";
 
 // Every rule on this page is in spec.md (§5, §7, §10, §11); change both together.
-const repo = "https://github.com/Romain-Thomas-Shef/observaitory";
 // Alphabetical, ignoring case, so the list is easy to scan.
 const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 ---
@@ -172,8 +172,13 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>Corrections and new platforms</h2>
       <p>
         To report an error, suggest a platform, or ask for an item to be removed, open an issue on{" "}
-        <a href={`${repo}/issues`}>GitHub</a>. Removed items are left out of every later snapshot, and the removal is
-        recorded. A new platform is tracked only after a person has reviewed it.
+        <a href={ISSUES}>GitHub</a> or write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. A new platform is tracked only
+        after a person has reviewed it.
+      </p>
+      <p>
+        A removed item disappears from the whole site, past days included, and is never stored again. We keep only its
+        identifier and the day of the request, without a name or a reason. Snapshots already published are never edited, so
+        the item stays in the history of the project's public repository.
       </p>
       <p>
         The code is under the MIT licence. The data is under CC BY 4.0, subject to each platform's own terms; Left to Solve's

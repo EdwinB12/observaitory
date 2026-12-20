@@ -158,9 +158,9 @@ def keys(record: Record) -> set[tuple[Role, str]]:
 
 @dataclass(frozen=True)
 class Override:
-    """A decision by a person in `data/overrides.yaml` (spec.md §6.2)."""
+    """A decision by a person in `data/overrides.yaml` (spec.md §6.2, §11)."""
 
-    action: Literal["match", "split"]
+    action: Literal["match", "split", "exclude"]
     records: list[str]
     key: str | None = None
 
@@ -172,6 +172,12 @@ def load_overrides(path: Path) -> list[Override]:
     entries: list[Mapping[str, Any]] = yaml.safe_load(path.read_text(encoding="utf-8")) or []
     overrides = []
     for entry in entries:
+        if entry["action"] == "exclude":
+            # The file is public, so an exclusion says nothing about the item (spec §11).
+            if set(entry) != {"action", "records", "date"} or not entry["records"]:
+                raise ValueError(f"{path}: an exclusion has record ids and a date, nothing else")
+            overrides.append(Override("exclude", list(entry["records"])))
+            continue
         if entry["action"] not in ("match", "split") or len(entry["records"]) < 2:
             raise ValueError(f"{path}: each override is a match or a split of two or more records")
         key = entry.get("key")

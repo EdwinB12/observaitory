@@ -94,7 +94,7 @@ What counts:
 - One finding, paper or solved problem is one result. A batch counts once, whatever its size.
 - Null results count, and so does everything else the platform publishes.
 - Follow-ups (audits, corrections, replies to a result, steps towards one) are recorded with a link to their parent. They count in the total of contributions, and each source's page also shows them apart. (Until 2026-12-19 they were left out of the total.)
-- A withdrawn or removed result stays on record and leaves the total on that day. Totals of past days do not change.
+- A withdrawn or removed result stays on record and leaves the total on that day. Totals of past days do not change, except for an item excluded on request (§11).
 - On every source, a title marked as withdrawn ("WITHDRAWN: …", "[Withdrawn] …", "… (withdrawn)") means the result is withdrawn, even if the source still lists it as any other (decided 2026-12-19). It counts as withdrawn from the day we first see the mark, and the mark is not stored in the title. A title that only mentions a withdrawal ("Lessons from Withdrawn Submissions") is not marked.
 
 | Field | Type | Notes |
@@ -148,7 +148,7 @@ An entity is of one of two kinds (§6):
 | `data/registry/entities.parquet` | current entity registry, works and problems (§5.2); rebuilt from the snapshots on each run | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
-| `data/overrides.yaml` | manual match/split decisions (§6.2) | maintainer, via PR |
+| `data/overrides.yaml` | manual match/split decisions (§6.2) and removals on request (§11) | maintainer, via PR |
 | `data/registry/proposals.parquet` | possible matches by title, awaiting review (§6.2) | `update.yml` |
 | `data/events.yaml` | AI news events, the only list: every figure that shows events reads it when the site is built (§5.5) | maintainer, via PR |
 
@@ -174,6 +174,9 @@ Example `overrides.yaml` entry:
   records: [lefttosolve:300108, github:dvgyl/oeis-proofs#A393858]
   key: oeis:a393858      # optional: names a problem; without it, the records are one work
   reason: Same conjecture; LTS review cites the earlier package.
+- action: exclude        # removed on request (§11): only the id and the day of the request
+  records: [aixiv:2611.00001]
+  date: 2026-12-20
 ```
 
 ### 5.4 Storing only changes
@@ -297,7 +300,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/observations/oeis/` | OEIS sequences, by block (§8.4). |
 | `/observations/sky/` | The sky of AI-assisted astronomy (§8.4). |
 | `/observations/ai/` | Which AI, over time (§8.4). |
-| `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); declared AI models (§7.1); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal; licences. Every rule it states must be in this spec. |
+| `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); declared AI models (§7.1); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal, by a GitHub issue or by email, and what a removal does (§11); licences. Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 
 ### 8.2 Design
@@ -404,7 +407,10 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 - Every record links back to its page at the source, where its authors are named; every source page credits the platform, its contributors and its licence.
 - No names of people are collected (§5.1). Some may still appear in a title or a link, such as a GitHub username.
 - Generic bot User-Agent with the repository URL; no personal contact details.
-- Takedown: a source or author can ask for removal through a GitHub issue; we honour it by excluding the record in future snapshots and noting it in `overrides.yaml`.
+- **Removal on request** (decided 2026-12-20). A source or an author can ask for an item to be removed, through a GitHub issue or by email to admin@observaitory.org; the footer and the Method page say so. The maintainer adds an `exclude` entry to `overrides.yaml`, through a PR. From then on the record is left out wherever stored records are read: pages, totals (past days included), search, observations and matches, as if it had never been there; and no later snapshot holds it, even if the source still lists it or changes it.
+  - The entry has the record ids and the day of the request, and nothing else: no title, name or reason, as the file is public. CI checks that each id is one we hold.
+  - Copies on other sources and follow-ups are records of their own, listed too when the request covers them.
+  - Snapshots already published are never edited, so the item stays in the repository's history. The Method page says so.
 - Licence: code under MIT; derived data under CC BY 4.0, subject to each source's own terms (compatibility checked per source, Q8). Left to Solve's records are under CC BY-SA 4.0, as some of their titles are.
 
 ## 12. Decisions and open questions

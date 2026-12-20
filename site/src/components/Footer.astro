@@ -1,5 +1,6 @@
 ---
 import Brand from "./Brand.astro";
+import { CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
 ---
 
 <footer class="gutter">
@@ -8,10 +9,16 @@ import Brand from "./Brand.astro";
       <span class="name"><Brand /></span>
       <p>Observing AI-assisted science</p>
     </div>
+    <div class="contact">
+      <span class="eyebrow">Contact</span>
+      <p>
+        To suggest a platform, report an error or ask for an item to be removed,{" "}
+        <a href={ISSUES}>open an issue on GitHub</a> or write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+      </p>
+    </div>
     <div class="links">
       <span class="eyebrow">Project</span>
-      <a href="https://github.com/Romain-Thomas-Shef/observaitory">GitHub</a>
-      <a href="https://github.com/Romain-Thomas-Shef/observaitory/issues">Suggest a platform</a>
+      <a href={REPOSITORY}>GitHub</a>
     </div>
   </div>
 </footer>
@@ -21,6 +28,8 @@ import Brand from "./Brand.astro";
   .cols { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-block: 36px; }
   .name { font-size: 1.15rem; }
   p { color: var(--muted); }
+  .contact { display: flex; flex-direction: column; gap: 6px; max-width: 26rem; }
+  .contact p { margin: 0; }
   .links { display: flex; flex-direction: column; gap: 6px; }
   .links a { text-decoration: none; }
   .links a:hover { text-decoration: underline; }

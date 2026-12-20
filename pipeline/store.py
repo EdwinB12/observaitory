@@ -8,6 +8,7 @@ from pathlib import Path
 
 import polars as pl
 
+from pipeline.crossmatch import load_overrides
 from pipeline.records import Record, from_frame, to_frame, withdrawn_by_title
 
 State = dict[str, Record]
@@ -23,8 +24,21 @@ def _snapshot_files(root: Path, source: str) -> list[Path]:
     return [path for _, _, path in sorted(files)]
 
 
+def excluded(root: Path) -> set[str]:
+    """The records left out on request, by id (spec.md §11)."""
+    overrides = load_overrides(root / "overrides.yaml")
+    return {rid for o in overrides if o.action == "exclude" for rid in o.records}
+
+
 def load_state(root: Path, source: str) -> State:
-    """Apply every snapshot of a source in order. Includes withdrawn and removed records."""
+    """The records of a source as they are now, withdrawn and removed ones included, but not
+    those excluded on request. Everything that shows or counts records reads them here."""
+    out = excluded(root)
+    return {key: r for key, r in load_stored(root, source).items() if key not in out}
+
+
+def load_stored(root: Path, source: str) -> State:
+    """Apply every snapshot of a source in order. Includes the records excluded on request."""
     state: State = {}
     for path in _snapshot_files(root, source):
         state.update({r.record_id: r for r in from_frame(pl.read_parquet(path))})

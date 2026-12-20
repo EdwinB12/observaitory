@@ -33,6 +33,7 @@ class FakeLeftToSolve:
 
     def __init__(self) -> None:
         self.data = json.loads((FIXTURES / "solved.json").read_text())
+        self.github = (FIXTURES / "pull_requests.json").read_text()
         self.requests: list[httpx.Request] = []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
@@ -41,7 +42,7 @@ class FakeLeftToSolve:
         if str(request.url) == github.GRAPHQL:
             assert request.headers["Authorization"] == "Bearer test-token"
             assert b"number: 34621" in request.content
-            return httpx.Response(200, text=(FIXTURES / "pull_requests.json").read_text())
+            return httpx.Response(200, text=self.github)
         assert str(request.url) == lefttosolve.SOLVED
         return httpx.Response(200, json=self.data)
 
@@ -198,6 +199,37 @@ def test_unreadable_pull_request_is_read_on_the_next_run(
     again = site.fetch(dict(first.listed))
     assert [raw.source_id for raw in again.changed] == [REDUCTION]
     assert records(again)[REDUCTION].ai_models == ["gpt-6", "codex"]
+
+
+def github_error(kind: str, path: list[str] | None) -> str:
+    """GitHub's answer when something went wrong inside it: still a 200, with a null for the pull
+    request and the reason in `errors`. Same shape as a real answer seen on 2026-12-20."""
+    error = {"type": kind, "message": "…"} | ({"path": path} if path else {})
+    return json.dumps({"data": {"p0": {"pullRequest": None}} if path else None, "errors": [error]})
+
+
+@pytest.mark.parametrize(
+    ("kind", "path"), [("INTERNAL", ["p0", "pullRequest"]), ("RATE_LIMITED", None)]
+)
+def test_error_inside_the_answer_is_not_taken_for_no_ai(
+    site: FakeLeftToSolve, kind: str, path: list[str] | None
+) -> None:
+    working = site.github
+    site.github = github_error(kind, path)
+    first = site.fetch()
+    assert any("1 of 1 reductions' pull requests" in warning for warning in first.warnings)
+    site.github = working
+    again = site.fetch(dict(first.listed))
+    assert [raw.source_id for raw in again.changed] == [REDUCTION]
+    assert records(again)[REDUCTION].ai_models == ["gpt-6", "codex"]
+
+
+def test_pull_request_that_is_gone_is_not_asked_for_again(site: FakeLeftToSolve) -> None:
+    site.github = github_error("NOT_FOUND", ["p0", "pullRequest"])
+    first = site.fetch()
+    assert first.warnings == []
+    assert records(first)[REDUCTION].ai_models == []
+    assert site.fetch(dict(first.listed)).changed == []
 
 
 def test_declared_lines_are_read_with_markdown() -> None:

@@ -112,14 +112,16 @@ def added_by(log: str) -> dict[str, str]:
 def pull_request_bodies(client: httpx.Client, urls: list[str]) -> dict[str, str]:
     """Return the description of each pull request, by its address, 50 to a query.
 
-    GitHub's query API answers only with a token. A pull request that is gone is left out.
+    GitHub's query API answers only with a token. A pull request that is gone, or an address that
+    is not one, has an empty description. One that GitHub could not read this time is left out:
+    the answer then has a `null` in its place, and the reason in a list of errors.
     """
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         raise RuntimeError("reading pull requests needs GITHUB_TOKEN")
     headers = {"Authorization": f"Bearer {token}"}
     wanted = [(url, m) for url in dict.fromkeys(urls) if (m := _PULL.match(url))]
-    bodies: dict[str, str] = {}
+    bodies = {url: "" for url in urls if not _PULL.match(url)}
     for start in range(0, len(wanted), PULLS_AT_ONCE):
         batch = wanted[start : start + PULLS_AT_ONCE]
         fields = " ".join(
@@ -129,8 +131,15 @@ def pull_request_bodies(client: httpx.Client, urls: list[str]) -> dict[str, str]
         )
         query = "{" + fields + "}"
         data = post(client, GRAPHQL, json={"query": query}, headers=headers).json()
+        gone = {
+            error["path"][0]
+            for error in data.get("errors") or []
+            if error.get("type") == "NOT_FOUND" and error.get("path")
+        }
         for i, (url, _) in enumerate(batch):
             pull = ((data.get("data") or {}).get(f"p{i}") or {}).get("pullRequest")
             if pull is not None:
                 bodies[url] = pull.get("body") or ""
+            elif f"p{i}" in gone:
+                bodies[url] = ""
     return bodies

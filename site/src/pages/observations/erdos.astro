@@ -14,7 +14,7 @@ const board = loadBoard();
 const onSeveral = (k: number) => board.problems.filter((p) => p[2].length >= k).length;
 const facts = [
   [board.problems.length, "problems with AI-assisted work"],
-  [onSeveral(2), "on two or more platforms, follow-ups included"],
+  [onSeveral(2), "on two or more platforms, steps included"],
   [onSeveral(3), "on three or more"],
 ] as const;
 const data = {
@@ -64,7 +64,7 @@ const data = {
       </Fragment>
       Erdős problems 1 to {formatCount(board.last)}, the highest number any platform has addressed; empty squares have no work on
       the platforms we follow. A problem counts for a platform when one of its contributions names it, in its identifiers or its
-      title; follow-ups, such as the steps of a reduction, are included. Each platform's own page leaves follow-ups out of its
+      title; the steps of a proof, posted one by one before it, are included. Each platform's own page leaves them out of its
       shared problems, so its numbers can differ. The month is that of the earliest work on the platforms we follow. The board shows where work was posted, not whether a problem is solved. Data up to
       {" "}{formatDate(board.until)}.
     </Figure>
@@ -76,17 +76,22 @@ const data = {
 </Page>
 
 <script>
-  import { contributionsText, formatCount, formatDate, plural } from "../../lib/overview";
+  import { contributionsText, followUpWord, formatCount, formatDate, plural } from "../../lib/overview";
   import type { Board, Problem } from "../../lib/erdos";
   import { PLATFORM_COUNTS } from "../../lib/figures";
   import { arrowKeys, KEYS_HINT } from "../../lib/squares";
 
-  type Row = [string, string, number, string, number, [number, string][], 0 | 1];
+  /** A follow-up: title, link, platform, day. */
+  type FollowUp = [string, string, number, string];
+  /** A line of the list (see `row` in pipeline/erdos.py), with its first follow-ups. */
+  type Row = [string, string, number, string, number, [number, string][], 0 | 1, FollowUp[]];
   const data: Board & { example: boolean } = JSON.parse(
     document.getElementById("board-data")!.textContent!,
   );
   const problems = new Map<number, Problem>(data.problems.map((p) => [p[0], p]));
   const name = (i: number) => data.sources[i].name;
+  /** "step" where every one of these platforms has steps, else "follow-up". */
+  const word = (on: number[]) => followUpWord(on.every((i) => data.sources[i].steps));
   const $ = (id: string) => document.getElementById(id)!;
   const board = $("board");
   const legend = $("legend");
@@ -171,7 +176,7 @@ const data = {
   function show(cell: HTMLElement, x: number, y: number): void {
     const [n, , counts] = problems.get(Number(cell.dataset.n))!;
     const lines = counts.map(
-      ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, "follow-up")}</small>` : ""}`,
+      ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, word([i]))}</small>` : ""}`,
     );
     tip.innerHTML = `<b>Erdős problem ${n}</b><small>${plural(counts.length, "platform")}</small>${lines.join("<br>")}${cell.matches(":focus-visible") ? KEYS_HINT : ""}`;
     tip.style.display = "block";
@@ -197,6 +202,53 @@ const data = {
   }
 
   const PAGE = 20;
+  /** Follow-ups added at once by a line's button. */
+  const MORE = 100;
+
+  async function followUpItems(rows: FollowUp[]): Promise<HTMLLIElement[]> {
+    return Promise.all(
+      rows.map(async ([title, url, s, day]) => {
+        const li = document.createElement("li");
+        li.className = "under";
+        li.innerHTML = `<a href="${escape(url)}">${await titleHtml(title)}</a><div class="info"><span>${escape(name(s))}</span><time datetime="${day}">${formatDate(day)}</time><span>${word([s])}</span></div>`;
+        return li;
+      }),
+    );
+  }
+
+  /** The button after a line's first follow-ups: each press adds some of the others. */
+  function otherFollowUps(n: number, line: number, left: number, what: string): HTMLLIElement {
+    const li = document.createElement("li");
+    li.className = "under";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "more";
+    const label = () => {
+      button.textContent = left > MORE ? `Show ${MORE} more of ${formatCount(left)} ${what}s` : `Show ${plural(left, `more ${what}`)}`;
+    };
+    label();
+    li.append(button);
+    let rest: FollowUp[] | null = null;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      rest ??= await fetch(`/data/erdos/follow-ups/${n}.json`).then((r) => (r.ok ? r.json() : null), () => null).then((all) => all?.[line] ?? null);
+      button.disabled = false;
+      if (!rest) {
+        button.textContent = "They could not be loaded. Try again";
+        return;
+      }
+      const start = rest.length - left;
+      const items = await followUpItems(rest.slice(start, start + MORE));
+      li.before(...items);
+      left -= items.length;
+      // The keyboard goes on from the first one added.
+      items[0]?.querySelector("a")?.focus({ preventScroll: true });
+      if (left > 0) label();
+      else li.remove();
+    });
+    return li;
+  }
+
   async function list(n: number): Promise<void> {
     chosen = n;
     paint();
@@ -209,18 +261,17 @@ const data = {
     const total = counts.reduce((a, [, c]) => a + c, 0);
     const followUps = counts.reduce((a, [, , f]) => a + f, 0);
     works.innerHTML = `<h2>Erdős problem ${n}</h2>
-      <p class="links"><span>${rows ? contributionsText(total, followUps) : "Example data: there are no contributions to list."}</span>
+      <p class="links"><span>${rows ? contributionsText(total, followUps, word(counts.filter(([, , f]) => f).map(([i]) => i))) : "Example data: there are no contributions to list."}</span>
       <a href="https://www.erdosproblems.com/${n}">The problem on erdosproblems.com</a>
       <a href="/search/#q=erdos%3A${n}">All of them in the search</a></p>
       <ul></ul><button type="button" class="more" hidden>Show more</button>`;
     const ul = works.querySelector("ul")!;
-    const more = works.querySelector<HTMLButtonElement>(".more")!;
+    const more = works.querySelector<HTMLButtonElement>(":scope > .more")!;
     let shown = 0;
     const add = async () => {
-      for (const [title, url, s, day, f, also, group] of (rows ?? []).slice(shown, shown + PAGE)) {
+      for (const [k, [title, url, s, day, f, also, group, first]] of (rows ?? []).slice(shown, shown + PAGE).entries()) {
         const info = [`<span>${escape(name(s))}</span>`];
         info.push(group ? `<span>latest step ${formatDate(day)}</span>` : `<time datetime="${day}">${formatDate(day)}</time>`);
-        if (!group && f) info.push(`<span>and ${plural(f, "follow-up")}</span>`);
         if (also.length) {
           const links = also.map(([i, link]) => `<a href="${escape(link)}">${escape(name(i))}</a>`);
           info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);
@@ -229,7 +280,8 @@ const data = {
         li.innerHTML = group
           ? `<a href="${escape(url)}">${plural(f, "step")} towards <code>${escape(title)}</code></a><div class="info">${info.join("")}</div>`
           : `<a href="${escape(url)}">${await titleHtml(title)}</a><div class="info">${info.join("")}</div>`;
-        ul.append(li);
+        ul.append(li, ...(await followUpItems(first)));
+        if (f > first.length) ul.append(otherFollowUps(n, shown + k, f - first.length, word(first.map((r) => r[2]))));
       }
       shown += PAGE;
       more.hidden = shown >= (rows?.length ?? 0);
@@ -303,6 +355,8 @@ const data = {
   .works :global(.status) { color: var(--muted); font-family: var(--f-ui); }
   .works :global(ul) { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); }
   .works :global(li) { padding: 10px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; overflow-wrap: anywhere; }
+  .works :global(li.under) { padding-left: 22px; }
+  .works :global(li.under .more) { margin-top: 0; }
   .works :global(li > a) { color: var(--text); }
   .works :global(code) { font-family: var(--f-mono); font-size: 0.85em; }
   .works :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.9rem; color: var(--muted); }

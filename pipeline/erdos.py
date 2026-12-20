@@ -16,6 +16,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 
 PER_FILE = 100  # problems in one works/<n>.json file
+SHOWN = 5  # follow-ups listed under a line at once; the others are loaded when asked for
 
 
 def problems(record: Record) -> set[int]:
@@ -32,8 +33,8 @@ class _Line:
     """One line of a problem's list: a work, or the steps towards one open version."""
 
     record: Record
-    follow_ups: int = 0
-    steps: list[Record] = field(default_factory=list)
+    follow_ups: list[Record] = field(default_factory=list)
+    steps: bool = False
 
 
 def files(
@@ -42,7 +43,8 @@ def files(
     entities: Iterable[crossmatch.Entity],
     end: date,
 ) -> dict[str, Any]:
-    """`board.json` and `works/<n>.json`, by path, for the active records up to `end`."""
+    """`board.json`, `works/<n>.json` and `follow-ups/<problem>.json`, by path, for the active
+    records up to `end`."""
     docs = [r for r in records if r.status == "active" and _published(r) <= end]
     by_id = {r.record_id: r for r in docs}
 
@@ -83,16 +85,17 @@ def files(
             if root.kind == "result":
                 key = first_of.get(root.record_id, root.record_id)
                 line = lines[n].setdefault(key, _Line(by_id[key]))
-                line.follow_ups += record.kind == "follow_up"
+                if record.kind == "follow_up":
+                    line.follow_ups.append(record)
             else:
                 # Steps towards a version of the problem with no accepted result yet.
                 key = root.parent_id or root.record_id
-                line = lines[n].setdefault(key, _Line(record))
-                line.steps.append(record)
+                line = lines[n].setdefault(key, _Line(record, steps=True))
+                line.follow_ups.append(record)
 
     board = {
         "until": end.isoformat(),
-        "sources": [{"key": k, "name": sources[k].name} for k in keys],
+        "sources": [{"key": k, "name": sources[k].name, "steps": sources[k].steps} for k in keys],
         "last": max(counts, default=0),
         "problems": [
             [
@@ -107,20 +110,28 @@ def files(
         ],
     }
 
+    def short(r: Record) -> list[Any]:
+        return [r.title, r.url, keys.index(r.source), _published(r).isoformat()]
+
     def row(key: str, line: _Line) -> list[Any]:
+        """One line: title, link, source, day, number of follow-ups, copies, whether it stands for
+        steps, and its follow-ups, oldest first (only the first ones, once written)."""
+        below = [short(r) for r in sorted(line.follow_ups, key=crossmatch.posted)]
         if line.steps:
-            latest = max(line.steps, key=crossmatch.posted)
+            latest = max(line.follow_ups, key=crossmatch.posted)
             name = key.split(":", 1)[1] if ":" in key else key
-            return [name, latest.url, keys.index(latest.source), _published(latest).isoformat(),
-                    len(line.steps), [], 1]  # fmt: skip
+            return [name, *short(latest)[1:], len(below), [], 1, below]
         r = line.record
         also = [[keys.index(by_id[c].source), by_id[c].url] for c in copies.get(key, [])]
-        return [r.title, r.url, keys.index(r.source), _published(r).isoformat(),
-                line.follow_ups, also, 0]  # fmt: skip
+        return [*short(r), len(below), also, 0, below]
 
     works: dict[str, dict[str, list[list[Any]]]] = defaultdict(dict)
+    others: dict[str, dict[str, list[list[Any]]]] = {}
     for n, problem_lines in sorted(lines.items()):
         rows = [row(key, line) for key, line in problem_lines.items()]
         rows.sort(key=lambda x: (x[3], x[0]), reverse=True)
-        works[f"works/{n // PER_FILE}.json"][str(n)] = rows
-    return {"board.json": board, **works}
+        # By the line's place in the list.
+        if rest := {str(i): x[7][SHOWN:] for i, x in enumerate(rows) if len(x[7]) > SHOWN}:
+            others[f"follow-ups/{n}.json"] = rest
+        works[f"works/{n // PER_FILE}.json"][str(n)] = [[*x[:7], x[7][:SHOWN]] for x in rows]
+    return {"board.json": board, **works, **others}

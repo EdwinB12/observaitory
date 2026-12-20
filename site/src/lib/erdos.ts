@@ -8,7 +8,8 @@ export type Problem = [number, string, [number, number, number][]];
 
 export interface Board {
   until: string;
-  sources: { key: string; name: string }[];
+  /** `steps`: its follow-ups are the steps of a proof. */
+  sources: { key: string; name: string; steps?: boolean }[];
   /** The highest problem number any source has addressed. */
   last: number;
   problems: Problem[];

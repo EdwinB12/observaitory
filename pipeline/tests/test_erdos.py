@@ -58,7 +58,7 @@ def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> N
     )
 
 
-def test_works_are_listed_newest_first_with_follow_ups_and_copies_folded(tmp_path: Path) -> None:
+def test_works_are_listed_newest_first_with_their_follow_ups_and_copies(tmp_path: Path) -> None:
     same = {"identifiers": ["doi: 10.1234/abc"], "field": "mathematics"}
     records = [
         at("example", "proof", title="Erdős problem #7", published_at=utc(2), **same),
@@ -75,7 +75,7 @@ def test_works_are_listed_newest_first_with_follow_ups_and_copies_folded(tmp_pat
     ]
     rows = board(tmp_path, records)["works/0.json"]["7"]
     assert rows == [
-        ["Erdős problem #7 revisited", "https://example.org/newer", 0, "2026-01-06", 0, [], 0],
+        ["Erdős problem #7 revisited", "https://example.org/newer", 0, "2026-01-06", 0, [], 0, []],
         [
             "Erdős problem #7",
             "https://example.org/proof",
@@ -84,6 +84,7 @@ def test_works_are_listed_newest_first_with_follow_ups_and_copies_folded(tmp_pat
             1,
             [[1, "https://example.org/copy"]],
             0,
+            [["Step of Erdős problem #7", "https://example.org/step", 0, "2026-01-04"]],
         ],  # fmt: skip
     ]
 
@@ -94,7 +95,22 @@ def test_steps_towards_an_open_version_are_one_line(tmp_path: Path) -> None:
                   parent_id="example:Erdos142.lower", published_at=utc(day))  # fmt: skip
 
     rows = board(tmp_path, [step("H1", 3), step("H2", 5), step("H3", 4)])["works/1.json"]["142"]
-    assert rows == [["Erdos142.lower", "https://example.org/H2", 0, "2026-01-05", 3, [], 1]]
+    ((*line, steps),) = rows
+    assert line == ["Erdos142.lower", "https://example.org/H2", 0, "2026-01-05", 3, [], 1]
+    # The steps themselves, oldest first.
+    assert [s[1][-2:] for s in steps] == ["H1", "H3", "H2"]
+
+
+def test_a_long_list_of_follow_ups_is_cut_and_the_rest_is_in_a_file(tmp_path: Path) -> None:
+    records = [at("example", "proof", title="Erdős problem #7", published_at=utc(1))] + [
+        at("example", f"f{i}", title=f"Erdős problem #7, step {i}", published_at=utc(1 + i),
+           kind="follow_up", parent_id="example:proof")
+        for i in range(1, 8)
+    ]  # fmt: skip
+    out = board(tmp_path, records)
+    (line,) = out["works/0.json"]["7"]
+    assert (line[4], [f[1][-2:] for f in line[7]]) == (7, ["f1", "f2", "f3", "f4", "f5"])
+    assert [f[1][-2:] for f in out["follow-ups/7.json"]["0"]] == ["f6", "f7"]
 
 
 def test_no_records_no_problems(tmp_path: Path) -> None:

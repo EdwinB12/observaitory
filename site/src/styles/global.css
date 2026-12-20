@@ -25,6 +25,11 @@ a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset
 a:hover { text-decoration-color: var(--ink); }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
+/* A title with the share icon after its last word, also when the title takes two lines. */
+.titled { line-height: 1.02; text-wrap: balance; }
+.titled h1 { display: inline; }
+.titled .share { top: -9px; display: inline-block; margin-block: -12px; vertical-align: middle; line-height: 1.65; }
+
 .gutter { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 .read { max-width: var(--read); margin-inline: auto; }
 .plate { max-width: var(--plate); margin-inline: auto; }

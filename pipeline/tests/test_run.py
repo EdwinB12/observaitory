@@ -147,7 +147,14 @@ def test_the_summary_gives_each_source_before_and_after(
     adapter.content = {"a": "v1"}
     assert main(["--all", "--summary", str(summary)], sources, tmp_path, {"example": adapter}) == 0
     assert json.loads(summary.read_text()) == {
-        "example": {"name": "Example", "before": 2, "after": 1, "changed": 1, "error": None}
+        "example": {
+            "name": "Example",
+            "before": 2,
+            "after": 1,
+            "changed": 1,
+            "error": None,
+            "warnings": ["look at this"],
+        }
     }
     adapter.extra = {"example:lost": "v1"}
     assert main(["--all", "--summary", str(summary)], sources, tmp_path, {"example": adapter}) == 1

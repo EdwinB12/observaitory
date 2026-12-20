@@ -1,8 +1,8 @@
 """Turns a run's summary into the body of its data PR, and says if it needs review.
 
 `python -m pipeline.report SUMMARY BODY` writes BODY and prints `review=true` or
-`review=false`, which `update.yml` reads. A source whose number of contributions dropped by
-more than 10% holds the PR for the maintainer (spec §10).
+`review=false`, which `update.yml` reads. A source that failed, or whose number of contributions
+dropped by more than 10%, holds the PR for the maintainer (spec §10).
 """
 
 import json
@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 
 DROP = 0.10
+# Enough to see what is wrong; the Actions log has them all.
+WARNINGS_SHOWN = 10
 
 
 def dropped(entry: Mapping[str, Any]) -> bool:
@@ -21,19 +23,59 @@ def dropped(entry: Mapping[str, Any]) -> bool:
 
 
 def needs_review(summary: Mapping[str, Mapping[str, Any]]) -> bool:
-    return any(dropped(entry) for entry in summary.values())
+    return any(entry["error"] is not None or dropped(entry) for entry in summary.values())
+
+
+def _quoted(text: str) -> str:
+    """Text from outside as code on one line, so that it cannot format the PR or notify anyone."""
+    return "`" + " ".join(text.replace("`", "'").split())[:300] + "`"
+
+
+def _reasons(summary: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """Why the PR is held, one line for each source and reason."""
+    lines = []
+    for entry in summary.values():
+        if entry["error"] is not None:
+            lines.append(f"- **{entry['name']}** failed: {_quoted(entry['error'])}")
+        if dropped(entry):
+            lines.append(f"- **{entry['name']}** dropped by more than 10%.")
+    return lines
+
+
+def _warnings(summary: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    lines = []
+    for entry in summary.values():
+        warnings = entry["warnings"]
+        lines += [f"- {entry['name']}: {_quoted(w)}" for w in warnings[:WARNINGS_SHOWN]]
+        if (more := len(warnings) - WARNINGS_SHOWN) > 0:
+            lines.append(f"- {entry['name']}: {more:,} more in the Actions log.")
+    return lines
 
 
 def body(summary: Mapping[str, Mapping[str, Any]]) -> str:
-    """A table of every source's status and number of contributions, for the PR description."""
-    lines = [
-        "Written by `update.yml`.",
-        "",
+    """The PR description: whether it is held and why, the warnings, and a table of every
+    source's status and number of contributions."""
+    lines = ["Written by `update.yml`.", ""]
+    if reasons := _reasons(summary):
+        lines += [
+            "**This PR waits for the maintainer:**",
+            "",
+            *reasons,
+            "",
+            "No new data is fetched while it is open. Once it is merged or closed, the next run "
+            "catches up on what was missed.",
+            "",
+        ]
+    else:
+        lines += ["This PR merges by itself once `CI` passes.", ""]
+    if warnings := _warnings(summary):
+        lines += ["**Warnings:**", "", *warnings, ""]
+    lines += [
         "| Source | Status | Contributions before | After | Change | Records changed |",
         "|---|---|--:|--:|--:|--:|",
     ]
     for entry in summary.values():
-        status = "failed: " + str(entry["error"]).replace("|", "\\|") if entry["error"] else "ok"
+        status = "ok" if entry["error"] is None else "**failed**"
         if dropped(entry):
             status += ", **dropped by more than 10%**"
         change = entry["after"] - entry["before"]
@@ -41,11 +83,6 @@ def body(summary: Mapping[str, Mapping[str, Any]]) -> str:
             f"| {entry['name']} | {status} | {entry['before']:,} | {entry['after']:,} "
             f"| {change:+,} | {entry['changed']:,} |"
         )
-    lines.append("")
-    if needs_review(summary):
-        lines.append("A source dropped by more than 10%, so this PR waits for the maintainer.")
-    else:
-        lines.append("This PR merges by itself once `CI` passes.")
     return "\n".join(lines) + "\n"
 
 

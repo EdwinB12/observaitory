@@ -25,10 +25,12 @@ a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset
 a:hover { text-decoration-color: var(--ink); }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
-/* A title with the share icon after its last word, also when the title takes two lines. */
-.titled { line-height: 1.02; text-wrap: balance; }
-.titled h1 { display: inline; }
-.titled .share { top: -9px; display: inline-block; margin-block: -12px; vertical-align: middle; line-height: 1.65; }
+/* A title with the share icon after its last word, also when the title takes two lines. The space
+   before the icon never breaks, so the icon cannot fall alone onto a short line of its own, where it
+   would rise into the title (browsers that do not balance the lines). */
+.titled { line-height: 1.02; text-wrap: balance; white-space: nowrap; }
+.titled h1 { display: inline; white-space: normal; }
+.titled .share { top: -9px; display: inline-block; margin-block: -12px; vertical-align: middle; line-height: 1.65; white-space: normal; }
 
 .gutter { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 .read { max-width: var(--read); margin-inline: auto; }

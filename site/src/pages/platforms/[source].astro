@@ -54,7 +54,7 @@ const areas =
 const noCategory = page.withoutCategory ?? 0;
 const largestArea = Math.max(...areas.map((s) => s.count), noCategory);
 const areasFigure = page.contributors.length > 0 ? 3 : 2;
-// "3,885 … on Hexagon, 724 on openai/math and 97 on Palomar."
+// "3,885 … on Hexagon, 724 on aiXiv and 97 on Palomar."
 const across = page.acrossSources;
 const copies = (across?.copies ?? []).map((c, i) => (i === 0 ? `${formatCount(c.count)} of its contributions ${c.count === 1 ? "is" : "are"} also listed on ${c.source}` : `${formatCount(c.count)} on ${c.source}`));
 const copiesText = copies.length > 1 ? `${copies.slice(0, -1).join(", ")} and ${copies.at(-1)}.` : copies.length ? `${copies[0]}.` : "";

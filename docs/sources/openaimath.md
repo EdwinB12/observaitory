@@ -2,7 +2,7 @@
 
 Checked on 2026-12-19 through the GitHub API: the repository [openai/math](https://github.com/openai/math), its README, `history.md`, `CONTENTS.md`, `overview.tex`, the README of each manuscript that is not listed, and `CONTENTS.md` at each of its releases. The numbers below are from the repository at commit `b114a05` (15 December 2026).
 
-**Result: it can be tracked, from three files a day.** The spec's estimate (~721 manuscripts, ~373 families) was out of date.
+**Result: it can be tracked, from three files a day. It was, until 2026-12-20; then removed, as nobody outside the lab can post there (spec.md §4.2.1).** The spec's estimate (~721 manuscripts, ~373 families) was out of date.
 
 ## What it is
 A collection of mathematics manuscripts written by an unreleased internal OpenAI model, which was posed about 4,000 open research problems; the outputs judged significant were kept. Every manuscript names "OpenAI" as its author. Some results have Lean formalizations (about 42% of top-line results, says the README). The repository calls the manuscripts "raw research data, rather than polished academic papers".

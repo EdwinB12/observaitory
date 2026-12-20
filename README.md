@@ -3,11 +3,11 @@
 Observing AI-assisted science.
 
 observAItory aggregates historical statistics from AI-assisted research platforms
-(Hexagon, Left to Solve, Skydex, openai/math, and individual GitHub collections),
+(Hexagon, Left to Solve, Skydex, and individual GitHub collections),
 crossmatches results that refer to the same problem, and offers a search engine
 over all of them. It is a static site hosted on GitHub Pages, rebuilt by GitHub Actions.
 
-Status: early. Ten sources are tracked (see [`sources.yaml`](sources.yaml)) and fetched every day
+Status: early. Nine sources are tracked (see [`sources.yaml`](sources.yaml)) and fetched every day
 into `data/`, starting on 19 December 2026. The site is not deployed yet.
 
 ## Development

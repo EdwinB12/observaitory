@@ -148,7 +148,7 @@ def test_source_page(tmp_path: Path) -> None:
     assert page["subfields"] == [{"name": "Stars", "count": 4}]
     # "today" has no category; "gone" was withdrawn, so it is not counted.
     assert page["withoutCategory"] == 0
-    assert [(r["title"], r["followUps"]) for r in page["latest"]] == [("b", 0), ("a", 2)]
+    assert sorted((r["title"], r["followUps"]) for r in page["sample"]) == [("a", 2), ("b", 0)]
 
 
 def test_contributors_on_takes_the_last_count_up_to_the_day() -> None:

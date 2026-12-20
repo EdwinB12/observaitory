@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early.** Eight sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. There is no crossmatching yet. The site has its front page and the source pages, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
+Status: **early.** Ten sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. Works and problems are matched across sources (`spec.md` §6). The site has its front page, the source pages, the search, the observations and the Method page, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -81,7 +81,7 @@ cd site && npm run build                  # static build → site/dist
 - **Adapter contract.** Each adapter in `pipeline/sources/` exposes `fetch(source, known, client, now) -> Listing` and `to_records(source, raw) -> Iterator[Record]`. `known` maps the records we already have to their fingerprints; a `Listing` holds everything now at the source, plus the raw content of what is new or changed. Adapters do no crossmatching and no aggregation.
 - **Every record carries provenance:** `source`, `source_id`, `url`, `fetched_at`, plus `published_at` from the source when available (this is what lets us backfill history). `published_at` is when it appeared publicly at the source; all dates and days are UTC.
 - **Canonical keys** are lowercase `namespace:id`: `oeis:A393858`, `erdos:548`, `doi:10.…`, `arxiv:2611.11645`, `fc:<formal-conjectures id>`, `hex:<id>`, `skydex:<id>`. Crossmatch by exact identifier first; fuzzy matching only proposes matches, with a recorded score and rule. Manual decisions go in `overrides.yaml`.
-- **Counting** follows `spec.md` §5.1: one finding is one result, a batch counts once, null results count. Follow-ups and withdrawn results are recorded but not in the total.
+- **Counting** follows `spec.md` §5.1: one finding is one result, a batch counts once, null results count. Follow-ups count in the total and are also shown apart. Withdrawn results are recorded but not in the total.
 - **Local test runs** with real data write to a folder that git ignores, never to `data/`.
 - **Prefer structured access**, in this order: official API or dump → GitHub API (issues, PRs, commits, files) → HTML scraping. Scraping needs a comment justifying it.
 - **Be a polite client:** respect robots.txt and terms of service, rate-limit, cache responses, and use the generic User-Agent `observaitory-bot (+https://github.com/Romain-Thomas-Shef/observaitory)`. Never put personal contact details in requests. Use `GITHUB_TOKEN` from the environment; never hard-code tokens.

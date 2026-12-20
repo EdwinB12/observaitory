@@ -22,7 +22,7 @@ An open catalogue of open mathematics problems, most stated in Lean 4, that AI a
 | GitHub accounts credited | 1,793 |
 
 - One accepted proof is one result (decided 2026-12-19), whether it proves or disproves a statement. A problem with several proofs or variants counts each.
-- A step proves one hypothesis of a reduction (its `step` is true). Steps are recorded as follow-ups of the problem they belong to and are not counted. Their id is the problem's id followed by the parts of the reduction (e.g. `Erdos99.erdos_99.R3.H3.R1.H2.R2.H1` belongs to `Erdos99.erdos_99`). The 29,399 steps belong to 6,334 problems; 7,755 steps belong to a problem whose own proof is listed, the others to problems still open.
+- A step proves one hypothesis of a reduction (its `step` is true). Steps are recorded as follow-ups of the problem they belong to. They count in the total and are also shown apart (spec.md §5.1). Their id is the problem's id followed by the parts of the reduction (e.g. `Erdos99.erdos_99.R3.H3.R1.H2.R2.H1` belongs to `Erdos99.erdos_99`). The 29,399 steps belong to 6,334 problems; 7,755 steps belong to a problem whose own proof is listed, the others to problems still open.
 - Each proof also has an `outcome` given by the site's review: `pending` 21,871, `known` 9,132, `misstated` 4,807, `open` 3,921, `warmup` 82, and `step` for steps. These are verdicts, so they are neither stored nor used; every proof counts.
 - A proof that leaves the list is recorded as removed, on the day we notice, and is no longer counted.
 
@@ -39,9 +39,11 @@ Identifier (`problem_id`), title, link to the problem's page (`https://lefttosol
 
 Areas are where the problem comes from, read from the start of its id: MathOverflow 22,129 proofs, OEIS 12,686, arXiv papers 2,543, Erdős problems 1,408, Mathematics Stack Exchange 196, and Other 851 (steps not included).
 
+The agent and the model each proof declares are stored too, as known names only (spec.md §7.1).
+
 We also store the number of credited GitHub accounts at the end of each day, worked out again from each day's list. Accounts are only read to count them and are never stored.
 
-Not stored: the GitHub accounts, agents and co-contributors credited; the models declared (Q10); points; the review `outcome`.
+Not stored: the GitHub accounts and co-contributors credited; points; the review `outcome`.
 
 ## Crossmatching
 Problem ids name their source: `oeis-a068780`, `Erdos559…`, `mo-38179`, `arxiv…`. They give exact keys for OEIS sequences and Erdős problems, the identifiers Hexagon and Palomar also use.

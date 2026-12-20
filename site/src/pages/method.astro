@@ -114,7 +114,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>Declared AI</h2>
       <p>
         Some sources say which AI was used: Left to Solve, aiXiv and Hexagon ask for it, Skydex and ProofXiv mention it in their
-        credits, and every openai/math manuscript is by one OpenAI model. We record what they declare and never guess.
+        credits, Askully's posts can say how the work was made, and every openai/math manuscript is by one OpenAI model. We record what they declare and never guess.
       </p>
       <ul>
         <li>
@@ -153,8 +153,9 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
           record, and the category of such an item may be unknown.
         </li>
         <li>
-          <strong>Results are not yet matched across sources.</strong> The same problem solved on two platforms counts on each,
-          and aiXiv also lists papers first posted on other tracked sources. Matching them is planned.
+          <strong>The same work can count on several sources.</strong> For example, aiXiv also lists papers first posted on
+          other tracked sources, and they count on each. We match copies of a work, and results on the same problem, by
+          identifier, by title and by hand, but some matches are missed.
         </li>
         <li>
           <strong>Only what sources post is seen.</strong> AI-assisted work that appears elsewhere, such as in journals or on

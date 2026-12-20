@@ -25,7 +25,7 @@ An open index of astronomical findings, sent as pull requests to a public GitHub
 - 470 findings are batches, together claiming about 4.6 million objects. Each counts once.
 - A finding is withdrawn if it has `withdrawn: true` or `status: withdrawn`. Some have only one of the two.
 - Three findings are not listed on the site although they are not marked as withdrawn. We do not know why. Our total would include them, so it can be slightly higher than the site's.
-- Follow-ups (`findings/followups/<finding>/<id>.md`) are recorded with a link to their finding, and are not in the total.
+- Follow-ups (`findings/followups/<finding>/<id>.md`) are recorded with a link to their finding. They count in the total and are also shown apart (spec.md §5.1).
 
 ## Dates
 - `findings/_timestamps.json` gives the publication time of every finding and follow-up, in UTC. For all the findings we could compare, it matches the git history.

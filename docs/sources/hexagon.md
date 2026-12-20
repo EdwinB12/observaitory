@@ -43,9 +43,11 @@ Identifier, title, link, first publication date, area, whether and when it was w
 
 The version number and licence are read to notice a change, but not stored.
 
+The AI tools a work declares (`tools`) are stored too, as known names only (spec.md §7.1).
+
 We also store the number of submitting accounts at the end of each day, worked out again from each day's listing. Account ids are only read to count them and are never stored.
 
-Not stored: abstracts; authors' names, ORCID iDs and account ids; the labels `humanUnderstanding` and `authorshipMode`; the declared AI tools (`tools`, Q10).
+Not stored: abstracts; authors' names, ORCID iDs and account ids; the labels `humanUnderstanding` and `authorshipMode`.
 
 ## Crossmatching
 - 130 works mention Erdős in their title or tags, and 23 cite an OEIS A-number (`A\d{6}`).

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { behindText, contributionsText } from "./overview.ts";
+import { behindText, contributionsText, SERIES_COLOURS, sourceColors, type Overview } from "./overview.ts";
 
 const snapshot = "2026-12-17";
 const behind = (...sources: string[]) => ({ snapshot, behind: { sources, lastRead: "2026-12-18" } });
@@ -23,4 +24,17 @@ test("counts follow-ups as contributions", () => {
 
 test("says nothing when every platform is up to date", () => {
   assert.equal(behindText({ snapshot }), null);
+});
+
+test("gives each platform a colour of its own, and every colour exists", () => {
+  const sources = Array.from({ length: SERIES_COLOURS }, (_, i) => ({ name: `Platform ${i}` }));
+  const colours = [...sourceColors({ sources } as Overview).values()];
+  assert.equal(new Set(colours).size, SERIES_COLOURS);
+  const tokens = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
+  const hex = (name: string): string => {
+    const value = tokens.match(new RegExp(`  --${name}: (.+);`))![1];
+    const ref = value.match(/^var\(--(.+)\)$/);
+    return ref ? hex(ref[1]) : value;
+  };
+  assert.equal(new Set(colours.map((c) => hex(c.slice(6, -1)))).size, SERIES_COLOURS);
 });

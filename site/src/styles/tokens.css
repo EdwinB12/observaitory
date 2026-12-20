@@ -15,6 +15,8 @@
   --lavender: #a99be0;
   --rose: #d48fb4;
   --sky: #86a9e8;
+  --lemon: #ece07a;
+  --violet: #9a6be0;
   --rule: #a9b4c933;
 
   /* Highlighted chart series */
@@ -26,6 +28,8 @@
   --s6: var(--lavender);
   --s7: var(--rose);
   --s8: var(--sky);
+  --s9: var(--lemon);
+  --s10: var(--violet);
 
   --f-head: "Quattrocento", Georgia, serif;
   --f-body: "Newsreader", Georgia, serif;

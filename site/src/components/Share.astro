@@ -1,0 +1,73 @@
+---
+/** A small menu to share the page. Plain links only: no script or tracker from any network. */
+interface Props {
+  /** The text of the post; the page's address is added to it. */
+  text: string;
+}
+const { text } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const [t, u, both] = [text, url, `${text}\n${url}`].map(encodeURIComponent);
+const links = [
+  ["X", `https://x.com/intent/post?text=${t}&url=${u}`],
+  ["Bluesky", `https://bsky.app/intent/compose?text=${both}`],
+  // Mastodon's own page, which asks for the reader's server.
+  ["Mastodon", `https://share.joinmastodon.org/#text=${both}`],
+  ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+];
+---
+
+<details class="share">
+  <summary aria-label="Share this page" title="Share this page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3" /></svg>
+  </summary>
+  <ul>
+    {links.map(([name, href]) => <li><a href={href} target="_blank" rel="noopener">{name}</a></li>)}
+    <li><button type="button" data-url={url}>Copy link</button></li>
+  </ul>
+</details>
+
+<script>
+  /** Copies the text; some browsers refuse the clipboard API, so the older command is tried next. */
+  async function copied(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const put = (e: ClipboardEvent) => { e.preventDefault(); e.clipboardData?.setData("text/plain", text); };
+      document.addEventListener("copy", put, { once: true });
+      const done = document.execCommand("copy");
+      document.removeEventListener("copy", put);
+      return done;
+    }
+  }
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>("details.share")) {
+    const list = menu.querySelector("ul")!;
+    const copy = menu.querySelector("button")!;
+    menu.addEventListener("toggle", () => {
+      copy.textContent = "Copy link";
+      // Near the right edge of a narrow screen, the menu opens to the left.
+      list.classList.remove("left");
+      if (menu.open) list.classList.toggle("left", list.getBoundingClientRect().right > document.documentElement.clientWidth - 8);
+    });
+    copy.addEventListener("click", async () => {
+      copy.textContent = (await copied(copy.dataset.url!)) ? "Copied" : "Could not copy";
+    });
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+    menu.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); }
+    });
+  }
+</script>
+
+<style>
+  .share { position: relative; flex: none; font-family: var(--f-ui); font-size: 1rem; }
+  summary { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, .share[open] summary { color: var(--gold); }
+  svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  ul { position: absolute; z-index: 3; left: 0; top: 100%; min-width: 9rem; margin: 0; padding: 6px 0; list-style: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); }
+  ul.left { left: auto; right: 0; }
+  a, button { display: block; width: 100%; padding: 5px 14px; border: 0; background: none; color: var(--ink); font: inherit; line-height: 1.65; text-align: left; text-decoration: none; cursor: pointer; }
+  a:hover, button:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+  li:last-child { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
+</style>

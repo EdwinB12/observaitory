@@ -1,6 +1,7 @@
 ---
 import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
 import SourceTabs from "../../components/SourceTabs.astro";
 import Page from "../../layouts/Page.astro";
 import "katex/dist/katex.min.css";
@@ -83,6 +84,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
       <a class="visit" href={page.homepage} aria-label={`Visit ${page.name}`} title={`Visit ${page.name}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
       </a>
+      <Share text={`${page.name}: ${sourceDescription(page)}`} />
     </div>
     {page.about && <p class="lede">{page.about}</p>}
   </div>
@@ -242,8 +244,8 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   .across p + p { margin-top: 12px; }
   .head { padding-block: clamp(2rem, 5vh, 3rem) 2rem; }
   .meta { margin-bottom: 14px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
-  .name { display: flex; align-items: center; gap: 8px; }
-  .visit { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--muted); }
+  .name { display: flex; align-items: center; }
+  .visit { display: grid; margin-left: 8px; place-items: center; width: 44px; height: 44px; flex: none; color: var(--muted); }
   .visit:hover { color: var(--gold); }
   .visit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }

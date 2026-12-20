@@ -2,6 +2,7 @@
 import "katex/dist/katex.min.css";
 import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
 import { dataKind, loadOverview } from "../../lib/data";
 import { loadBoard } from "../../lib/erdos";
@@ -32,7 +33,10 @@ const data = {
 
   <div class="read head">
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
-    <h1>The Erdős board</h1>
+    <div class="name">
+      <h1>The Erdős board</h1>
+      <Share text="The Erdős board, on observAItory" />
+    </div>
     <p class="lede">
       Every Erdős problem, by its number on <a href="https://www.erdosproblems.com/">erdosproblems.com</a>, shaded by how many of
       the platforms we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its works
@@ -277,6 +281,7 @@ const data = {
 
 <style>
   .head { padding-top: 2.5rem; }
+  .name { display: flex; align-items: center; gap: 8px; }
   .head .eyebrow a { color: inherit; text-decoration: none; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
   .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }

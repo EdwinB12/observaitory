@@ -106,10 +106,11 @@ class Reader:
         for text in declared(parts):
             if _says_nothing(self.catalogue, text):
                 continue
-            if self.catalogue.not_named and self.catalogue.not_named.match(text):
+            spans = _spans(self.catalogue, text, free=False)
+            # "GPT-6 (snapshot not recorded)" still names GPT-6.
+            if not spans and self.catalogue.not_named and self.catalogue.not_named.match(text):
                 unnamed = True
                 continue
-            spans = _spans(self.catalogue, text, free=False)
             if not spans and self.catalogue.not_ai and self.catalogue.not_ai.match(text):
                 continue
             if not spans:

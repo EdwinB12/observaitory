@@ -137,7 +137,7 @@ export function overviewCard(data: Overview, largest: Overview["sources"], colou
   const n = data.sources.length;
   return frame(
     `${n} PLATFORM${n === 1 ? "" : "S"} TRACKED`,
-    `DATA UP TO ${shortDate(data.dates.at(-1)!)} · COUNTS DIFFER BY PLATFORM`,
+    `DATA UP TO ${shortDate(data.dates.at(-1)!)}`,
     body,
   );
 }
@@ -166,7 +166,7 @@ export function sourcesCard(pages: SourcePage[], colours: Map<string, string>): 
   <text x="${PAD}" y="232" font-family="${HEAD}" font-size="64" letter-spacing="-2" fill="${tokens.text}">Platforms</text>
   ${rows}`;
   const latest = pages.map((p) => p.snapshot).sort().at(-1)!;
-  return frame(`${pages.length} PLATFORMS TRACKED`, `DATA UP TO ${shortDate(latest)} · COUNTS DIFFER BY PLATFORM`, body);
+  return frame(`${pages.length} PLATFORMS TRACKED`, `DATA UP TO ${shortDate(latest)}`, body);
 }
 
 /** A site colour as SVG attributes. The renderer does not know `color-mix`, so it is worked out here. */

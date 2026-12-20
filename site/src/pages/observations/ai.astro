@@ -3,6 +3,7 @@ import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
+import { embed } from "../../lib/embed";
 import { loadAiWeeks } from "../../lib/aiweeks";
 import { dataKind } from "../../lib/data";
 import { formatCount, formatDate } from "../../lib/overview";
@@ -83,7 +84,7 @@ const facts = data.weeks.length
   </div>
 
   <div id="tip" role="tooltip"></div>
-  <script type="application/json" id="ai-data" set:html={JSON.stringify(data)} />
+  <script type="application/json" id="ai-data" set:html={embed(data)} />
 </Page>
 
 <script>

@@ -3,6 +3,7 @@ import Figure from "../components/Figure.astro";
 import Notice from "../components/Notice.astro";
 import Share from "../components/Share.astro";
 import Page from "../layouts/Page.astro";
+import { embed } from "../lib/embed";
 import { dataKind, loadOverview } from "../lib/data";
 import {
   HIGHLIGHTED,
@@ -109,7 +110,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </div>
   </section>
 
-  <script is:inline type="application/json" id="overview-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
+  <script is:inline type="application/json" id="overview-data" set:html={embed(data)} />
 </Page>
 
 <script>

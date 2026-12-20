@@ -3,6 +3,7 @@ import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
+import { embed } from "../../lib/embed";
 import { dataKind } from "../../lib/data";
 import { loadStrip } from "../../lib/oeis";
 import { formatCount, formatDate } from "../../lib/overview";
@@ -68,7 +69,7 @@ const data = { ...strip, example: dataKind === "example" };
 
   <section class="read works" id="works" hidden aria-live="polite"></section>
   <div id="tip" role="tooltip"></div>
-  <script type="application/json" id="strip-data" set:html={JSON.stringify(data)} />
+  <script type="application/json" id="strip-data" set:html={embed(data)} />
 </Page>
 
 <script>

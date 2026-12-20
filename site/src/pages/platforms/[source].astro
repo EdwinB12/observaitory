@@ -5,6 +5,7 @@ import Share from "../../components/Share.astro";
 import SourceTabs from "../../components/SourceTabs.astro";
 import Page from "../../layouts/Page.astro";
 import "katex/dist/katex.min.css";
+import { embed } from "../../lib/embed";
 import { dataKind, loadSourcePages } from "../../lib/data";
 import { dailyText } from "../../lib/descriptions";
 import { sourceDescription } from "../../lib/previews";
@@ -231,7 +232,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     </div>
   </section>
 
-  <script is:inline type="application/json" id="source-data" set:html={JSON.stringify(page).replaceAll("<", "\\u003c")} />
+  <script is:inline type="application/json" id="source-data" set:html={embed(page)} />
 </Page>
 
 <script>

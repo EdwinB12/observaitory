@@ -76,10 +76,25 @@ const facts = data.weeks.length
         <p id="none" class="none" aria-live="polite" hidden></p>
         <div class="legend" id="legend"></div>
       </Fragment>
-      <span id="caption"></span> Models are as the platforms declare them, never checked; tools are not counted. Data up to
-      {" "}{formatDate(data.until)}.
+      <span id="caption"></span> Data up to {formatDate(data.until)}.
     </Figure>
     <ol id="events" hidden></ol>
+  </div>
+
+  <div class="read notes">
+    <h2>What these numbers are</h2>
+    <p>
+      Models are as the platforms declare them; tools, such as Claude Code, are not counted. Each line is a share of
+      all the model names given that week, so the lines add up to 100%. A contribution naming several models counts once for each.
+    </p>
+    <p>
+      With all platforms together, every name counts the same, so platforms with more contributions weigh more, and a work posted on
+      two platforms counts on both. Choose a platform to see it alone.
+    </p>
+    <p>
+      Weeks start on Monday, in UTC. A week with fewer than {data.min} contributions naming a model has no share, and the last week may not be
+      over yet. By model, the chart shows the eight most named; "Version not stated" is for names such as "Claude" alone.
+    </p>
   </div>
 
   <div id="tip" role="tooltip"></div>
@@ -244,10 +259,7 @@ const facts = data.weeks.length
       }),
     );
     $("caption").innerHTML =
-      `${esc(label)}, by week (from Monday, UTC). Each line is a share of all the AI model names given that week, so the lines add up to 100%. A contribution naming several models counts once for each; weeks with fewer than ${data.min} contributions naming a model have no share.` +
-      (source === "all" ? " Every name counts the same, so platforms with more contributions weigh more, and a work posted on two platforms counts on both." : "") +
-      (by === "model" ? " The eight models most named; “Version not stated” is for names such as “Claude” alone." : "") +
-      " The shaded curve is the running total of contributions naming a model, on the right axis." +
+      `${esc(label)}: the share of each ${by} among the AI models named each week. Shaded: the running total of contributions naming a model.` +
       (events ? (shown.length ? (titles ? " Dashed lines: AI news." : " Dashed lines: AI news, numbered as in the list below.") : " No AI news falls within these weeks.") : "");
   }
 
@@ -356,4 +368,6 @@ const facts = data.weeks.length
   }
   #tip { position: fixed; z-index: 2; display: none; max-width: 19rem; padding: 8px 10px; pointer-events: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--f-ui); font-size: 0.88rem; line-height: 1.4; }
   #tip :global(small) { display: block; color: var(--muted); }
+  .notes { margin-top: 2.6rem; }
+  .notes p { margin: 0.7rem 0 0; }
 </style>

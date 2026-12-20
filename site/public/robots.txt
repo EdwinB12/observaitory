@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://observaitory.org/sitemap.xml

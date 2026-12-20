@@ -5,13 +5,15 @@
  */
 
 import { fold } from "./fold.ts";
+import { followUpWord } from "./overview.ts";
 
 export interface Meta {
   count: number;
   until: string;
   chunk: number;
   keyFiles: number;
-  sources: { key: string; name: string }[];
+  /** `steps`: its follow-ups are the steps of a proof. */
+  sources: { key: string; name: string; steps?: boolean }[];
   fields: { key: string; name: string }[];
   namespaces: string[];
   split: Record<string, string[]>;
@@ -288,6 +290,11 @@ export class SearchIndex {
 
   isFollowUp(id: number): boolean {
     return this.facets.kind[id] === "f";
+  }
+
+  /** "step" or "follow-up", as this record's platform has them. */
+  followUpWord(id: number): string {
+    return followUpWord(this.meta.sources[DIGITS.indexOf(this.facets.source[id])].steps);
   }
 
   sourceName(id: number): string {

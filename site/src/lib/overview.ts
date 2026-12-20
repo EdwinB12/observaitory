@@ -45,6 +45,8 @@ export interface SourcePage {
   /** Results withdrawn or removed so far. They are not in the total. */
   withdrawn: number;
   followUps: number;
+  /** Its follow-ups are the steps of a proof, and called so (`followUpWord`). */
+  steps?: boolean;
   contributors: { date: string; count: number }[];
   subfields: { name: string; count: number }[];
   /** Contributions with no category, even from what they follow up: a bar of their own. */

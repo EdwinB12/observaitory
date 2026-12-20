@@ -14,7 +14,7 @@ const blocks = Math.floor(strip.last / strip.block) + 1;
 const A = (n: number) => `A${String(n).padStart(6, "0")}`;
 const facts = [
   [strip.sequences, "sequences with AI-assisted work"],
-  [strip.several, "on two or more platforms, follow-ups included"],
+  [strip.several, "on two or more platforms, steps included"],
   [strip.blocks.length, `of ${formatCount(blocks)} blocks reached`],
 ] as const;
 const data = { ...strip, example: dataKind === "example" };
@@ -61,8 +61,8 @@ const data = { ...strip, example: dataKind === "example" };
       </Fragment>
       OEIS sequences A000000 to {A(blocks * strip.block - 1)}, in blocks of 1,000, a row being 25,000 sequences (10,000 on
       narrow screens); empty blocks have no sequence with work on the platforms we follow. A sequence counts when a contribution
-      names it, in its identifiers or its title; follow-ups are included. Each platform's own page
-      leaves follow-ups out of its shared problems, so its numbers can differ. The figure shows where work was posted, not what it
+      names it, in its identifiers or its title; the steps of a proof are included. Each platform's own page
+      leaves them out of its shared problems, so its numbers can differ. The figure shows where work was posted, not what it
       found. Data up to {formatDate(strip.until)}.
     </Figure>
   </div>

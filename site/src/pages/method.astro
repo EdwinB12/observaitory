@@ -52,8 +52,9 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         <li>One finding, paper or solved problem is <strong>one contribution</strong>. A batch counts once, whatever its size.</li>
         <li>Null results count, and so does everything else posted on a platform, whether or not it mentions AI.</li>
         <li>
-          <strong>Follow-ups</strong> (audits, corrections, replies, steps towards a result) count too. Each platform's page also
-          shows how many of its contributions are follow-ups. Until 19 December 2026 they were left out of the total.
+          <strong>Follow-ups</strong> (audits, corrections, replies) count too, and so do the <strong>steps</strong> of a proof,
+          which Left to Solve posts one by one before it. Each platform's page also shows how many of its contributions they are.
+          Until 19 December 2026 they were left out of the total.
         </li>
         <li>
           A contribution that is <strong>withdrawn</strong> is no longer counted in the total. The number of withdrawals is
@@ -64,7 +65,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
           names.
         </li>
         <li>
-          <strong>Categories</strong> are the platform's own. A follow-up without one takes the category of what it follows up.
+          <strong>Categories</strong> are the platform's own. A follow-up or a step without one takes the category of the contribution it belongs to.
         </li>
         <li>No verification or status labels are shown, neither the platforms' nor ours.</li>
       </ul>

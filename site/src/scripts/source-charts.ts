@@ -1,6 +1,6 @@
 /** Draws the figures of a source's page from the JSON embedded in it. */
 import * as Plot from "@observablehq/plot";
-import { formatCount, formatDate, plural, threeDayAverage, type SourcePage } from "../lib/overview";
+import { followUpWord, formatCount, formatDate, plural, threeDayAverage, type SourcePage } from "../lib/overview";
 import { EVENT_ROW, eventMarks, placeEvents, TITLES_MIN_WIDTH } from "./events";
 
 const page: SourcePage = JSON.parse(document.getElementById("source-data")!.textContent!);
@@ -37,10 +37,11 @@ const panels: Panel[] = [
   },
 ];
 if (page.followUps > 0) {
+  const word = followUpWord(page.steps);
   panels.push({
-    label: "Of which follow-ups",
-    one: "follow-up",
-    many: "follow-ups",
+    label: `Of which ${word}s`,
+    one: word,
+    many: `${word}s`,
     values: page.newFollowUps,
     color: "var(--teal)",
     height: 160,

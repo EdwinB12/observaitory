@@ -11,6 +11,10 @@ test("the daily figure gives its busiest day", () => {
   );
 });
 
+test("the daily figure can speak of steps", () => {
+  assert.match(dailyText(days, [2, 3, 1], true, "step"), /^New contributions, and the steps among them, each day/);
+});
+
 test("days that tie are not given as the busiest one", () => {
   assert.match(dailyText(days, [2, 2, 1], false), /^New contributions each day.* At most 2 in a day\.$/);
   assert.match(dailyText(days, [0, 0, 0], false), /3 December 2026\.$/);

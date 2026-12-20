@@ -196,6 +196,8 @@ def source_page(
         # Withdrawn by their authors or removed from the source.
         "withdrawn": sum(day <= end for day in published) - len(results) - len(follow_ups),
         "followUps": len(follow_ups),
+        # Whether they are the steps of a proof, and called so.
+        "steps": source.steps,
         "contributors": [
             {"date": day.isoformat(), "count": contributors[day]}
             for day in sorted(contributors)

@@ -5,8 +5,8 @@ const list = (items: string[]): string => new Intl.ListFormat("en-GB", { type: "
 
 /** The daily figure of a platform's page: what it shows, then its busiest day. No total: the bars
  * keep contributions withdrawn since, which the page's own total leaves out. */
-export function dailyText(dates: string[], counts: number[], followUps: boolean): string {
-  const what = `New contributions${followUps ? ", and the follow-ups among them," : ""} each day, with a 3-day average, from ${formatDate(dates[0])} to ${formatDate(dates.at(-1)!)}.`;
+export function dailyText(dates: string[], counts: number[], followUps: boolean, word = "follow-up"): string {
+  const what = `New contributions${followUps ? `, and the ${word}s among them,` : ""} each day, with a 3-day average, from ${formatDate(dates[0])} to ${formatDate(dates.at(-1)!)}.`;
   const most = Math.max(...counts);
   if (most <= 0) return what;
   const busiest = counts.filter((c) => c === most).length === 1 ? `Busiest day: ${formatDate(dates[counts.indexOf(most)])}, with ${formatCount(most)}.` : `At most ${formatCount(most)} in a day.`;

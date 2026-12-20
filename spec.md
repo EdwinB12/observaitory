@@ -386,9 +386,9 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 
 Rules:
 - Every change reaches `main` through a PR, including data. `main` is protected.
-- Data PRs (`data/<date>`) auto-merge once `ci.yml` passes, unless a source's record count dropped by more than 10%; then the PR stays open for manual review. All other PRs are merged by the maintainer.
-- A failing source does not block the others; the PR body lists per-source status and record-count changes, and flags drops over 10% for review. The count compared is the number of findings in the total (§5.1), before and after the run.
-- While a data PR is still open, the next run does nothing, so held data is reviewed before more is added on top of it.
+- Data PRs (`data/<date>`) auto-merge once `ci.yml` passes, unless a source failed or its record count dropped by more than 10%; then the PR stays open for manual review (failures decided 2026-12-20). All other PRs are merged by the maintainer.
+- A failing source does not stop the others from being fetched, but it holds the PR for the maintainer. The PR body starts with why it is held and with the warnings of the run (an unknown status, pull requests that could not be read), then lists per-source status and record-count changes. Warnings alone do not hold it. If every source failed, there is nothing to open a PR with, so the run itself fails. The count compared is the number of findings in the total (§5.1), before and after the run.
+- While a data PR is still open, the next run does nothing, so held data is reviewed before more is added on top of it. Once it is merged or closed, the next run catches up on what was missed, the failed source included.
 - A pull request opened with `GITHUB_TOKEN` does not start other workflows, so `update.yml` starts `ci.yml` on the data branch itself. The `CI` check then belongs to the branch's last commit, as for any other PR.
 - GitHub may still start a `pull_request` run for a PR the bot opened, and hold it until the maintainer approves it; a held run keeps the PR blocked. So `ci.yml` does not start on pull requests that change only files `update.yml` writes (`data/snapshots/`, `data/contributors/`, `data/registry/`, `data/runs.json`). A PR that changes anything else, `data/overrides.yaml` included, still gets its own run.
 - The first run takes every source's full list, so it is the first official snapshot.
@@ -420,7 +420,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | # | Decision |
 |---|---|
 | Q2 | **Left to Solve: look for a data dump or a site API first.** Backfilling through ~300k GitHub issues (5,000 requests/hour) is the fallback only. Answered (Q2a): the site lists every accepted proof in one file, `/api/solved`. |
-| Q5 | **Data PRs auto-merge** when `ci.yml` passes and no source's record count dropped by more than 10%. A larger drop leaves the PR open for manual review. |
+| Q5 | **Data PRs auto-merge** when `ci.yml` passes, no source failed and none's record count dropped by more than 10%. Otherwise the PR stays open for manual review. |
 | Q6 | **Custom domain: `observaitory.org`**, served by GitHub Pages (`CNAME` file in `site/public/`, DNS pointing to GitHub Pages, HTTPS enforced). |
 | Deployment | **The site is not deployed for now.** We build and preview it locally. `deploy.yml` and the custom domain wait until the maintainer decides to go live. |
 | Counting | **One finding is one result**; null results count; **follow-ups count in the total of contributions** and are also shown apart; withdrawn results are recorded but not in the total (§5.1). Decided 2026-12-19, when the site's word became *contribution*. |

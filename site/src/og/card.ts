@@ -4,6 +4,7 @@
  */
 import { Resvg } from "@resvg/resvg-js";
 import { dataKind } from "../lib/data";
+import { companies, layout, type AiPairs } from "../lib/aipairs";
 import type { AiWeeks } from "../lib/aiweeks";
 import type { Board } from "../lib/erdos";
 import {
@@ -282,6 +283,30 @@ export function aiCard(data: AiWeeks): string {
 }
 
 /** Submitters so far on each platform, as when the page opens. */
+export function aiPairsCard(data: AiPairs): string {
+  // The network as the page opens, smaller: the pairs named at least 100 times.
+  const { colour } = companies(data);
+  const { placed, links } = layout(data, 100, FIGURE.w, FIGURE.h, false);
+  const strongest = data.links[0]?.[2] ?? 2;
+  const log = (n: number) => Math.log(Math.max(1, n)) / Math.log(Math.max(2, strongest));
+  const at = (p: { x: number; y: number }) => [(FIGURE.x + p.x).toFixed(1), (FIGURE.y + p.y).toFixed(1)];
+  let figure = "";
+  for (const [a, b, n] of [...links].sort((x, y) => x[2] - y[2])) {
+    const [x1, y1] = at(a), [x2, y2] = at(b); // prettier-ignore
+    figure += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${paint(colour(a.node.company), "stroke")} stroke-width="${(0.6 + 6 * log(n)).toFixed(1)}" stroke-opacity="${(0.2 + 0.55 * log(n)).toFixed(2)}" stroke-linecap="round"/>`;
+  }
+  for (const p of placed) {
+    const [x, y] = at(p);
+    const c = colour(p.node.company);
+    const r = p.r * 0.75;
+    figure +=
+      p.node.kind === "tool"
+        ? `<circle cx="${x}" cy="${y}" r="${(r - 1.5).toFixed(1)}" fill="${tokens.card}" ${paint(c, "stroke")} stroke-width="${Math.max(2, r / 5).toFixed(1)}"/>`
+        : `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" ${paint(c)}/>`;
+  }
+  return observationCard(["AIs named", "together"], data.several, ["contributions", "name two AIs or more"], data.until, figure);
+}
+
 export function submittersCard(platforms: Platform[], until: string): string {
   const first = platforms.map((p) => p.start).sort()[0] ?? addDays(until, -1);
   const days = Math.max(1, daysBetween(first, until));

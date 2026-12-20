@@ -5,6 +5,10 @@ export const OBSERVATIONS: { label: string; href: string }[] = [
     href: "/observations/ai/",
   },
   {
+    label: "AIs named together",
+    href: "/observations/ai-together/",
+  },
+  {
     label: "Submitters over time",
     href: "/observations/submitters/",
   },

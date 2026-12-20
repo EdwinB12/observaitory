@@ -332,6 +332,7 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - A problem counts for a source when one of that source's active contributions has its `erdos:` key (§6.1), in its identifiers or its title; follow-ups count.
 - Three colourings: number of sources; the first source (§6.3, earliest `published_at`, ties broken by record id); the month it was first addressed. Empty squares: no work on the sources we follow.
 - Hovering, focusing or tapping a square shows each source's number of contributions, how many are follow-ups, and the first posting with its date.
+- With the keyboard the figure is one stop for Tab, and the last square visited keeps its place. Left and right go to the next coloured square, up and down to the nearest one in the next row that has any, Home and End to the first and last, and Enter lists below (decided 2026-12-20).
 - Clicking or tapping a square lists the problem's works below the figure and its caption, outside it: newest first, each with its source, date and link; follow-ups counted under their result; copies of a work folded as in search (§9); steps towards a version of the problem that has no accepted result yet grouped into one line per version, linked to the latest step. The list links to the problem on erdosproblems.com and to the search (`erdos:N`).
 - **Never shown:** whether a problem is solved or open. erdosproblems.com stopped showing problem statuses on 6 October 2026 so that its problems read as open questions rather than a scoreboard; we follow that choice, and the rule against status labels (§2).
 - **Files,** written by `python -m pipeline.search` with the search files (§9) into `site/public/data/erdos/`, never committed: `board.json` (per problem: contributions and follow-ups by source, first posting) and `works/<n>.json` (the lists, 100 problems a file, loaded when a square is chosen). With example data the board shows made-up squares, labelled.
@@ -340,7 +341,7 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 
 - A sequence counts for a source when one of its active contributions has its `oeis:` key (§6.1), in its identifiers or its title; follow-ups count.
 - Two colourings, one colour for each range so neighbouring ranges stay apart: sequences with work in the block (1–10, 11–25, 26–50, 51–100, 101–150, 151 or more), and sequences on two or more sources (1, 2–3, 4 or more).
-- Hovering, focusing or tapping a block shows its sequences and contributions, each source's number of sequences, and its most worked-on sequence.
+- Hovering, focusing or tapping a block shows its sequences and contributions, each source's number of sequences, and its most worked-on sequence. The keyboard works as on the Erdős board.
 - Choosing a block lists its sequences below the figure and its caption, most worked on first, each with its contributions by source and links to oeis.org and to the search.
 - **Files,** written with the Erdős board's into `site/public/data/oeis/`, never committed: `strip.json` (one line per block) and `blocks/<n>.json` (the lists, 10 blocks a file, loaded when a block is chosen). With example data the strip shows made-up blocks, labelled.
 

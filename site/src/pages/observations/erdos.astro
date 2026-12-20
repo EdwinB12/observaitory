@@ -61,7 +61,7 @@ const data = {
           <button type="button" data-mode="first" aria-pressed="false">First platform</button>
           <button type="button" data-mode="month" aria-pressed="false">Month first posted</button>
         </div>
-        <div class="board" id="board" role="group" aria-label="Erdős problems"></div>
+        <div class="board" id="board" role="group" aria-label="Erdős problems. Use the arrow keys to go from square to square and Enter to list its contributions."></div>
         <div class="legend" id="legend"></div>
       </Fragment>
       Erdős problems 1 to {formatCount(board.last)}, the highest number any platform has addressed; empty squares have no work on
@@ -82,6 +82,7 @@ const data = {
   import { contributionsText, formatCount, formatDate, plural } from "../../lib/overview";
   import type { Board, Problem } from "../../lib/erdos";
   import { PLATFORM_COUNTS } from "../../lib/figures";
+  import { arrowKeys, KEYS_HINT } from "../../lib/squares";
 
   type Row = [string, string, number, string, number, [number, string][], 0 | 1];
   const data: Board & { colors: string[]; example: boolean } = JSON.parse(
@@ -139,6 +140,7 @@ const data = {
 
   /** Narrow boards run downwards, 20 problems a row, so the squares stay large enough to tap. */
   const perRow = () => (board.clientWidth < 640 ? 20 : 50);
+  const drawn = arrowKeys(board, data.problems.map((p) => p[0] - 1).sort((a, b) => a - b), perRow);
   let laidOut = 0;
   function layout(): void {
     const k = perRow();
@@ -151,11 +153,14 @@ const data = {
       const p = problems.get(n);
       parts.push(
         p
-          ? `<span class="cell" data-n="${n}" tabindex="0" role="button" aria-label="${escape(summary(p))}"></span>`
+          ? `<span class="cell" data-n="${n}" data-at="${n - 1}" tabindex="-1" role="button" aria-label="${escape(summary(p))}"></span>`
           : `<span class="cell"></span>`,
       );
     }
+    const focused = board.contains(document.activeElement);
     board.innerHTML = parts.join("");
+    drawn();
+    if (focused) board.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     paint();
   }
 
@@ -175,7 +180,7 @@ const data = {
     const lines = counts.map(
       ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, "follow-up")}</small>` : ""}`,
     );
-    tip.innerHTML = `<b>Erdős problem ${n}</b><small>${plural(counts.length, "platform")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}`;
+    tip.innerHTML = `<b>Erdős problem ${n}</b><small>${plural(counts.length, "platform")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}${cell.matches(":focus-visible") ? KEYS_HINT : ""}`;
     tip.style.display = "block";
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;

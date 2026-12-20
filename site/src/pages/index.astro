@@ -27,7 +27,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 ---
 
 <Page
-  title="observAItory: observing AI-assisted science"
+  title="observAItory: observing AI-assisted research"
   description={overviewDescription(data)}
   image="/og/index.png"
 >
@@ -43,10 +43,14 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
       )}
     </p>
     <div class="titled">
-      <h1>Observing <span class="keep">AI-assisted</span> science</h1>
+      <h1>Observing <span class="line"><span class="keep">AI-assisted</span> research</span></h1>
       <Share text={`observAItory: ${overviewDescription(data)}`} />
     </div>
-    <p class="sub">A daily record of contributions to AI-assisted research platforms.</p>
+    <p class="sub">A daily record of what is posted, and where.</p>
+    <form id="find" role="search" action="/search/">
+      <input name="q" type="search" aria-label="Search the contributions" placeholder="Erdős 728, sum-free sets…" />
+      <button type="submit">Search</button>
+    </form>
   </div>
 
   <div class="plate">
@@ -76,6 +80,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   <section aria-labelledby="t-growth">
     <div class="read">
       <h2 id="t-growth">Contributions over time</h2>
+      <p class="lede">How each platform has grown, day by day{data.events.length > 0 && ", next to the main AI news"}.</p>
     </div>
     <div class="plate">
       <Figure number={1} example={dataKind === "example"}>
@@ -115,6 +120,14 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 
 <script>
   import "../scripts/charts";
+
+  // The search page reads its search from the part of the address after "#", which is never sent to a server.
+  const find = document.querySelector<HTMLFormElement>("#find")!;
+  find.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = find.querySelector("input")!.value.trim();
+    location.href = q ? `/search/#${new URLSearchParams({ q })}` : "/search/";
+  });
 </script>
 
 <style>
@@ -123,7 +136,14 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   .meta { margin-bottom: 22px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
   h1 { font-size: clamp(2.4rem, 6vw, 3.5rem); }
   .keep { white-space: nowrap; }
+  @media (min-width: 30rem) { .line { white-space: nowrap; } }
   .sub { margin-top: 18px; font-size: 1.3rem; font-style: italic; line-height: 1.45; color: var(--muted); }
+
+  #find { display: flex; gap: 8px; margin-top: 28px; }
+  #find input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--card); color: var(--text); font-family: var(--f-body); font-size: 1.1rem; }
+  #find input::placeholder { color: var(--muted); opacity: 1; }
+  #find button { padding: 6px 18px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--wash); color: var(--ink); font-family: var(--f-ui); font-size: 1.05rem; cursor: pointer; }
+  #find button:hover { border-color: var(--gold); }
 
   .ledger { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-block: 2.5rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
   .ledger div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px 0; }

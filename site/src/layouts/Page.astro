@@ -32,6 +32,25 @@ const fonts =
       try {
         if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
       } catch {}
+      // Links to other websites open in a new tab (spec.md §8.2.4), also those drawn after the page loads.
+      document.addEventListener(
+        "click",
+        (event) => {
+          const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+          if (!link) return;
+          let url;
+          try {
+            url = new URL(link.getAttribute("href"), location.href);
+          } catch {
+            return;
+          }
+          const ours = url.host === location.host || url.hostname === "observaitory.org" || url.hostname === "www.observaitory.org";
+          if (ours || !/^https?:$/.test(url.protocol)) return;
+          link.setAttribute("target", "_blank");
+          link.setAttribute("rel", "noopener");
+        },
+        true,
+      );
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />

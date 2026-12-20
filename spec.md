@@ -326,6 +326,9 @@ Visits are counted with Cloudflare Web Analytics (decided 2026-12-20): its scrip
 
 **Privacy note.** The footer of every page says, in one line, that visits are counted with Cloudflare Web Analytics, without cookies (shortened at the maintainer's request, 2026-12-20).
 
+### 8.2.4 Links to other websites
+Every link to another website opens in a new tab, so the reader keeps their place here (decided 2026-12-20): links to platforms and their items, to announcements, to the repository, to share sites. Links within the site, and `mailto:` links, open as usual. One small script in the shared layout does it when a link is followed, so it also covers links drawn in the browser, such as search results and the figures' details. A link opened this way gets `rel="noopener"`, so the page it opens cannot reach back into this one.
+
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.
 - Search: a query transfers under 1 MB compressed (typically a few hundred KB), however large the data grows (§9).

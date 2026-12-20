@@ -298,10 +298,12 @@ def files(
         is_root = record.record_id == root.record_id
         if not (found or own or (is_root and root.record_id in row_of)):
             continue
-        # A follow-up listed with its result's objects points to its result's row, set below.
+        # A follow-up listed with its result's objects points to its result's row, set below;
+        # any other follow-up has -2, and a result -1.
         under = root.record_id if found and not is_root else None
+        alone = -2 if record.kind == "follow_up" else -1
         rows.append([record.title, record.url, keys.index(record.source),
-                     _published(record).isoformat(), under])  # fmt: skip
+                     _published(record).isoformat(), under or alone])  # fmt: skip
         row = len(rows) - 1
         if is_root:
             row_of[root.record_id] = row
@@ -311,7 +313,8 @@ def files(
             categories.append(category)
 
     for row in rows:
-        row[4] = row_of.get(row[4], -1) if row[4] is not None else -1
+        if isinstance(row[4], str):
+            row[4] = row_of.get(row[4], -2)
 
     used = Counter(o.catalogues.most_common(1)[0][0] for o in sky.objects if o.catalogues)
     named = [c for c, _ in used.most_common() if c not in ("Other", "None")][:CATALOGUES]

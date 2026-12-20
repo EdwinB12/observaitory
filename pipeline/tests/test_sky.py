@@ -127,11 +127,17 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert (name, ra, dec, results) == ("TIC 1", 10.0, 20.0, 2)
     # The follow-up is listed with its result's object, and does not add to its size.
     assert [titles[i] for i in rows] == ["audit", "again", "star"]
-    # Each row ends with the row of the result it follows up, or -1.
+    # Each row ends with the row of the result it follows up, or -1 for a result.
     assert [row[4] for row in sky["rows"]] == [3, -1, -1, -1]
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
     assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2], [2.0, 2.0, 2]]
+
+
+def test_a_follow_up_whose_result_is_missing_is_still_one(tmp_path: Path) -> None:
+    records = [at("skydex", "a", position=[1.0, 2.0], kind="follow_up", parent_id="skydex:gone")]
+    made = files(sources(tmp_path, SKYDEX + SOURCES), records, [], utc(20).date())
+    assert [row[4] for row in made["sky.json"]["rows"]] == [-2]
 
 
 def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> None:

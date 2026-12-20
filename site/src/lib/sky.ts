@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dataKind, loadOverview } from "./data";
 
 /** A contribution: title, link, source (index), day, and for a follow-up listed with its
- * result's objects the row of that result (otherwise -1). */
+ * result's objects the row of that result (-2 for any other follow-up, -1 for a result). */
 export type Row = [string, string, number, string, number];
 /** An object: name (or null), RA, Dec, galactic l and b in degrees, category and catalogue
  * (indices), results, and its contributions (indices into `rows`, newest first). */

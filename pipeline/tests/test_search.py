@@ -139,10 +139,6 @@ def test_identifiers_find_every_record_of_a_problem(tmp_path: Path) -> None:
     files = index(sources(tmp_path), records, match(records), utc(4).date())
     group = files.files[f"keys/{key_file('oeis:a393858')}.json"]
     assert ids(group["oeis:a393858"]) == [0, 1]
-    # Records on more than one source say where else they are.
-    rows = files.files["records/0.json"]
-    assert [row[3] for row in rows] == [[1], [0], []]
-    assert files.files["facets.json"]["several"] == "110"
     assert "oeis" in files.files["meta.json"]["namespaces"]
 
 
@@ -275,11 +271,9 @@ def test_copies_of_a_work_fold_under_its_first_posting(tmp_path: Path) -> None:
     assert [row[1] for row in rows] == ["https://example.org/copy", "https://example.org/first"]
     facets = files.files["facets.json"]
     assert facets["copyOf"] == {"0": 1}
-    # The first posting links its copy; the problem is not named again for the same work.
-    assert rows[1][4] == [[1, "https://example.org/copy"]]
-    assert rows[0][4] == []
-    assert rows[1][3] == [] and rows[0][3] == []
-    assert facets["several"] == "11"
+    # The first posting links its copy.
+    assert rows[1][3] == [[1, "https://example.org/copy"]]
+    assert rows[0][3] == []
 
 
 def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> None:

@@ -55,7 +55,7 @@ const data = { ...strip, example: dataKind === "example" };
           <button type="button" data-mode="all" aria-pressed="true">Sequences with work</button>
           <button type="button" data-mode="several" aria-pressed="false">On two or more platforms</button>
         </div>
-        <div class="strip" id="strip" role="group" aria-label="Blocks of OEIS sequences"></div>
+        <div class="strip" id="strip" role="group" aria-label="Blocks of OEIS sequences. Use the arrow keys to go from square to square and Enter to list its sequences."></div>
         <div class="legend" id="legend"></div>
       </Fragment>
       OEIS sequences A000000 to {A(blocks * strip.block - 1)}, in blocks of 1,000, a row being 25,000 sequences (10,000 on
@@ -74,6 +74,7 @@ const data = { ...strip, example: dataKind === "example" };
 <script>
   import { formatCount, plural } from "../../lib/overview";
   import { SEQUENCE_BINS, type Bin } from "../../lib/figures";
+  import { arrowKeys, KEYS_HINT } from "../../lib/squares";
   import type { Block, Strip } from "../../lib/oeis";
 
   type Row = [number, [number, number][]];
@@ -109,6 +110,7 @@ const data = { ...strip, example: dataKind === "example" };
   let chosen = -1;
 
   const perRow = () => (strip.clientWidth < 640 ? 10 : 25);
+  const drawn = arrowKeys(strip, data.blocks.map((b) => b[0]).sort((a, b) => a - b), perRow);
   let laidOut = 0;
   function layout(): void {
     const k = perRow();
@@ -121,11 +123,14 @@ const data = { ...strip, example: dataKind === "example" };
       const block = blocks.get(b);
       parts.push(
         block
-          ? `<span class="cell" data-b="${b}" tabindex="0" role="button" aria-label="${range(b)}: ${plural(block[1], "sequence")} with work, ${formatCount(block[2])} on two or more platforms"></span>`
+          ? `<span class="cell" data-b="${b}" data-at="${b}" tabindex="-1" role="button" aria-label="${range(b)}: ${plural(block[1], "sequence")} with work, ${formatCount(block[2])} on two or more platforms"></span>`
           : `<span class="cell"></span>`,
       );
     }
+    const focused = strip.contains(document.activeElement);
     strip.innerHTML = parts.join("");
+    drawn();
+    if (focused) strip.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     paint();
   }
 
@@ -145,7 +150,7 @@ const data = { ...strip, example: dataKind === "example" };
   function show(cell: HTMLElement, x: number, y: number): void {
     const [b, n, , contributions, bySource, top] = blocks.get(Number(cell.dataset.b))!;
     const lines = bySource.map(([i, c]) => `${name(i)}: ${plural(c, "sequence")}`);
-    tip.innerHTML = `<b>${range(b)}</b><small>${plural(n, "sequence")} with work · ${plural(contributions, "contribution")}</small>${lines.join("<br>")}<small>most worked on: ${A(top)}</small>`;
+    tip.innerHTML = `<b>${range(b)}</b><small>${plural(n, "sequence")} with work · ${plural(contributions, "contribution")}</small>${lines.join("<br>")}<small>most worked on: ${A(top)}</small>${cell.matches(":focus-visible") ? KEYS_HINT : ""}`;
     tip.style.display = "block";
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;

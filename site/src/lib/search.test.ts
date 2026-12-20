@@ -9,12 +9,12 @@ const files: Record<string, unknown> = {
     fields: [{ key: "m", name: "M" }], namespaces: ["oeis"], split: {}, stopWords: ["the", "of"], letters: {},
   },
   "facets.json": {
-    source: "00", field: "00", kind: "rr", several: "00", foldUnder: {}, copyOf: {},
+    source: "00", field: "00", kind: "rr", foldUnder: {}, copyOf: {},
     days: [["2026-01-02", 0], ["2026-01-01", 1]],
   },
   "words/gr.json": { graph: [0, 1] },
   "words/su.json": { sum: [1] },
-  "records/0.json": [["One", "u1", "2026-01-02", [], []], ["Two", "u2", "2026-01-01", [], []]],
+  "records/0.json": [["One", "u1", "2026-01-02", []], ["Two", "u2", "2026-01-01", []]],
 };
 let broken = new Map<string, number | "offline">();
 let asked: string[] = [];

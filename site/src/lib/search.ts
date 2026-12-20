@@ -25,7 +25,6 @@ interface Facets {
   source: string;
   field: string;
   kind: string;
-  several: string;
   foldUnder: Record<string, number>;
   copyOf: Record<string, number>;
   days: [string, number][];
@@ -34,17 +33,16 @@ interface Facets {
 }
 
 /**
- * Title, link, day published, the other sources with the same problem, and, for the first
- * posting of a work, its other postings as [source, link].
+ * Title, link, day published and, for the first posting of a work, its other postings as
+ * [source, link].
  */
-export type Row = [string, string, string, number[], [number, string][]];
+export type Row = [string, string, string, [number, string][]];
 
 export interface Filters {
   source?: string;
   field?: string;
   from?: string;
   to?: string;
-  several?: boolean;
 }
 
 export interface Hits {
@@ -248,14 +246,14 @@ export class SearchIndex {
     }
     const [lo, hi] = this.range(filters.from, filters.to);
     if (ids === null) ids = Array.from({ length: Math.max(0, hi - lo) }, (_, i) => lo + i);
-    // Copies of a work are listed once, under its first posting; dates and "on several
-    // sources" apply to that posting (spec.md §9).
+    // Copies of a work are listed once, under its first posting; dates apply to that posting
+    // (spec.md §9).
     const firsts = new Set<number>();
     let copies = 0;
     for (const id of ids) {
       if (!this.posting(id, filters)) continue;
       const first = this.facets.copyOf[id] ?? id;
-      if (first < lo || first >= hi || (filters.several && this.facets.several[first] !== "1")) continue;
+      if (first < lo || first >= hi) continue;
       if (first !== id) copies++;
       firsts.add(first);
     }

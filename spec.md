@@ -305,6 +305,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/observations/oeis/` | OEIS sequences, by block (§8.4). |
 | `/observations/sky/` | The sky of AI-assisted astronomy (§8.4). |
 | `/observations/ai/` | Which AI, over time (§8.4). |
+| `/observations/submitters/` | Submitters over time (§8.4). |
 | `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); declared AI models (§7.1); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal, by a GitHub issue or by email, and what a removal does (§11); licences. Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 
@@ -367,6 +368,15 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - On a narrow screen the chart is drawn at the width of the screen, not shrunk, so its labels stay readable (decided 2026-12-20).
 - Hovering or tapping shows a week's numbers. The last week may be incomplete; the caption gives the last day.
 - **Files,** written with the others into `site/public/data/ai/`, never committed: `weeks.json`. With example data the chart shows made-up lines, labelled.
+
+**Submitters over time** (decided 2026-12-20). A line for each source that lets us count its contributors, in its usual colour, up to the last full day. The page reads the same numbers as the source pages, so it has no file of its own.
+
+- **By date:** contributors so far at the end of each day, since the first source's first day, on a logarithmic scale, as sources differ a hundredfold; equal slopes mean equal growth rates.
+- **Weekly growth:** the new contributors of the last 7 days, as a share of the number 7 days before, over the last 90 days. A source has one only once it had 20 contributors 7 days before, as from fewer a handful of people would read as explosive growth. The chart stops at 200%: a source's first days go far beyond, so an arrow marks where a line went above it. The caption says that a falling line means slower growth, not fewer contributors.
+- **No total across sources,** and the page says why: a person on several sources counts on each, and as no names are stored (§5.1) they cannot be told apart. It also says that what counts as a contributor differs by source, and that the lines do not show who is still active. Contributions per contributor are not shown: imports, as on aiXiv, would make them misleading.
+- **Legend:** each source with its latest number in the view shown; choosing one picks out its line.
+- **Events** (§5.5) as in "Which AI, over time": off when the page opens.
+- Hovering or tapping shows a day's numbers, with the new contributors of the 7 days before, or, for the growth, the two numbers it compares.
 
 ## 9. Search
 

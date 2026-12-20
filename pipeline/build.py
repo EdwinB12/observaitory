@@ -129,7 +129,7 @@ def across_sources(
 ) -> dict[str, Any]:
     """How one source's results meet other sources: copies of works, and shared problems."""
     copies: Counter[str] = Counter()
-    problems = first = 0
+    problems = 0
     for entity in entities:
         own = [rid for rid in entity.record_ids if rid.split(":", 1)[0] == key]
         if not own:
@@ -139,11 +139,9 @@ def across_sources(
                 copies[sources[other].name] += len(own)
         else:
             problems += 1
-            first += entity.first_record_id.split(":", 1)[0] == key
     return {
         "copies": [{"source": name, "count": n} for name, n in copies.most_common()],
         "sharedProblems": problems,
-        "firstOnProblems": first,
     }
 
 

@@ -196,7 +196,6 @@ def test_across_sources_counts_copies_and_shared_problems() -> None:
     assert across_sources("aixiv", sources, entities) == {
         "copies": [{"source": "Hexagon", "count": 1}],
         "sharedProblems": 2,
-        "firstOnProblems": 1,
     }
     assert across_sources("hexagon", sources, entities)["copies"] == [
         {"source": "aiXiv", "count": 1}
@@ -204,7 +203,6 @@ def test_across_sources_counts_copies_and_shared_problems() -> None:
     assert across_sources("skydex", sources, entities) == {
         "copies": [],
         "sharedProblems": 0,
-        "firstOnProblems": 0,
     }
 
 

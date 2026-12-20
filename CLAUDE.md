@@ -102,7 +102,7 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 | `--ink` | `#a9b4c9` | headings, links, primary |
 | `--muted` | `#a8998a` | captions, metadata |
 | `--teal` | `#7fb3bf` | secondary |
-| `--gold` | `#d3a865` | accent; "first on record" |
+| `--gold` | `#d3a865` | accent |
 | `--rust` | `#d58a72` | extra chart series |
 | `--sage` | `#a3bd8a` | fifth chart series |
 | `--lavender` | `#a99be0` | sixth chart series |

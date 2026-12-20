@@ -68,7 +68,7 @@ def files(
 
     keys = [key for key in sources if any(r.source == key for r in docs)]
     counts: dict[int, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
-    first: dict[int, Record] = {}
+    earliest: dict[int, date] = {}
     lines: dict[int, dict[str, _Line]] = defaultdict(dict)
     for record in docs:
         named = problems(record)
@@ -79,8 +79,7 @@ def files(
             tally = counts[n][record.source]
             tally[0] += 1
             tally[1] += record.kind == "follow_up"
-            if n not in first or crossmatch.posted(record) < crossmatch.posted(first[n]):
-                first[n] = record
+            earliest[n] = min(_published(record), earliest.get(n, date.max))
             if root.kind == "result":
                 key = first_of.get(root.record_id, root.record_id)
                 line = lines[n].setdefault(key, _Line(by_id[key]))
@@ -98,8 +97,7 @@ def files(
         "problems": [
             [
                 n,
-                _published(first[n]).isoformat(),
-                keys.index(first[n].source),
+                earliest[n].isoformat(),
                 sorted(
                     ([keys.index(s), c, f] for s, (c, f) in counts[n].items()),
                     key=lambda x: (-x[1], x[0]),

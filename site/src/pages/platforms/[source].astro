@@ -201,7 +201,6 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {across.sharedProblems > 0 && (
           <p>
             Follow-ups aside, its contributions address {plural(across.sharedProblems, "problem")} that other tracked platforms also have a contribution on.
-            {across.firstOnProblems > 0 && ` ${page.name} was first on record for ${formatCount(across.firstOnProblems)} of them.`}
           </p>
         )}
       </div>

@@ -217,7 +217,7 @@ function squares(count: number, perRow: number, fill: (i: number) => string | nu
 }
 
 export function erdosCard(board: Board): string {
-  const on = new Map(board.problems.map((p) => [p[0], p[3].length]));
+  const on = new Map(board.problems.map((p) => [p[0], p[2].length]));
   const figure = squares(board.last, 50, (i) => {
     const n = on.get(i + 1);
     return n ? PLATFORM_COUNTS[Math.min(n, 4)] : null;

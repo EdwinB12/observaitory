@@ -78,7 +78,7 @@ const aiFigure = areasFigure + (page.subfields.length > 0 ? 1 : 0);
 const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
 ---
 
-<Page title={`${page.name}: observAItory`} description={sourceDescription(page)} image={`/og/${page.key}.png`}>
+<Page title={`${page.name}: The observAItory`} description={sourceDescription(page)} image={`/og/${page.key}.png`}>
   <Notice slot="notice" />
   <SourceTabs sources={all} current={page.key} />
 

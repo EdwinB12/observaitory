@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**observAItory** ("Observing AI-assisted research") is a static website, hosted on GitHub Pages, that:
+**The observAItory** ("Observing AI-assisted research") is a static website, hosted on GitHub Pages, that:
 
 1. records historical statistics from AI-assisted research platforms (Hexagon, Left to Solve, Skydex, JAIGP, …) and from individual GitHub/Zenodo collections;
 2. crossmatches results that address the same problem across sources;

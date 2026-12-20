@@ -83,7 +83,7 @@ function frame(topRight: string, footerLeft: string, body: string): string {
   <rect width="${W}" height="${H}" fill="${tokens.paper}"/>
   <rect x="24.5" y="24.5" width="${W - 49}" height="${H - 49}" rx="4" fill="${tokens.card}" stroke="${tokens.ink}" stroke-opacity="0.2"/>
   ${logo(PAD - 2, PAD + 1, 52)}
-  <text x="${PAD + 64}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
+  <text x="${PAD + 64}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">The observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
   ${mono(W - PAD, PAD + 36, topRight, tokens.muted, "end")}
   ${dataLabel()}
   ${body}

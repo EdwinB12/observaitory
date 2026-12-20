@@ -27,7 +27,11 @@ not_named:
   - mixed
   - see table
   - a model in a harness
-  - '.*\bnot (named|stated|given|disclosed|versioned)\b.*'
+  - '.*\bnot (fully |reliably )?(named|stated|given|disclosed|versioned|recorded|retained)\b.*'
+  - unrecorded
+  - several models
+  - 'exact historical model versions?'
+  - 'ai[-\s]assisted( \(llm\))?'
   - '.*\bversions? not (named|stated)\b.*'
   - 'no model name.*'
   - 'generative ai'
@@ -127,6 +131,7 @@ models:
     Kimi, version not stated: {match: 'kimi', generic: family}
   Alibaba:
     Qwen 3.8 Flash: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?flash'}
+    Qwen 4 Max: {match: 'qwen[-\s._]?4[-\s._]?max'}
     Qwen, version not stated: {match: 'qwen', generic: family}
   Zhipu AI:
     GLM 5.3: {match: '(zai[-\s._]?)?glm[-\s._]?5[-\s._]3'}
@@ -136,6 +141,7 @@ models:
     MiniMax, version not stated: {match: 'minimax', generic: family}
   Mistral AI:
     Mistral Large 4: {match: 'mistral[-\s._]?large[-\s._]?4'}
+    Leanstral: {match: 'leanstral([-\s._]?\d([-._]\d)?)?'}
   Cognition:
     SWE-2.1: {match: 'swe[-\s._]?2[-\s._]?1'}
   Cursor:
@@ -162,6 +168,9 @@ models:
     Muse Spark: {match: '(meta[-\s._]?)?muse[-\s._]?spark'}
   Microsoft:
     MatterGen: {match: 'matter[-\s._]?gen'}
+    MAI Code 2 Flash: {match: 'mai[-\s._]?code[-\s._]?2[-\s._]?flash'}
+  ByteDance:
+    Doubao: {match: 'doubao'}
   EvolutionaryScale:
     ESM3: {match: 'esm[-\s._]?3'}
   Arc Institute:

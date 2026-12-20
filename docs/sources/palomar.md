@@ -36,14 +36,21 @@ Most entries formalize a result published elsewhere: in a sample of 40, 33 were 
 2. Compare each entry with what we stored, using a fingerprint of the fields we keep. A new version changes it.
 3. Check the listing against the registry's total, and read again if they differ.
 
-Lean sources, proofs and full records are not downloaded.
+The full record of each new or changed entry is read once, for its whole title and for the place of the project's `formalization.yaml`. Lean sources and proofs are not downloaded.
+
+## Declared AI
+Palomar requires each project to say how it was made, under `automation` in `formalization.yaml`, with a method (`manual`, `copilot`, `agent`, `autonomous`, `other`) and, where it applies, the models and the framework. The file is in the project's GitHub repository, at the registered commit; Palomar keeps a copy of each project, used when the original is gone.
+
+In 300 entries picked at random on 2026-12-20, all 300 files could be read (2 of them from Palomar's copy). One of the 298 read from the original project was made only by hand; 248 named a model or tool we know in `models` or `framework`, and 19 more in `tool_setup`. In 37 of 300 the file is not at the usual place, which is why the full record is read.
+
+Only the names in `ai_models.yaml` are stored (spec §7.1). These files also name people, so nothing else of them is kept.
 
 ## What we store
-Identifier, title, link (`https://palomar-registry.org/entry?id=<id>`), first registration day, area (the group of the first arXiv class), whether it was removed and when, and when we fetched it. The arXiv classes and MSC codes are kept as identifiers, each named by its kind.
+The names of the AI models and tools declared, and: identifier, title, link (`https://palomar-registry.org/entry?id=<id>`), first registration day, area (the group of the first arXiv class), whether it was removed and when, and when we fetched it. The arXiv classes and MSC codes are kept as identifiers, each named by its kind.
 
 We also store the number of GitHub accounts owning registered repositories at the end of each day, worked out again from each listing. Accounts are only read to count them and are never stored.
 
-Not stored: abstracts; authors' and maintainers' names; repository names, which contain account names; the trust level (`high`, `qualified`); the review and its outcome; where the result comes from (`result_origin`); the declared use of AI (Q10).
+Not stored: abstracts; authors' and maintainers' names; repository names, which contain account names; the trust level (`high`, `qualified`); the review and its outcome; where the result comes from (`result_origin`); the rest of what a project says about its use of AI.
 
 ## Crossmatching
 In 30 full records, 20 cite a DOI, 11 an arXiv paper, 8 a formal-conjectures statement, 5 an Erdős problem and 3 OEIS. Hexagon works link to Palomar entries. These links are in the full records only (`provenance.mathematical_sources`), so reading them is left to crossmatching (M3), one record per entry.

@@ -130,3 +130,19 @@ def test_phrases_saying_an_ai_was_used_give_ai_not_named() -> None:
     assert reader.fields(["not stated"]) == []
     assert reader.fields(["unknown"]) == []
     assert reader.unknown == {}
+
+
+@pytest.mark.parametrize(
+    ("declared", "names"),
+    [
+        ("GPT-6 (snapshot not recorded)", ["GPT-6"]),
+        ("Claude Opus 5.5, exact revision not recorded", ["Claude Opus 5.5"]),
+        ("exact per-session model versions not fully recorded", [NOT_NAMED]),
+        ("leanstral-1-5", ["leanstral-1-5"]),
+        ("qwen4-max", ["qwen4-max"]),
+        ("MAI Code 2 Flash", ["MAI Code 2 Flash"]),
+        ("Doubao (豆包)", ["Doubao"]),
+    ],
+)
+def test_names_and_phrases_from_palomar(declared: str, names: list[str]) -> None:
+    assert ai_models.Reader().fields([declared]) == names

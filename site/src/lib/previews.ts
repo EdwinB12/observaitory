@@ -22,6 +22,6 @@ export const overviewDescription = (data: Overview): string =>
 
 export const sourcesDescription = (pages: SourcePage[]): string =>
   label(
-    `The ${pages.length} AI-assisted research platforms observAItory tracks, and what each counts as a contribution. ` +
+    `The ${pages.length} AI-assisted research platforms the observAItory tracks, and what each counts as a contribution. ` +
       `Data up to ${formatDate(pages.map((p) => p.snapshot).sort().at(-1)!)}.`,
   );

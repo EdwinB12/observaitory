@@ -11,7 +11,7 @@ const sources = loadSourcePages();
 const byFirstFinding = [...sources].sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.name.localeCompare(b.name));
 ---
 
-<Page title="Platforms: observAItory" description={sourcesDescription(sources)} image="/og/platforms.png">
+<Page title="Platforms: The observAItory" description={sourcesDescription(sources)} image="/og/platforms.png">
   <Notice slot="notice" />
   <SourceTabs sources={sources} />
 

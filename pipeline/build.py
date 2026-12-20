@@ -63,6 +63,13 @@ def last_full_day(runs: Iterable[datetime]) -> date:
     return min(map(_day, runs)) - timedelta(days=1)
 
 
+def behind(runs: Mapping[str, datetime]) -> list[str]:
+    """Return the sources last read the longest ago, if others were read on a later day. They
+    are what keeps `last_full_day` back (spec §7)."""
+    first, last = min(map(_day, runs.values())), max(map(_day, runs.values()))
+    return [key for key, run in runs.items() if _day(run) == first] if first < last else []
+
+
 def _published(record: Record) -> date:
     return _day(record.published_at or record.fetched_at)
 
@@ -286,6 +293,11 @@ def page_files(
     files: dict[str, Any] = {}
     if data := overview(sources, states, end, contributors, max(runs.values())):
         files["overview.json"] = {"data": kind} | data
+        if late := behind(runs):
+            files["overview.json"]["behind"] = {
+                "sources": [sources[key].name for key in late],
+                "lastRead": _day(runs[late[0]]).isoformat(),
+            }
     for key, held in states.items():
         across = across_sources(key, sources, entities)
         page = source_page(

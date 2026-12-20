@@ -5,6 +5,8 @@ export interface Overview {
   snapshot: string;
   /** When the data was last fetched, as an ISO time. Missing in the example data. */
   fetchedAt?: string;
+  /** The sources that keep the last day back, when others were read more recently. */
+  behind?: { sources: string[]; lastRead: string };
   /** One entry per daily snapshot; each source's counts follow the same order. */
   dates: string[];
   sources: {
@@ -89,6 +91,14 @@ export const formatDate = (iso: string): string =>
     year: "numeric",
     timeZone: "UTC",
   });
+
+/** Why every figure stops earlier than it should, or null when all platforms are up to date. */
+export function behindText({ behind, snapshot }: Pick<Overview, "behind" | "snapshot">): string | null {
+  if (!behind) return null;
+  const names = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(behind.sources);
+  const were = behind.sources.length === 1 ? "was" : "were";
+  return `${names} ${were} last read on ${formatDate(behind.lastRead)}, so every figure stops on ${formatDate(snapshot)}.`;
+}
 
 /** How much a source grew over the last `days` daily snapshots. */
 export const growth = (cumulative: number[], days: number): number =>

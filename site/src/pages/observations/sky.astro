@@ -102,8 +102,8 @@ const inline = example ? sky : null;
     <h2>What these figures show</h2>
     <p>
       <b>The map.</b> Each object is placed from what its platform gives: a position, a Gaia number, or a name that holds its
-      coordinates. We do not look objects up in a catalogue, so those known only by another kind of name are missing. The Solar
-      System is left out, as its objects move.
+      coordinates. We do not look objects up in a catalogue, so those known only by another kind of name are missing. Moving
+      objects, such as asteroids and comets, are left out, as they have no fixed place on the sky, and the {Math.round((100 * sky.placed) / sky.total)}% above does not count them.
     </p>
     <p>
       Large points are objects with a contribution of their own; their size does not count follow-ups. Small points come from
@@ -114,7 +114,7 @@ const inline = example ? sky : null;
       <p>
         <b>The catalogues.</b> The same star can be in many catalogues, each with its own name for it. We read the catalogue from how a
         name starts: "TIC 236934937" is in the TESS Input Catalog. {formatCount(sky.naming)} of {formatCount(sky.results)} contributions
-        name a catalogue we recognise, follow-ups and the Solar System left out.
+        name a catalogue we recognise; follow-ups are left out. Contributions on moving objects are counted here, though they are not on the map.
       </p>
     )}
   </div>

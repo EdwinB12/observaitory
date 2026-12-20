@@ -30,8 +30,8 @@ const facts = data.weeks.length
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
     <h1>Which AI, over time</h1>
     <p class="lede">
-      Week by week, the share of contributions naming an AI model that name each company's models, or each model, as the
-      sources declare them. Hover over or tap the chart for a week's numbers.
+      Week by week, how the AI models that contributions name divide between companies, or between models, as the sources
+      declare them. Hover over or tap the chart for a week's numbers.
     </p>
     <dl class="facts">
       {facts.map(([value, text]) => (
@@ -67,7 +67,7 @@ const facts = data.weeks.length
             </button>
           )}
         </div>
-        <svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Weekly share of contributions naming each company's AI models"></svg>
+        <svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Weekly share of each company among the AI models named"></svg>
         <div class="legend" id="legend"></div>
       </Fragment>
       <span id="caption"></span> Models are as the sources declare them, never checked; tools are not counted. The last week ends
@@ -121,11 +121,15 @@ const facts = data.weeks.length
     .map((e) => ({ ...e, i: data.weeks.findIndex((w, k) => e.date >= w && (k === n - 1 || e.date < data.weeks[k + 1])) }))
     .filter((e) => e.i >= 0);
 
+  /** The lines: name, colour, dashed. What the others leave out comes last, in a quiet colour. */
   const names = (): [string, string, boolean][] => {
     let spare = 0;
     return by === "company"
-      ? data.companies.map((c) => [c, COMPANY[c] ?? SPARE[spare++ % SPARE.length], false])
-      : data.models.map(([m], k) => [m, MODEL[k % MODEL.length], k >= 4]);
+      ? data.companies.map((c, k) => [c, k === data.companies.length - 1 ? "var(--muted)" : (COMPANY[c] ?? SPARE[spare++ % SPARE.length]), false])
+      : data.models.map(([m], k) => {
+          const left = data.models.length - k; // 2: version not stated, 1: other models
+          return left <= 2 ? [m, "var(--muted)", left === 1] : [m, MODEL[k % MODEL.length], k >= 4];
+        });
   };
 
   /** A round top for the right axis, so its four steps are round numbers. */
@@ -135,15 +139,12 @@ const facts = data.weeks.length
     return [1, 2, 2.5, 5, 10].find((m) => m * mag >= raw)! * mag * 4;
   }
 
-  /** A week's shares and the numbers behind them, for the source shown. */
-  function week(i: number): { shares: number[] | null; named: number; total: number | null; sources: number | null } {
-    if (source === "all") {
-      const [count, named, byCompany, byModel] = data.all[i];
-      return { shares: by === "company" ? byCompany : byModel, named, total: null, sources: count };
-    }
-    const [total, named, byCompany, byModel] = data.perSource[source][i];
+  /** A week's shares of the names given, which add up to 1, and the numbers behind them. */
+  function week(i: number): { shares: number[] | null; given: number; named: number; total: number } {
+    const [total, named, byCompany, byModel] = (source === "all" ? data.all : data.perSource[source])[i];
     const counts = by === "company" ? byCompany : byModel;
-    return { shares: named >= data.min ? counts.map((c) => c / named) : null, named, total, sources: null };
+    const given = counts.reduce((a, b) => a + b, 0);
+    return { shares: named >= data.min ? counts.map((c) => c / given) : null, given, named, total };
   }
 
   function draw(): void {
@@ -187,8 +188,6 @@ const facts = data.weeks.length
       .join("");
     $("events").classList.toggle("on-chart", titles);
     for (const e of shown) g += `<line class="event" x1="${at(e)}" x2="${at(e)}" y1="${T}" y2="${T + CH}"/>`;
-    // Across sources, a week resting on one source only is drawn faint.
-    const faint = (i: number) => source === "all" && rows[i].sources === 1;
     g += `<g class="lines">`;
     names().forEach(([, colour, dashed], s) => {
       const y = (i: number) => T + CH * (1 - rows[i].shares![s]);
@@ -197,9 +196,9 @@ const facts = data.weeks.length
         const next = i + 1 < n && rows[i + 1].shares;
         const alone = !(i > 0 && rows[i - 1].shares) && !next;
         if (next) {
-          g += `<path class="line${faint(i) || faint(i + 1) ? " faint" : ""}${dashed ? " dashed" : ""}" d="M${x(i).toFixed(1)},${y(i).toFixed(1)}L${x(i + 1).toFixed(1)},${y(i + 1).toFixed(1)}" stroke="${colour}"/>`;
+          g += `<path class="line${dashed ? " dashed" : ""}" d="M${x(i).toFixed(1)},${y(i).toFixed(1)}L${x(i + 1).toFixed(1)},${y(i + 1).toFixed(1)}" stroke="${colour}"/>`;
         }
-        if (alone) g += `<circle class="${faint(i) ? "faint" : ""}" cx="${x(i)}" cy="${y(i)}" r="2.6" fill="${colour}"/>`;
+        if (alone) g += `<circle cx="${x(i)}" cy="${y(i)}" r="2.6" fill="${colour}"/>`;
       }
     });
     g += `</g>`;
@@ -224,20 +223,13 @@ const facts = data.weeks.length
       names()
         .map(([name, colour, dashed]) => `<span><i class="${dashed ? "dashed" : ""}" style="--c:${colour}"></i>${esc(name)}</span>`)
         .join("") +
-      (source === "all" ? `<span><i class="faint-key" style="--c:var(--ink)"></i>one source only</span>` : "") +
       `<span><i class="cumulative-key"></i>running total (right axis)</span>`;
-    const what = by === "company" ? "that company's models" : "that model";
-    const label = source === "all" ? "All sources" : data.sources.find((s) => s.key === source)!.name;
-    const how =
-      source === "all"
-        ? `each source counting once: a week's share is the average of the shares of the sources with at least ${data.min} contributions naming a model that week`
-        : `weeks with fewer than ${data.min} contributions naming a model have no share`;
+    const label = source === "all" ? "All sources together" : data.sources.find((s) => s.key === source)!.name;
     $("caption").innerHTML =
-      `${esc(label)}, by week (from Monday, UTC). Each line is the share of the week's contributions naming a model that name ${what}, ${how}. A contribution naming several counts for each, so shares can add up to more than 100%.` +
-      (by === "model" ? " The eight models most named; names with no version count only for their company." : "") +
-      (source === "all"
-        ? " The shaded curve is the running total of contributions naming a model, from the sources counted each week, on the right axis."
-        : " The shaded curve is the running total of contributions naming a model, on the right axis.") +
+      `${esc(label)}, by week (from Monday, UTC). Each line is a share of all the AI model names given that week, so the lines add up to 100%. A contribution naming several models counts once for each; weeks with fewer than ${data.min} contributions naming a model have no share.` +
+      (source === "all" ? " Every name counts the same, so sources with more contributions weigh more, and a work posted on two sources counts on both." : "") +
+      (by === "model" ? " The eight models most named; “Version not stated” is for names such as “Claude” alone." : "") +
+      " The shaded curve is the running total of contributions naming a model, on the right axis." +
       (events ? (shown.length ? (titles ? " Dashed lines: AI news." : " Dashed lines: AI news, numbered as in the list below.") : " No AI news falls within these weeks.") : "");
   }
 
@@ -252,15 +244,12 @@ const facts = data.weeks.length
     hover.setAttribute("x1", String(x(i)));
     hover.setAttribute("x2", String(x(i)));
     hover.style.display = "";
-    const head =
-      source === "all"
-        ? `${plural(row.sources ?? 0, "source")} counted · ${plural(row.named, "contribution")} naming a model`
-        : `${plural(row.named, "contribution")} naming a model, of ${formatCount(row.total ?? 0)}`;
+    const head = `${plural(row.named, "contribution")} naming a model, of ${formatCount(row.total)} · ${plural(row.given, "name")} given`;
     const lines = row.shares
       ? names()
           .map(([name], s) => [name, row.shares![s]] as const)
           .sort((a, b) => b[1] - a[1])
-          .map(([name, v]) => `${esc(name)}: ${Math.round(v * 100)}%`)
+          .map(([name, v]) => `${esc(name)}: ${(v * 100).toFixed(1)}%`)
           .join("<br>")
       : "<small>Too few for a share.</small>";
     tip.innerHTML = `<b>Week of ${formatDate(data.weeks[i])}</b><small>${head}</small><small>${formatCount(total)} in all to this week</small>${lines}`;
@@ -324,7 +313,6 @@ const facts = data.weeks.length
   svg :global(.lines) { filter: saturate(2) brightness(1.05); }
   svg :global(.line) { fill: none; stroke-width: 2.4; stroke-linecap: round; }
   svg :global(.line.dashed) { stroke-dasharray: 6 4; }
-  svg :global(.faint) { opacity: 0.35; }
   svg :global(.event) { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 3; stroke-opacity: 0.45; }
   svg :global(.event-number) { font-family: var(--f-mono); fill: var(--text); }
   svg :global(.event-dot) { fill: var(--card); stroke: var(--text); stroke-opacity: 0.6; }
@@ -334,7 +322,6 @@ const facts = data.weeks.length
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
   .legend :global(i) { display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: 4px; border-top: 3px solid var(--c); filter: saturate(2) brightness(1.05); }
   .legend :global(i.dashed) { border-top-style: dashed; }
-  .legend :global(i.faint-key) { opacity: 0.35; filter: none; }
   .legend :global(i.cumulative-key) { width: 14px; height: 9px; border: 0; border-top: 1.4px solid color-mix(in srgb, var(--ink) 55%, transparent); vertical-align: 0; background: color-mix(in srgb, var(--ink) 9%, transparent); filter: none; }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
   #events[hidden] { display: none; }

@@ -3,11 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { dataKind, loadEvents, loadOverview } from "./data";
 import { eventsBetween, type NewsEvent } from "./events";
 
-/** A source's week: contributions, those naming a model, and by company and by model. */
-export type SourceWeek = [number, number, number[], number[]];
-/** A week across sources: sources counted, contributions naming a model among them, and the
- * average shares by company and by model (null with no source counted). */
-export type AllWeek = [number, number, number[] | null, number[] | null];
+/** A week: contributions, those naming a model, and the names given by company and by model. The
+ * last counts are for what the lines leave out, so shares of the names add up to 100%. */
+export type Week = [number, number, number[], number[]];
 
 export interface AiWeeks {
   until: string;
@@ -17,8 +15,9 @@ export interface AiWeeks {
   sources: { key: string; name: string }[];
   companies: string[];
   models: [string, string][];
-  perSource: Record<string, SourceWeek[]>;
-  all: AllWeek[];
+  perSource: Record<string, Week[]>;
+  /** Every source together. */
+  all: Week[];
   /** AI news within the weeks; not in the file, read from `data/events.yaml`. */
   events: NewsEvent[];
 }
@@ -46,7 +45,7 @@ function exampleWeeks(): AiWeeks {
   const start = Date.UTC(2026, 8, 7);
   for (let i = 0; i < 14; i++)
     weeks.push(new Date(start + i * 7 * 86400000).toISOString().slice(0, 10));
-  const perSource: Record<string, SourceWeek[]> = {};
+  const perSource: Record<string, Week[]> = {};
   for (const { key } of sources) {
     perSource[key] = weeks.map((_, i) => {
       const named = 30 + Math.floor(random() * 200);
@@ -55,28 +54,28 @@ function exampleWeeks(): AiWeeks {
       return [
         named + 40,
         named,
-        [Math.min(a, named), b, Math.floor(named * 0.1)],
-        [Math.min(a, named), b],
+        [Math.min(a, named), b, Math.floor(named * 0.1), 3],
+        [Math.min(a, named), b, Math.floor(named * 0.1), 3],
       ];
     });
   }
-  const all: AllWeek[] = weeks.map((_, i) => {
+  const all = weeks.map((_, i): Week => {
     const rows = sources.map(({ key }) => perSource[key][i]);
-    const mean = (j: 2 | 3) =>
-      rows[0][j].map(
-        (_, x) => rows.reduce((s, r) => s + r[j][x] / r[1], 0) / rows.length,
-      );
-    return [rows.length, rows.reduce((s, r) => s + r[1], 0), mean(2), mean(3)];
+    const add = (j: 2 | 3) => rows[0][j].map((_, x) => rows.reduce((s, r) => s + r[j][x], 0));
+    const sum = (j: 0 | 1) => rows.reduce((s, r) => s + r[j], 0);
+    return [sum(0), sum(1), add(2), add(3)];
   });
   return {
     until: overview.snapshot,
     min: 20,
     weeks,
     sources,
-    companies: ["Company A", "Company B", "Company C"],
+    companies: ["Company A", "Company B", "Company C", "Other companies"],
     models: [
       ["Model A", "Company A"],
       ["Model B", "Company B"],
+      ["Version not stated", ""],
+      ["Other models", ""],
     ],
     perSource,
     all,

@@ -3,7 +3,7 @@ export const OBSERVATIONS: { label: string; href: string; about: string }[] = [
   {
     label: "Which AI, over time",
     href: "/observations/ai/",
-    about: "Week by week, which companies' AI models the contributions name, per source and with each source counting once.",
+    about: "Week by week, how the AI models that contributions name divide between companies, for every source together and for each.",
   },
   {
     label: "The Erdős board",

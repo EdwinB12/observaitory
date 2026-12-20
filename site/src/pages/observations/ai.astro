@@ -89,6 +89,7 @@ const facts = data.weeks.length
 <script>
   import { formatCount, formatDate, plural } from "../../lib/overview";
   import type { AiWeeks } from "../../lib/aiweeks";
+  import { aiWeeksText } from "../../lib/descriptions";
   import { companyColours } from "../../lib/figures";
 
   const data: AiWeeks = JSON.parse(document.getElementById("ai-data")!.textContent!);
@@ -102,7 +103,7 @@ const facts = data.weeks.length
   const MODEL = ["var(--rust)", "var(--teal)", "var(--gold)", "var(--sky)", "var(--sage)", "var(--lavender)", "var(--rose)", "var(--ink)"];
 
   let source = "all";
-  let by = "company";
+  let by: "company" | "model" = "company";
   let events = false;
   const n = data.weeks.length;
   const L = 40, R = 46, CH = 230; // prettier-ignore
@@ -231,6 +232,17 @@ const facts = data.weeks.length
         .map(([name, colour, dashed]) => `<span><i class="${dashed ? "dashed" : ""}" style="--c:${colour}"></i>${esc(name)}</span>`)
         .join("") +
       `<span><i class="cumulative-key"></i>running total (right axis)</span>`;
+    svg.setAttribute(
+      "aria-label",
+      aiWeeksText({
+        platform: source === "all" ? "all platforms together" : label,
+        by,
+        names: names().map(([name]) => name),
+        weeks: data.weeks,
+        shares: rows.map((r) => r.shares),
+        min: data.min,
+      }),
+    );
     $("caption").innerHTML =
       `${esc(label)}, by week (from Monday, UTC). Each line is a share of all the AI model names given that week, so the lines add up to 100%. A contribution naming several models counts once for each; weeks with fewer than ${data.min} contributions naming a model have no share.` +
       (source === "all" ? " Every name counts the same, so platforms with more contributions weigh more, and a work posted on two platforms counts on both." : "") +
@@ -276,7 +288,7 @@ const facts = data.weeks.length
     button.addEventListener("click", () => {
       const key = button.dataset.source ? "source" : "by";
       if (key === "source") source = button.dataset.source!;
-      else by = button.dataset.by!;
+      else by = button.dataset.by as typeof by;
       for (const b of document.querySelectorAll(`button[data-${key}]`)) b.setAttribute("aria-pressed", String(b === button));
       draw();
     });

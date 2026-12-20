@@ -183,6 +183,7 @@ Example `overrides.yaml` entry:
 - A source's first snapshot holds all its records. Each later one holds only records that are new, edited, withdrawn or removed. A day without changes has no file. A second run on the same day adds `<source>.2.parquet`, and so on.
 - The state on any day is rebuilt by applying the snapshots up to that day, in order.
 - A field added to the record later reads as empty in snapshots written before it.
+- `ci.yml` checks every snapshot before a merge (`pipeline/check.py`): its name, its columns and their types, and the rules of §5.1 (no empty required field, known values only, one row per record, ids that match the source). An unknown column fails, so nothing outside the record format can be stored. A column may be missing only from snapshots written before it was added.
 - Each run compares the source with the rebuilt state, so a missed day is caught up by the next run.
 - After each run, the rebuilt list of records must match the source's own list, or the run fails for that source.
 - If the repository still grows past ~500 MB, move snapshots to a separate data repository or Releases.
@@ -381,7 +382,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 | `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (§6) → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
 | `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
-| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, schema checks on any new snapshot, `npm test`, `npm run build` |
+| `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, a check of the snapshots (§5.4), `npm test`, `npm run build` |
 
 Rules:
 - Every change reaches `main` through a PR, including data. `main` is protected.

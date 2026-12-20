@@ -68,3 +68,24 @@ jobs:
             echo "::error::The site was built from official data without its search or page files."
             exit 1
           fi
+
+  # GitHub does not count a run started by update.yml towards its pull request, which stays
+  # blocked. A status of the same name on the commit counts. This job runs no code of the branch.
+  report:
+    name: Report to the pull request
+    if: ${{ always() && github.event_name == 'workflow_dispatch' }}
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Set the CI status of the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.ci.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$STATE" -f context=CI \
+            -f description="Run started by hand or by update.yml" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

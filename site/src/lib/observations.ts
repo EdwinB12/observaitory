@@ -3,12 +3,12 @@ export const OBSERVATIONS: { label: string; href: string; about: string }[] = [
   {
     label: "Which AI, over time",
     href: "/observations/ai/",
-    about: "Week by week, how the AI models that contributions name divide between companies, for every source together and for each.",
+    about: "Week by week, how the AI models that contributions name divide between companies, for every platform together and for each.",
   },
   {
     label: "The Erdős board",
     href: "/observations/erdos/",
-    about: "Every Erdős problem, shaded by how many sources have AI-assisted work on it, with the list of that work.",
+    about: "Every Erdős problem, shaded by how many platforms have AI-assisted work on it, with the list of that work.",
   },
   {
     label: "OEIS sequences, by block",

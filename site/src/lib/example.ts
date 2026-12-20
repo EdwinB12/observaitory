@@ -27,7 +27,7 @@ export const exampleSourcePages: SourcePage[] = exampleOverview.sources
       name,
       field,
       homepage: "https://example.org/",
-      about: "A made-up source, used to work on the layout of this page.",
+      about: "A made-up platform, used to work on the layout of this page.",
       counting: "One made-up item is one contribution.",
       licence: null,
       areas: null,

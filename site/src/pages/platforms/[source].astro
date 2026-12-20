@@ -152,7 +152,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         <h2 id="t-ai">Declared AI</h2>
         <p>
           {formatCount(ai.stated)} of its {plural(ai.total, "contribution")} name the AI used. {ai.where}
-          {" "}These figures are for {page.name} alone: sources declare in different ways, so they are not compared.
+          {" "}These figures are for {page.name} alone: platforms declare in different ways, so they are not compared.
         </p>
       </div>
       <div class="plate pair">
@@ -188,11 +188,11 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   {across && (copies.length > 0 || across.sharedProblems > 0) && (
     <section aria-labelledby="t-across">
       <div class="read across">
-        <h2 id="t-across">Across sources</h2>
-        {copies.length > 0 && <p>{copiesText} Each source counts its own listing.</p>}
+        <h2 id="t-across">Across platforms</h2>
+        {copies.length > 0 && <p>{copiesText} Each platform counts its own listing.</p>}
         {across.sharedProblems > 0 && (
           <p>
-            Its results address {plural(across.sharedProblems, "problem")} on which other tracked sources also have a result.
+            Its results address {plural(across.sharedProblems, "problem")} on which other tracked platforms also have a result.
             {across.firstOnProblems > 0 && ` ${page.name} was first on record for ${formatCount(across.firstOnProblems)} of them.`}
           </p>
         )}

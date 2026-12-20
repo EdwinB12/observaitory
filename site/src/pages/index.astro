@@ -48,7 +48,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     <dl class="ledger">
       {largest.map(({ key, name, field, cumulative, contributors }) => (
         <div>
-          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/sources/${key}/`}>{name}</a></dt>
+          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/platforms/${key}/`}>{name}</a></dt>
           <dd class="detail">{field}</dd>
           <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
           <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
@@ -60,10 +60,10 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     {data.sources.length > 1 && (
       <p class="ledger-note">
         {largest.length < data.sources.length
-          ? `The ${largest.length} largest of ${data.sources.length} sources, by number of contributions.`
-          : "All sources, by number of contributions."}{" "}
-        Contributions vary in size between sources.{" "}
-        <a href="/sources/">See all sources →</a>
+          ? `The ${largest.length} largest of ${data.sources.length} platforms, by number of contributions.`
+          : "All platforms, by number of contributions."}{" "}
+        Contributions vary in size between platforms.{" "}
+        <a href="/platforms/">See all platforms →</a>
       </p>
     )}
   </div>
@@ -87,10 +87,10 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
           <div
             id="growth"
             role="img"
-            aria-label={`Cumulative contributions per source at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
+            aria-label={`Cumulative contributions per platform at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
-        Timeline of contributions: the running total of each source, day by day, one line per source.{data.events.length > 0 && " Events adds AI news to the timeline."}
+        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " Events adds AI news to the timeline."}
       </Figure>
       <ol id="events" hidden>
         {data.events.map(({ date, title, url }, i) => (

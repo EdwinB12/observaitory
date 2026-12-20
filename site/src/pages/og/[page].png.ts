@@ -10,7 +10,7 @@ export const getStaticPaths: GetStaticPaths = () => {
   const colours = sourceColors(overview);
   return [
     { params: { page: "index" }, props: { svg: overviewCard(overview, largestSources(overview, HIGHLIGHTED), colours) } },
-    { params: { page: "sources" }, props: { svg: sourcesCard(pages, colours) } },
+    { params: { page: "platforms" }, props: { svg: sourcesCard(pages, colours) } },
     ...pages.map((p) => ({ params: { page: p.key }, props: { svg: sourceCard(p) } })),
   ];
 };

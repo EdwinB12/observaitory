@@ -6,13 +6,13 @@ import Page from "../layouts/Page.astro";
 
 <Page
   title="Search: observAItory"
-  description="Search the contributions to AI-assisted research platforms by title, identifier, source, field and date."
+  description="Search the contributions to AI-assisted research platforms by title, identifier, platform, field and date."
 >
   <Notice slot="notice" />
 
   <div class="read head">
     <h1>Search</h1>
-    <p class="lede">Every contribution on the sources we follow, by words of its title, its field or the AI it names, or by an identifier such as an OEIS number, an Erdős problem, a DOI or an arXiv id.</p>
+    <p class="lede">Every contribution on the platforms we follow, by words of its title, its field or the AI it names, or by an identifier such as an OEIS number, an Erdős problem, a DOI or an arXiv id.</p>
   </div>
 
   <div class="read">
@@ -20,11 +20,11 @@ import Page from "../layouts/Page.astro";
       <label class="eyebrow" for="q">Words or identifier</label>
       <input id="q" name="q" type="search" placeholder="erdos sum-free, A393858, 10.5281/zenodo…" disabled />
       <div class="filters">
-        <label>Source <select id="source" disabled><option value="">All sources</option></select></label>
+        <label>Platform <select id="source" disabled><option value="">All platforms</option></select></label>
         <label>Field <select id="field" disabled><option value="">All fields</option></select></label>
         <label>From <input id="from" type="date" disabled /></label>
         <label>To <input id="to" type="date" disabled /></label>
-        <label class="check"><input id="several" type="checkbox" disabled /> On several sources</label>
+        <label class="check"><input id="several" type="checkbox" disabled /> On several platforms</label>
       </div>
     </form>
     <p id="status" class="status" aria-live="polite">Loading the search…</p>
@@ -32,8 +32,8 @@ import Page from "../layouts/Page.astro";
     <button id="more" class="more" type="button" hidden>Show more</button>
     <p class="note">
       Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Results are newest
-      first. A work posted on several sources is listed once, where it was posted first, with links to its other postings; a
-      follow-up whose result also matches is counted under it. Each title links to its page on the source, where
+      first. A work posted on several platforms is listed once, where it was posted first, with links to its other postings; a
+      follow-up whose result also matches is counted under it. Each title links to its page on the platform, where
       its authors are named.
     </p>
   </div>
@@ -67,7 +67,7 @@ import Page from "../layouts/Page.astro";
   function readHash(): void {
     const params = new URLSearchParams(location.hash.slice(1));
     q.value = params.get("q") ?? "";
-    source.value = params.get("source") ?? "";
+    source.value = params.get("platform") ?? "";
     field.value = params.get("field") ?? "";
     from.value = params.get("from") ?? "";
     to.value = params.get("to") ?? "";
@@ -81,7 +81,7 @@ import Page from "../layouts/Page.astro";
   function writeHash(): void {
     const params = new URLSearchParams();
     const values: [string, string][] = [
-      ["q", q.value.trim()], ["source", source.value], ["field", field.value],
+      ["q", q.value.trim()], ["platform", source.value], ["field", field.value],
       ["from", from.value], ["to", to.value], ["several", several.checked ? "1" : ""],
     ];
     for (const [key, value] of values) if (value) params.set(key, value);
@@ -139,7 +139,7 @@ import Page from "../layouts/Page.astro";
       hits = null;
       results.replaceChildren();
       more.hidden = true;
-      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "source")}, up to ${formatDate(index.meta.until)}.`;
+      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}, up to ${formatDate(index.meta.until)}.`;
       return;
     }
     status.textContent = "Searching…";
@@ -151,7 +151,7 @@ import Page from "../layouts/Page.astro";
     const what = found.identifier ? ` with the identifier ${found.identifier}` : query ? ` for “${query}”` : "";
     const folded = [...found.folded.values()].reduce((a, b) => a + b, 0);
     const under = [
-      ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other sources"] : []),
+      ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other platforms"] : []),
       ...(folded ? [plural(folded, "follow-up")] : []),
     ];
     status.textContent =

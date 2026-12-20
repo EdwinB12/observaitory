@@ -13,7 +13,7 @@ const colors = sourceColors(loadOverview());
 const onSeveral = (k: number) => board.problems.filter((p) => p[3].length >= k).length;
 const facts = [
   [board.problems.length, "problems with AI-assisted work"],
-  [onSeveral(2), "on two or more sources, follow-ups included"],
+  [onSeveral(2), "on two or more platforms, follow-ups included"],
   [onSeveral(3), "on three or more"],
 ] as const;
 const data = {
@@ -34,7 +34,7 @@ const data = {
     <h1>The Erdős board</h1>
     <p class="lede">
       Every Erdős problem, by its number on <a href="https://www.erdosproblems.com/">erdosproblems.com</a>, shaded by how many of
-      the sources we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its works
+      the platforms we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its works
       below the figure.
     </p>
     <dl class="facts">
@@ -52,17 +52,17 @@ const data = {
       <Fragment slot="content">
         <div class="controls" role="group" aria-label="Colour by">
           <span>Colour by</span>
-          <button type="button" data-mode="sources" aria-pressed="true">Number of sources</button>
-          <button type="button" data-mode="first" aria-pressed="false">First source</button>
+          <button type="button" data-mode="sources" aria-pressed="true">Number of platforms</button>
+          <button type="button" data-mode="first" aria-pressed="false">First platform</button>
           <button type="button" data-mode="month" aria-pressed="false">Month first posted</button>
         </div>
         <div class="board" id="board" role="group" aria-label="Erdős problems"></div>
         <div class="legend" id="legend"></div>
       </Fragment>
-      Erdős problems 1 to {formatCount(board.last)}, the highest number any source has addressed; empty squares have no work on
-      the sources we follow. A problem counts for a source when one of its contributions names it, in its identifiers or its
+      Erdős problems 1 to {formatCount(board.last)}, the highest number any platform has addressed; empty squares have no work on
+      the platforms we follow. A problem counts for a platform when one of its contributions names it, in its identifiers or its
       title; follow-ups, such as the steps of a reduction, are included. Each platform's own page counts results only, so its
-      numbers of shared problems, and which platform was first, can differ. "First" is the earliest posting among the sources we
+      numbers of shared problems, and which platform was first, can differ. "First" is the earliest posting among the platforms we
       follow, not the first anywhere. The board shows where work was posted, not whether a problem is solved. Data up to
       {" "}{formatDate(board.until)}.
     </Figure>
@@ -111,7 +111,7 @@ const data = {
   const modes: Record<string, Mode> = {
     sources: {
       color: (p) => COUNTS[Math.min(p[3].length, 4)],
-      legend: () => [[COUNTS[1], "1 source"], [COUNTS[2], "2"], [COUNTS[3], "3"], [COUNTS[4], "4 or more"]],
+      legend: () => [[COUNTS[1], "1 platform"], [COUNTS[2], "2"], [COUNTS[3], "3"], [COUNTS[4], "4 or more"]],
     },
     first: {
       color: (p) => data.colors[p[2]],
@@ -128,7 +128,7 @@ const data = {
   function summary(p: Problem): string {
     const [n, day, first, counts] = p;
     const parts = counts.map(([i, c]) => `${name(i)} ${formatCount(c)}`).join(", ");
-    return `Erdős problem ${n}: ${plural(counts.length, "source")}. ${parts}. First: ${name(first)}, ${formatDate(day)}.`;
+    return `Erdős problem ${n}: ${plural(counts.length, "platform")}. ${parts}. First: ${name(first)}, ${formatDate(day)}.`;
   }
 
   /** Narrow boards run downwards, 20 problems a row, so the squares stay large enough to tap. */
@@ -169,7 +169,7 @@ const data = {
     const lines = counts.map(
       ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, "follow-up")}</small>` : ""}`,
     );
-    tip.innerHTML = `<b>Erdős problem #${n}</b><small>${plural(counts.length, "source")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}`;
+    tip.innerHTML = `<b>Erdős problem #${n}</b><small>${plural(counts.length, "platform")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}`;
     tip.style.display = "block";
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;

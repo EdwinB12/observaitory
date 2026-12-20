@@ -29,51 +29,51 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <a href="#declared-ai">Declared AI</a>
       <a href="#events">AI news</a>
       <a href="#limits">Limitations</a>
-      <a href="#contact">Corrections and sources</a>
+      <a href="#contact">Corrections and platforms</a>
     </nav>
 
     <section id="recorded">
       <h2>What is recorded</h2>
       <p>
         observAItory follows platforms and collections where research made with AI assistance is posted. For each item it
-        keeps a little metadata: the title, the category the source gives it, when it appeared, whether it follows up another
-        item, and a link to its page at the source. Full texts and PDFs are never copied.
+        keeps a little metadata: the title, the category the platform gives it, when it appeared, whether it follows up another
+        item, and a link to its page on the platform. Full texts and PDFs are never copied.
       </p>
       <p>
-        Names of people are never stored. Authors are credited by the link to each item, where the source names them, and every
-        source's page credits the platform and its licence. Some names can still appear inside a title or a link.
+        Names of people are never stored. Authors are credited by the link to each item, where the platform names them, and every
+        platform's page credits it and its licence. Some names can still appear inside a title or a link.
       </p>
     </section>
 
     <section id="counting">
       <h2>What counts as a contribution</h2>
-      <p>The same rules apply to every source:</p>
+      <p>The same rules apply to every platform:</p>
       <ul>
         <li>One finding, paper or solved problem is <strong>one contribution</strong>. A batch counts once, whatever its size.</li>
         <li>Null results count, and so does everything else posted on a platform, whether or not it mentions AI.</li>
         <li>
-          <strong>Follow-ups</strong> (audits, corrections, replies, steps towards a result) count too. Each source's page also
+          <strong>Follow-ups</strong> (audits, corrections, replies, steps towards a result) count too. Each platform's page also
           shows how many of its contributions are follow-ups. Until 19 December 2026 they were left out of the total.
         </li>
         <li>
           A contribution that is <strong>withdrawn</strong> is no longer counted in the total. The number of withdrawals is
-          recorded and shown on each source's page.
+          recorded and shown on each platform's page.
         </li>
         <li>
-          <strong>Submitters</strong> are counted where a source shows who submitted what. Only the number is kept, never the
+          <strong>Submitters</strong> are counted where a platform shows who submitted what. Only the number is kept, never the
           names.
         </li>
         <li>
-          <strong>Categories</strong> are the source's own. A follow-up without one takes the category of what it follows up.
+          <strong>Categories</strong> are the platform's own. A follow-up without one takes the category of what it follows up.
         </li>
-        <li>No verification or status labels are shown, neither the sources' nor ours.</li>
+        <li>No verification or status labels are shown, neither the platforms' nor ours.</li>
       </ul>
-      <p>Within these rules, each source says what one contribution is:</p>
+      <p>Within these rules, each platform says what one contribution is:</p>
       <dl class="sources">
         {sources.map((s) => (
           <div>
-            <dt><a href={`/sources/${s.key}/`}>{s.name}</a></dt>
-            <dd>{s.counting ?? "One item at the source is one contribution."}</dd>
+            <dt><a href={`/platforms/${s.key}/`}>{s.name}</a></dt>
+            <dd>{s.counting ?? "One item on the platform is one contribution."}</dd>
           </div>
         ))}
       </dl>
@@ -82,11 +82,11 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
     <section id="dates">
       <h2>Dates</h2>
       <p>
-        A contribution is dated by the day it first appeared publicly at the source, not by a date its authors give for the
-        work. Where a source imported older work, it is dated when the source added it. All days are UTC days.
+        A contribution is dated by the day it first appeared publicly on the platform, not by a date its authors give for the
+        work. Where a platform imported older work, it is dated when the platform added it. All days are UTC days.
       </p>
       <p>
-        Figures end on the last full day that every source covers, so a day still in progress never looks like a slow one.
+        Figures end on the last full day that every platform covers, so a day still in progress never looks like a slow one.
         "Since yesterday" is the change over that last full day.
       </p>
     </section>
@@ -94,26 +94,26 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
     <section id="collection">
       <h2>How data is collected</h2>
       <p>
-        Every day at 04:00 UTC an automated run asks each source what it holds, using its API or its public files where it
-        has them, and reading its pages only where it has none. Each source's first run took everything; later runs take only
+        Every day at 04:00 UTC an automated run asks each platform what it holds, using its API or its public files where it
+        has them, and reading its pages only where it has none. Each platform's first run took everything; later runs take only
         what is new, edited or withdrawn.
       </p>
       <p>
         Each day's changes are saved as a snapshot that is never edited afterwards, so any past day can be rebuilt and checked.
         Every number on the site is computed from these snapshots. The run's results reach the site through a public pull
-        request in the <a href={repo}>project's repository</a>. If a source's total drops by more than a tenth, that day's
+        request in the <a href={repo}>project's repository</a>. If a platform's total drops by more than a tenth, that day's
         data waits for a person to review it.
       </p>
       <p>
-        The run identifies itself as <code>observaitory-bot</code>, respects each source's robots.txt and terms, and keeps its
-        requests slow. A source that forbids automated access is not tracked.
+        The run identifies itself as <code>observaitory-bot</code>, respects each platform's robots.txt and terms, and keeps its
+        requests slow. A platform that forbids automated access is not tracked.
       </p>
     </section>
 
     <section id="declared-ai">
       <h2>Declared AI</h2>
       <p>
-        Some sources say which AI was used: Left to Solve, aiXiv and Hexagon ask for it, Skydex and ProofXiv mention it in their
+        Some platforms say which AI was used: Left to Solve, aiXiv and Hexagon ask for it, Skydex and ProofXiv mention it in their
         credits, Askully's posts can say how the work was made, and every openai/math manuscript is by one OpenAI model. We record what they declare and never guess.
       </p>
       <ul>
@@ -125,7 +125,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         <li>An AI the list does not know yet is shown as "Other" until it is added.</li>
         <li>A contribution that names two models counts for each.</li>
         <li>
-          The figures are on each source's page and are not added up across sources, which declare in very
+          The figures are on each platform's page and are not added up across platforms, which declare in very
           different ways, except in <a href="/observations/ai/">Which AI, over time</a>.
         </li>
       </ul>
@@ -135,7 +135,7 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
       <h2>AI news</h2>
       <p>
         The timeline can show AI news, so growth can be set against the wider story: major model releases, scientific results
-        by AI systems, research tools opened to the public, and changes in how a source counts. An event is included if it
+        by AI systems, research tools opened to the public, and changes in how a platform counts. An event is included if it
         could plausibly change how much AI-assisted science is posted. Each one is chosen by a person and links to the
         original announcement.
       </p>
@@ -149,34 +149,34 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
           one contribution, though they can be very different amounts of work. Compare totals with that in mind.
         </li>
         <li>
-          <strong>History starts when tracking starts.</strong> Anything withdrawn from a source before our first run is not on
+          <strong>History starts when tracking starts.</strong> Anything withdrawn from a platform before our first run is not on
           record, and the category of such an item may be unknown.
         </li>
         <li>
-          <strong>The same work can count on several sources.</strong> For example, aiXiv also lists papers first posted on
-          other tracked sources, and they count on each. We match copies of a work, and results on the same problem, by
+          <strong>The same work can count on several platforms.</strong> For example, aiXiv also lists papers first posted on
+          other tracked platforms, and they count on each. We match copies of a work, and results on the same problem, by
           identifier, by title and by hand, but some matches are missed.
         </li>
         <li>
-          <strong>Only what sources post is seen.</strong> AI-assisted work that appears elsewhere, such as in journals or on
-          arXiv, is outside the record unless a tracked source lists it.
+          <strong>Only what platforms post is seen.</strong> AI-assisted work that appears elsewhere, such as in journals or on
+          arXiv, is outside the record unless a tracked platform lists it.
         </li>
         <li>
-          <strong>Nothing here is checked.</strong> A contribution is counted because a source posted it, not because
+          <strong>Nothing here is checked.</strong> A contribution is counted because a platform posted it, not because
           anyone has verified it.
         </li>
       </ul>
     </section>
 
     <section id="contact">
-      <h2>Corrections and new sources</h2>
+      <h2>Corrections and new platforms</h2>
       <p>
-        To report an error, suggest a source, or ask for an item to be removed, open an issue on{" "}
+        To report an error, suggest a platform, or ask for an item to be removed, open an issue on{" "}
         <a href={`${repo}/issues`}>GitHub</a>. Removed items are left out of every later snapshot, and the removal is
-        recorded. A new source is tracked only after a person has reviewed it.
+        recorded. A new platform is tracked only after a person has reviewed it.
       </p>
       <p>
-        The code is under the MIT licence. The data is under CC BY 4.0, subject to each source's own terms; Left to Solve's
+        The code is under the MIT licence. The data is under CC BY 4.0, subject to each platform's own terms; Left to Solve's
         records are under CC BY-SA 4.0.
       </p>
     </section>

@@ -86,6 +86,16 @@ function fileName(prefix: string): string {
   return [...prefix].map((c) => (/^[a-z0-9]$/i.test(c) ? c : `~${c.codePointAt(0)!.toString(16)}`)).join("");
 }
 
+/** Sources whose own numbers look like arXiv ids, so they need a prefix. */
+const NUMBERED = ["hex", "aixiv", "clawrxiv"];
+/** Own ids that name their source, as the source writes them, and their namespace. */
+const OWN_IDS: [RegExp, string][] = [
+  [/^clawxiv\.\d{4}\.\d{4,5}$/, "clawxiv"],
+  [/^ask-\d{4}\.\d{4,5}$/, "askully"],
+  [/^palomar-\d{4}-\d{2}-\d{2}-\d+$/, "palomar"],
+  [/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, "proofxiv"],
+];
+
 /** A file of the index could not be fetched, which is not the same as finding nothing. */
 export class LoadError extends Error {}
 
@@ -154,6 +164,16 @@ export class SearchIndex {
     return query.trim() !== "" && !this.identifier(query) && this.words(query).length === 0;
   }
 
+  /** Whether a query is a bare number, read as an arXiv id but perhaps a platform's own. */
+  bareNumber(query: string): boolean {
+    return /^\d{4}\.\d{4,5}(v\d+)?$/i.test(query.trim());
+  }
+
+  /** Whether a query is an id that names its source, such as "ASK-2612.00016". */
+  named(query: string): boolean {
+    return OWN_IDS.some(([form]) => form.test(query.trim().toLowerCase()));
+  }
+
   /** The canonical key of a query that is an identifier (spec.md §6.1), or null. */
   identifier(query: string): string | null {
     const q = query.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
@@ -162,6 +182,11 @@ export class SearchIndex {
     if ((m = q.match(/^erd[oő]s(?:\s*problems?)?\s*[:#]?\s*(\d+)$/i))) return `erdos:${Number(m[1])}`;
     if ((m = q.match(/^(?:doi[:\s]*)?(10\.\d{4,9}\/\S+)$/i))) return `doi:${m[1].toLowerCase()}`;
     if ((m = q.match(/^(?:arxiv[:\s]*)?(\d{4}\.\d{4,5})(?:v\d+)?$/i))) return `arxiv:${m[1]}`;
+    const own = OWN_IDS.find(([form]) => form.test(q.toLowerCase()));
+    if (own) return `${own[1]}:${q.toLowerCase()}`;
+    if ((m = q.match(/^([a-z]+):\s*(\d{4}\.\d{4,5})(?:v\d+)?$/i)) && NUMBERED.includes(m[1].toLowerCase())) {
+      return `${m[1].toLowerCase()}:${m[2]}`;
+    }
     if ((m = q.match(/^([a-z]+):(\S+)$/i)) && this.meta.namespaces.includes(m[1].toLowerCase())) {
       return `${m[1].toLowerCase()}:${m[2].toLowerCase()}`;
     }

@@ -32,7 +32,7 @@ Papers that have not passed the first server checks (C0) are not in the public l
 - Not stored: bylines (people's names, ORCIDs), submitting accounts, abstracts, trust levels and labels, significance scores, reviews and files.
 
 ## How to fetch
-- The list, `/api/v1/papers?limit=100&offset=N&sort=new`: one page now.
+- The list, `/api/v1/papers?limit=100&offset=N&sort=new`: one page now. Every answer gives the number of papers in its `X-Total-Count` header; if the papers listed do not match it, or it is missing, the run fails for ProofXiv and nothing is stored, so a list cut short is never taken for removed papers (checked 2026-12-20).
 - Each paper's detail, `/api/v1/papers/<id>`, every day: it names the paper's problems and its submitter, which the list does not. One request a second, so about a minute now. If the platform grows to thousands of papers, details should be read only for new and changed papers, and submitters counted another way.
 - Each problem a new or changed paper addresses, `/api/v1/problems/<slug>`, once per run, for its domain.
 

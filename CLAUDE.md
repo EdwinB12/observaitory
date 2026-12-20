@@ -6,14 +6,14 @@ Guidance for Claude Code when working in this repository.
 
 **observAItory** ("Observing AI-assisted science") is a static website, hosted on GitHub Pages, that:
 
-1. records historical statistics from AI-assisted research platforms (Hexagon, Left to Solve, Skydex, openai/math, JAIGP, …) and from individual GitHub/Zenodo collections;
+1. records historical statistics from AI-assisted research platforms (Hexagon, Left to Solve, Skydex, JAIGP, …) and from individual GitHub/Zenodo collections;
 2. crossmatches results that address the same problem across sources;
 3. offers a client-side search engine over everything.
 
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early.** Ten sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. Works and problems are matched across sources (`spec.md` §6). The site has its front page, the source pages, the search, the observations and the Method page, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
+Status: **early.** Nine sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. Works and problems are matched across sources (`spec.md` §6). The site has its front page, the source pages, the search, the observations and the Method page, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is not deployed for now (`spec.md` §12.1).
 
 ## Hard constraints
 

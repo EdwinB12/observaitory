@@ -367,6 +367,7 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - **Events** (§5.5): a switch adds them as dashed lines, with their titles on the chart (on narrow screens, numbers that refer to the list below); off when the page opens, as they show when things happened, not why. Each view shows only the events from its first week with a share to the end of its data, numbered within that view.
 - On a narrow screen the chart is drawn at the width of the screen, not shrunk, so its labels stay readable (decided 2026-12-20).
 - Hovering or tapping shows a week's numbers. The last week may be incomplete; the caption gives the last day.
+- The caption says only what is drawn. How the shares are worked out is in a short text below the figure, "What these numbers are", as on "Submitters over time" (decided 2026-12-20).
 - **Files,** written with the others into `site/public/data/ai/`, never committed: `weeks.json`. With example data the chart shows made-up lines, labelled.
 
 **Submitters over time** (decided 2026-12-20). A line for each source that lets us count its contributors, in its usual colour, up to the last full day. The page reads the same numbers as the source pages, so it has no file of its own.

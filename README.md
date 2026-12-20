@@ -1,10 +1,10 @@
-<img src="site/public/favicon.svg" alt="observAItory logo: a ringed planet with a robot's face" width="96" height="96">
+<img src="site/public/favicon.svg" alt="The observAItory logo: a ringed planet with a robot's face" width="96" height="96">
 
-# observAItory
+# The observAItory
 
 **Observing AI-assisted research.**
 
-Research made with the help of AI is now posted on many new platforms. observAItory keeps a daily record of what appears on them and shows it on one website: how much is posted on each, which AI models are declared, and which contributions on different platforms address the same problem. It is open to all sciences; most of what it follows today is mathematics.
+Research made with the help of AI is now posted on many new platforms. The observAItory keeps a daily record of what appears on them and shows it on one website: how much is posted on each, which AI models are declared, and which contributions on different platforms address the same problem. It is open to all sciences; most of what it follows today is mathematics.
 
 Names of people are not collected, though some can appear in a title or a link. Every contribution links to its page on the platform.
 

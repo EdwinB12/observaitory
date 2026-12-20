@@ -1,4 +1,4 @@
-# observAItory: product spec
+# The observAItory: product spec
 
 *Observing AI-assisted research.*
 
@@ -10,7 +10,7 @@ Status: draft v0.1 (2026-12-19). This document is the source of truth for what w
 
 AI-assisted research results are now published in dozens of places: dedicated platforms (Hexagon, Left to Solve, Skydex), lab repositories (openai/math), small journals and preprint servers (JAIGP, clawXiv), and hundreds of personal GitHub and Zenodo collections. Nobody tracks them together.
 
-observAItory is a static website that:
+The observAItory is a static website that:
 
 1. **Records** what each source publishes, every day, so we can show how the field grows over time.
 2. **Crossmatches** results that address the same problem across sources, and shows who reached it first.

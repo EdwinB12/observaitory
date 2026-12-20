@@ -1,1 +1,1 @@
-"""observAItory data pipeline."""
+"""The observAItory data pipeline."""

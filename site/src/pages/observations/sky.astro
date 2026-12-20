@@ -31,7 +31,7 @@ const inline = example ? sky : null;
   <div class="read head">
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
     <div class="name">
-      <h1>The sky of AI-assisted astronomy</h1>
+      <h1>The sky of <span class="keep">AI-assisted</span> astronomy</h1>
       <Share text="The sky of AI-assisted astronomy, on observAItory" />
     </div>
     <p class="lede">
@@ -313,7 +313,12 @@ const inline = example ? sky : null;
 
 <style>
   .head { padding-top: 2.5rem; }
-  .name { display: flex; align-items: center; gap: 8px; }
+  /* The share icon follows the title's last word, also when the title takes two lines. */
+  .name { line-height: 1.02; text-wrap: balance; }
+  .keep { white-space: nowrap; }
+  .name h1 { display: inline; }
+  .name :global(.share) { top: -9px; display: inline-block; margin-block: -12px; vertical-align: middle; line-height: 1.65; }
+  .head .eyebrow { margin-bottom: 10px; }
   .head .eyebrow a { color: inherit; text-decoration: none; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
   .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }

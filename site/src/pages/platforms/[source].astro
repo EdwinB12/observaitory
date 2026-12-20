@@ -51,7 +51,7 @@ const largestArea = Math.max(...areas.map((s) => s.count), noCategory);
 const areasFigure = page.contributors.length > 0 ? 3 : 2;
 // "3,885 … on Hexagon, 724 on openai/math and 97 on Palomar."
 const across = page.acrossSources;
-const copies = (across?.copies ?? []).map((c, i) => (i === 0 ? `${formatCount(c.count)} of its contributions are also listed on ${c.source}` : `${formatCount(c.count)} on ${c.source}`));
+const copies = (across?.copies ?? []).map((c, i) => (i === 0 ? `${formatCount(c.count)} of its contributions ${c.count === 1 ? "is" : "are"} also listed on ${c.source}` : `${formatCount(c.count)} on ${c.source}`));
 const copiesText = copies.length > 1 ? `${copies.slice(0, -1).join(", ")} and ${copies.at(-1)}.` : copies.length ? `${copies[0]}.` : "";
 // Declared AI (spec.md §7.1): the largest models and tools, the rest on one line.
 const AI_SHOWN = 12;
@@ -78,7 +78,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   <SourceTabs sources={all} current={page.key} />
 
   <div class="read head">
-    <p class="meta">{page.field}, up to {formatDate(page.snapshot)}</p>
+    <p class="meta">{page.field} · Data up to {formatDate(page.snapshot)}</p>
     <div class="name">
       <h1>{page.name}</h1>
       <a class="visit" href={page.homepage} aria-label={`Visit ${page.name}`} title={`Visit ${page.name}`}>
@@ -198,7 +198,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {copies.length > 0 && <p>{copiesText} Each platform counts its own listing.</p>}
         {across.sharedProblems > 0 && (
           <p>
-            Its results address {plural(across.sharedProblems, "problem")} on which other tracked platforms also have a result.
+            Follow-ups aside, its contributions address {plural(across.sharedProblems, "problem")} that other tracked platforms also have a contribution on.
             {across.firstOnProblems > 0 && ` ${page.name} was first on record for ${formatCount(across.firstOnProblems)} of them.`}
           </p>
         )}

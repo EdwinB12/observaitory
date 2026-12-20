@@ -39,7 +39,7 @@ const data = {
     </div>
     <p class="lede">
       Every Erdős problem, by its number on <a href="https://www.erdosproblems.com/">erdosproblems.com</a>, shaded by how many of
-      the platforms we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its works
+      the platforms we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its contributions
       below the figure.
     </p>
     <dl class="facts">
@@ -66,8 +66,8 @@ const data = {
       </Fragment>
       Erdős problems 1 to {formatCount(board.last)}, the highest number any platform has addressed; empty squares have no work on
       the platforms we follow. A problem counts for a platform when one of its contributions names it, in its identifiers or its
-      title; follow-ups, such as the steps of a reduction, are included. Each platform's own page counts results only, so its
-      numbers of shared problems, and which platform was first, can differ. "First" is the earliest posting among the platforms we
+      title; follow-ups, such as the steps of a reduction, are included. Each platform's own page leaves follow-ups out of its
+      shared problems, so its numbers, and which platform was first, can differ. "First" is the earliest posting among the platforms we
       follow, not the first anywhere. The board shows where work was posted, not whether a problem is solved. Data up to
       {" "}{formatDate(board.until)}.
     </Figure>
@@ -79,7 +79,7 @@ const data = {
 </Page>
 
 <script>
-  import { formatCount, formatDate, plural } from "../../lib/overview";
+  import { contributionsText, formatCount, formatDate, plural } from "../../lib/overview";
   import type { Board, Problem } from "../../lib/erdos";
   import { PLATFORM_COUNTS } from "../../lib/figures";
 
@@ -175,7 +175,7 @@ const data = {
     const lines = counts.map(
       ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, "follow-up")}</small>` : ""}`,
     );
-    tip.innerHTML = `<b>Erdős problem #${n}</b><small>${plural(counts.length, "platform")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}`;
+    tip.innerHTML = `<b>Erdős problem ${n}</b><small>${plural(counts.length, "platform")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}`;
     tip.style.display = "block";
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;
@@ -203,16 +203,15 @@ const data = {
     chosen = n;
     paint();
     works.hidden = false;
-    works.innerHTML = `<h2>Erdős problem #${n}</h2><p class="status">Loading…</p>`;
+    works.innerHTML = `<h2>Erdős problem ${n}</h2><p class="status">Loading…</p>`;
     const rows = await worksOf(n);
     if (chosen !== n) return;
-    const results = rows?.filter((r) => !r[6]).length ?? 0;
-    const steps = rows?.filter((r) => r[6]).reduce((a, r) => a + r[4], 0) ?? 0;
-    const counted = [results && plural(results, "work"), steps && `${plural(steps, "step")} towards open versions`]
-      .filter(Boolean)
-      .join(" and ");
-    works.innerHTML = `<h2>Erdős problem #${n}</h2>
-      <p class="links"><span>${rows ? counted : "Example data: there are no works to list."}</span>
+    // The same numbers as when hovering over the square.
+    const counts = problems.get(n)![3];
+    const total = counts.reduce((a, [, c]) => a + c, 0);
+    const followUps = counts.reduce((a, [, , f]) => a + f, 0);
+    works.innerHTML = `<h2>Erdős problem ${n}</h2>
+      <p class="links"><span>${rows ? contributionsText(total, followUps) : "Example data: there are no contributions to list."}</span>
       <a href="https://www.erdosproblems.com/${n}">The problem on erdosproblems.com</a>
       <a href="/search/#q=erdos%3A${n}">All of them in the search</a></p>
       <ul></ul><button type="button" class="more" hidden>Show more</button>`;

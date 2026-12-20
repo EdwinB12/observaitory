@@ -9,7 +9,7 @@ const label = (text: string) =>
 export const sourceDescription = (page: SourcePage): string => {
   const total = page.cumulative.at(-1) ?? 0;
   return label(
-    `${formatCount(total)} ${total === 1 ? "contribution" : "contributions"} to ${formatDate(page.snapshot)}; ` +
+    `${formatCount(total)} ${total === 1 ? "contribution" : "contributions"} up to ${formatDate(page.snapshot)}; ` +
       `${formatChange(growth(page.cumulative, 7))} in 7 days.`,
   );
 };
@@ -17,11 +17,11 @@ export const sourceDescription = (page: SourcePage): string => {
 export const overviewDescription = (data: Overview): string =>
   label(
     `Daily statistics on what ${data.sources.length} AI-assisted research platforms publish, ` +
-      `from mathematics to astronomy. Data to ${formatDate(data.dates.at(-1)!)}.`,
+      `from mathematics to astronomy. Data up to ${formatDate(data.dates.at(-1)!)}.`,
   );
 
 export const sourcesDescription = (pages: SourcePage[]): string =>
   label(
     `The ${pages.length} AI-assisted research platforms observAItory tracks, and what each counts as a contribution. ` +
-      `Data to ${formatDate(pages.map((p) => p.snapshot).sort().at(-1)!)}.`,
+      `Data up to ${formatDate(pages.map((p) => p.snapshot).sort().at(-1)!)}.`,
   );

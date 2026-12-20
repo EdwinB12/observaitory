@@ -82,6 +82,14 @@ export const threeDayAverage = (values: number[]): (number | null)[] =>
 export const plural = (n: number, one: string, many = `${one}s`): string =>
   `${formatCount(n)} ${n === 1 ? one : many}`;
 
+/** "4 contributions, 3 of them follow-ups": a total, and how many of it respond to another. */
+export function contributionsText(total: number, followUps: number): string {
+  const counted = plural(total, "contribution");
+  if (followUps === 0) return counted;
+  if (followUps === total) return `${counted}, ${total === 1 ? "a follow-up" : "all follow-ups"}`;
+  return `${counted}, ${followUps === 1 ? "1 of them a follow-up" : `${formatCount(followUps)} of them follow-ups`}`;
+}
+
 export const formatCount = (n: number): string => n.toLocaleString("en-GB");
 
 export const formatDate = (iso: string): string =>

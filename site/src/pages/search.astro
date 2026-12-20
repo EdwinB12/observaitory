@@ -2,6 +2,7 @@
 import "katex/dist/katex.min.css";
 import Notice from "../components/Notice.astro";
 import Page from "../layouts/Page.astro";
+import { dataKind } from "../lib/data";
 ---
 
 <Page
@@ -27,13 +28,13 @@ import Page from "../layouts/Page.astro";
         <label class="check"><input id="several" type="checkbox" disabled /> On several platforms</label>
       </div>
     </form>
-    <p id="status" class="status" aria-live="polite">Loading the search…</p>
+    <p id="status" class="status" aria-live="polite" data-kind={dataKind}>Loading the search…</p>
     <ul id="results" class="results"></ul>
     <button id="more" class="more" type="button" hidden>Show more</button>
     <p class="note">
-      Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Results are newest
-      first. A work posted on several platforms is listed once, where it was posted first, with links to its other postings; a
-      follow-up whose result also matches is counted under it. Each title links to its page on the platform, where
+      Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Contributions are
+      listed newest first. A work posted on several platforms is listed once, where it was posted first, with links to its other postings; a
+      follow-up is counted under the contribution it responds to when both match. Each title links to its page on the platform, where
       its authors are named.
     </p>
   </div>
@@ -139,7 +140,7 @@ import Page from "../layouts/Page.astro";
       hits = null;
       results.replaceChildren();
       more.hidden = true;
-      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}, up to ${formatDate(index.meta.until)}.`;
+      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}. Data up to ${formatDate(index.meta.until)}.`;
       return;
     }
     status.textContent = "Searching…";
@@ -156,8 +157,8 @@ import Page from "../layouts/Page.astro";
     ];
     status.textContent =
       found.ids.length === 0
-        ? `No results${what}${filtered ? " with these filters" : ""}.`
-        : `${plural(found.ids.length, "result")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
+        ? `No contributions${what}${filtered ? " with these filters" : ""}.`
+        : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
     await showMore();
   }
 
@@ -165,7 +166,9 @@ import Page from "../layouts/Page.astro";
   index = await SearchIndex.open();
   if (!index) {
     status.textContent =
-      "Search needs real records: its files are built from them by the pipeline (python -m pipeline.search), and there are none here.";
+      status.dataset.kind === "example"
+        ? "Search is not available with example data."
+        : "The search could not be loaded. Please try again later.";
   } else {
     for (const s of index.meta.sources) source.add(new Option(s.name, s.key));
     for (const f of index.meta.fields) field.add(new Option(f.name, f.key));

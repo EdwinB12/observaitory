@@ -217,7 +217,7 @@ askully:
     Each post is one contribution, dated by the day it was posted. Askully lets each submitter
     make at most 3 posts in any 7 days. Submitters are the authors named on the list of posts,
     counted once each.
-  licence: Chosen per post (CC BY 4.0, CC BY-SA 4.0 or CC BY-NC-ND 4.0)
+  licence: the licence each post's author chose (CC BY 4.0, CC BY-SA 4.0 or CC BY-NC-ND 4.0)
   areas: Contributions by category, as Askully sorts its posts, following arXiv.
   ai: >-
     Each post says how the work was generated: names are read from that text.

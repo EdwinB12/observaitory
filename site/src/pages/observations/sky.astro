@@ -37,7 +37,7 @@ const inline = example ? sky : null;
     <p class="lede">
       The objects that AI-assisted astronomy on the platforms we follow is about, placed on the sky from what the platforms
       give: mostly stars, but also galaxies, quasars, pulsars and transients. Hover over or tap a point for details; choose
-      it to list its work below the figure.
+      it to list its contributions below the figure.
     </p>
     <dl class="facts">
       {facts.map(([value, text]) => (
@@ -69,13 +69,13 @@ const inline = example ? sky : null;
           viewBox="-292 -151 584 302"
           role="img"
           tabindex="0"
-          aria-label="All-sky map of the objects of AI-assisted astronomy. With the keyboard, the arrow keys go from object to object and Enter lists its work."
+          aria-label="All-sky map of the objects of AI-assisted astronomy. With the keyboard, the arrow keys go from object to object and Enter lists its contributions."
         ></svg>
         <p class="status" id="status">Loading the map…</p>
         <div class="legend" id="legend"></div>
       </Fragment>
       All-sky map in galactic coordinates; the dashed line is the ecliptic. Each object is placed from what its platform gives (a position, a Gaia number or a name holding its
-      coordinates), never looked up in a catalogue. Larger points have more results; small points are objects from the tables
+      coordinates), never looked up in a catalogue. Larger points have more contributions, follow-ups left out; small points are objects from the tables
       of batches. Colours show the platform's category for the work, or the catalogue of the object's name. The Solar System is
       left out. Data up to {formatDate(sky.until)}.
     </Figure>
@@ -87,7 +87,7 @@ const inline = example ? sky : null;
 </Page>
 
 <script>
-  import { formatDate, plural } from "../../lib/overview";
+  import { contributionsText, formatDate, plural } from "../../lib/overview";
   import { categoryColour, eclipticLine, project, SKY_BATCH, SKY_NONE, skyGrid, skyOutline } from "../../lib/figures";
   import type { Sky } from "../../lib/sky";
 
@@ -237,11 +237,11 @@ const inline = example ? sky : null;
         if (parent >= 0 && listed.has(parent)) under.set(parent, (under.get(parent) ?? 0) + 1);
       }
       const lines = all.filter((k) => !(data!.rows[k][4] >= 0 && listed.has(data!.rows[k][4])));
-      const followUps = all.length - lines.length;
+      const followUps = all.filter((k) => data!.rows[k][4] !== -1).length;
       const heading = name ? esc(name) : i >= 0 ? place(ra, dec) : "An object in a batch's table";
       const simbad = `https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=${ra}+${dec}&Radius=1&Radius.unit=arcmin`;
       const search = name ? `<a href="/search/#q=${encodeURIComponent(name)}">In the search</a>` : "";
-      const count = `${plural(lines.length, "contribution")}${followUps ? ` and ${plural(followUps, "follow-up")}` : ""}`;
+      const count = contributionsText(all.length, followUps);
       works.hidden = false;
       works.innerHTML = `<h2>${heading}</h2>
         <p class="links"><span>${count}</span><span>l ${(i >= 0 ? data!.objects[i][3] : data!.batch[-1 - i][2]).toFixed(3)}°, b ${(i >= 0 ? data!.objects[i][4] : data!.batch[-1 - i][3]).toFixed(3)}° · RA ${ra.toFixed(4)}°, Dec ${dec.toFixed(4)}°</span>

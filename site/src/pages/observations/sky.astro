@@ -3,6 +3,7 @@ import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
+import { embed } from "../../lib/embed";
 import { dataKind } from "../../lib/data";
 import { formatCount, formatDate } from "../../lib/overview";
 import { loadSky } from "../../lib/sky";
@@ -81,7 +82,7 @@ const inline = example ? sky : null;
 
   <section class="read works" id="works" hidden aria-live="polite"></section>
   <div id="tip" role="tooltip"></div>
-  <script type="application/json" id="sky-data" set:html={JSON.stringify({ inline })} />
+  <script type="application/json" id="sky-data" set:html={embed({ inline })} />
 </Page>
 
 <script>

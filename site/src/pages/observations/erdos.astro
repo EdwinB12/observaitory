@@ -5,14 +5,13 @@ import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
 import { embed } from "../../lib/embed";
-import { dataKind, loadOverview } from "../../lib/data";
+import { dataKind } from "../../lib/data";
 import { loadBoard } from "../../lib/erdos";
-import { formatCount, formatDate, sourceColors } from "../../lib/overview";
+import { formatCount, formatDate } from "../../lib/overview";
 
 // spec.md §8.4. Never show whether a problem is solved: erdosproblems.com chose not to.
 const board = loadBoard();
-const colors = sourceColors(loadOverview());
-const onSeveral = (k: number) => board.problems.filter((p) => p[3].length >= k).length;
+const onSeveral = (k: number) => board.problems.filter((p) => p[2].length >= k).length;
 const facts = [
   [board.problems.length, "problems with AI-assisted work"],
   [onSeveral(2), "on two or more platforms, follow-ups included"],
@@ -20,7 +19,6 @@ const facts = [
 ] as const;
 const data = {
   ...board,
-  colors: board.sources.map((s) => colors.get(s.name) ?? "var(--ink)"),
   example: dataKind === "example",
 };
 ---
@@ -59,8 +57,7 @@ const data = {
         <div class="controls" role="group" aria-label="Colour by">
           <span>Colour by</span>
           <button type="button" data-mode="sources" aria-pressed="true">Number of platforms</button>
-          <button type="button" data-mode="first" aria-pressed="false">First platform</button>
-          <button type="button" data-mode="month" aria-pressed="false">Month first posted</button>
+          <button type="button" data-mode="month" aria-pressed="false">Month of earliest work</button>
         </div>
         <div class="board" id="board" role="group" aria-label="Erdős problems. Use the arrow keys to go from square to square and Enter to list its contributions."></div>
         <div class="legend" id="legend"></div>
@@ -68,8 +65,7 @@ const data = {
       Erdős problems 1 to {formatCount(board.last)}, the highest number any platform has addressed; empty squares have no work on
       the platforms we follow. A problem counts for a platform when one of its contributions names it, in its identifiers or its
       title; follow-ups, such as the steps of a reduction, are included. Each platform's own page leaves follow-ups out of its
-      shared problems, so its numbers, and which platform was first, can differ. "First" is the earliest posting among the platforms we
-      follow, not the first anywhere. The board shows where work was posted, not whether a problem is solved. Data up to
+      shared problems, so its numbers can differ. The month is that of the earliest work on the platforms we follow. The board shows where work was posted, not whether a problem is solved. Data up to
       {" "}{formatDate(board.until)}.
     </Figure>
   </div>
@@ -86,7 +82,7 @@ const data = {
   import { arrowKeys, KEYS_HINT } from "../../lib/squares";
 
   type Row = [string, string, number, string, number, [number, string][], 0 | 1];
-  const data: Board & { colors: string[]; example: boolean } = JSON.parse(
+  const data: Board & { example: boolean } = JSON.parse(
     document.getElementById("board-data")!.textContent!,
   );
   const problems = new Map<number, Problem>(data.problems.map((p) => [p[0], p]));
@@ -118,12 +114,8 @@ const data = {
   type Mode = { color: (p: Problem) => string; legend: () => [string, string][] };
   const modes: Record<string, Mode> = {
     sources: {
-      color: (p) => PLATFORM_COUNTS[Math.min(p[3].length, 4)],
+      color: (p) => PLATFORM_COUNTS[Math.min(p[2].length, 4)],
       legend: () => [[PLATFORM_COUNTS[1], "1 platform"], [PLATFORM_COUNTS[2], "2"], [PLATFORM_COUNTS[3], "3"], [PLATFORM_COUNTS[4], "4 or more"]],
-    },
-    first: {
-      color: (p) => data.colors[p[2]],
-      legend: () => [...new Set(data.problems.map((p) => p[2]))].sort().map((i) => [data.colors[i], name(i)]),
     },
     month: {
       color: (p) => monthColor(month(p[1])),
@@ -134,9 +126,9 @@ const data = {
   let chosen = 0;
 
   function summary(p: Problem): string {
-    const [n, day, first, counts] = p;
+    const [n, , counts] = p;
     const parts = counts.map(([i, c]) => `${name(i)} ${formatCount(c)}`).join(", ");
-    return `Erdős problem ${n}: ${plural(counts.length, "platform")}. ${parts}. First: ${name(first)}, ${formatDate(day)}.`;
+    return `Erdős problem ${n}: ${plural(counts.length, "platform")}. ${parts}.`;
   }
 
   /** Narrow boards run downwards, 20 problems a row, so the squares stay large enough to tap. */
@@ -177,11 +169,11 @@ const data = {
   }
 
   function show(cell: HTMLElement, x: number, y: number): void {
-    const [n, day, first, counts] = problems.get(Number(cell.dataset.n))!;
+    const [n, , counts] = problems.get(Number(cell.dataset.n))!;
     const lines = counts.map(
       ([i, c, f]) => `${escape(name(i))}: ${plural(c, "contribution")}${f ? `<small>including ${plural(f, "follow-up")}</small>` : ""}`,
     );
-    tip.innerHTML = `<b>Erdős problem ${n}</b><small>${plural(counts.length, "platform")} · first on ${escape(name(first))}, ${formatDate(day)}</small>${lines.join("<br>")}${cell.matches(":focus-visible") ? KEYS_HINT : ""}`;
+    tip.innerHTML = `<b>Erdős problem ${n}</b><small>${plural(counts.length, "platform")}</small>${lines.join("<br>")}${cell.matches(":focus-visible") ? KEYS_HINT : ""}`;
     tip.style.display = "block";
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;
@@ -213,7 +205,7 @@ const data = {
     const rows = await worksOf(n);
     if (chosen !== n) return;
     // The same numbers as when hovering over the square.
-    const counts = problems.get(n)![3];
+    const counts = problems.get(n)![2];
     const total = counts.reduce((a, [, c]) => a + c, 0);
     const followUps = counts.reduce((a, [, , f]) => a + f, 0);
     works.innerHTML = `<h2>Erdős problem ${n}</h2>

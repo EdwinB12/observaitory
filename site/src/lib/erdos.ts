@@ -2,9 +2,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dataKind, loadOverview } from "./data";
 
-/** A problem: its number, the day and source of its first posting, and per source
+/** A problem: its number, the day of its earliest work, and per source
  * `[source, contributions, of which follow-ups]`, most first. Sources are indices. */
-export type Problem = [number, string, number, [number, number, number][]];
+export type Problem = [number, string, [number, number, number][]];
 
 export interface Board {
   until: string;
@@ -40,7 +40,7 @@ function exampleBoard(): Board {
       return [i, c, Math.floor(c * random() * 0.6)];
     });
     const day = overview.dates[Math.floor(random() * overview.dates.length)];
-    problems.push([n, day, on[Math.floor(random() * on.length)], counts.sort((a, b) => b[1] - a[1])]);
+    problems.push([n, day, counts.sort((a, b) => b[1] - a[1])]);
   }
   return { until: overview.snapshot, sources, last: 640, problems };
 }

@@ -18,7 +18,7 @@ def test_a_problem_is_named_in_the_title() -> None:
     assert problems(at("example", "b", title="A sum-free set")) == set()
 
 
-def test_the_board_counts_sources_and_the_first_posting(tmp_path: Path) -> None:
+def test_the_board_counts_sources_and_dates_the_earliest_work(tmp_path: Path) -> None:
     records = [
         at("other", "late", title="Erdős problem #7, again", published_at=utc(5)),
         at("example", "early", title="Erdős problem #7", published_at=utc(2)),
@@ -36,8 +36,8 @@ def test_the_board_counts_sources_and_the_first_posting(tmp_path: Path) -> None:
     # Withdrawn and later records are left out; the last number is the highest one addressed.
     assert data["last"] == 12
     assert data["problems"] == [
-        [7, "2026-01-02", 0, [[0, 2, 0], [1, 1, 0]]],
-        [12, "2026-01-04", 0, [[0, 1, 0]]],
+        [7, "2026-01-02", [[0, 2, 0], [1, 1, 0]]],
+        [12, "2026-01-04", [[0, 1, 0]]],
     ]
     assert list(out) == ["board.json", "works/0.json"]
 
@@ -50,7 +50,7 @@ def test_the_first_posting_of_a_day_is_the_earliest_by_time(tmp_path: Path) -> N
         at("other", "morning", title=title, published_at=utc(3, 9), **same),
     ]
     out = board(tmp_path, records)
-    assert out["board.json"]["problems"] == [[7, "2026-01-03", 1, [[0, 1, 0], [1, 1, 0]]]]
+    assert out["board.json"]["problems"] == [[7, "2026-01-03", [[0, 1, 0], [1, 1, 0]]]]
     (work,) = out["works/0.json"]["7"]
     assert (work[1], work[5]) == (
         "https://example.org/morning",

@@ -204,7 +204,7 @@ def _when(record: Record) -> datetime:
 
 
 def posted(record: Record) -> tuple[datetime, str]:
-    """The order of posting, first on record first (spec §6.3): by full time, not by day, and by
+    """The order of posting, earliest first (spec §6.3): by full time, not by day, and by
     record id when two times are equal. Everything that says which posting was first uses it."""
     return _when(record), record.record_id
 

@@ -53,7 +53,6 @@ export interface SourcePage {
   acrossSources?: {
     copies: { source: string; count: number }[];
     sharedProblems: number;
-    firstOnProblems: number;
   };
   /** Contributions by the AI they declare, for this source only (spec.md §7.1). */
   declaredAi?: {

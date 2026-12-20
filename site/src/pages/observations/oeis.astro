@@ -12,7 +12,7 @@ const blocks = Math.floor(strip.last / strip.block) + 1;
 const A = (n: number) => `A${String(n).padStart(6, "0")}`;
 const facts = [
   [strip.sequences, "sequences with AI-assisted work"],
-  [strip.several, "on two or more sources, follow-ups included"],
+  [strip.several, "on two or more platforms, follow-ups included"],
   [strip.blocks.length, `of ${formatCount(blocks)} blocks reached`],
 ] as const;
 const data = { ...strip, example: dataKind === "example" };
@@ -29,7 +29,7 @@ const data = { ...strip, example: dataKind === "example" };
     <h1>OEIS sequences, by block</h1>
     <p class="lede">
       Every sequence of the <a href="https://oeis.org/">OEIS</a>, in blocks of 1,000 by its A-number, shaded by how many
-      sequences in each block have AI-assisted work on the sources we follow. Hover over or tap a block for details; choose it
+      sequences in each block have AI-assisted work on the platforms we follow. Hover over or tap a block for details; choose it
       to list its sequences below the figure.
     </p>
     <dl class="facts">
@@ -48,13 +48,13 @@ const data = { ...strip, example: dataKind === "example" };
         <div class="controls" role="group" aria-label="Colour by">
           <span>Colour by</span>
           <button type="button" data-mode="all" aria-pressed="true">Sequences with work</button>
-          <button type="button" data-mode="several" aria-pressed="false">On two or more sources</button>
+          <button type="button" data-mode="several" aria-pressed="false">On two or more platforms</button>
         </div>
         <div class="strip" id="strip" role="group" aria-label="Blocks of OEIS sequences"></div>
         <div class="legend" id="legend"></div>
       </Fragment>
       OEIS sequences A000000 to {A(blocks * strip.block - 1)}, in blocks of 1,000, a row being 25,000 sequences (10,000 on
-      narrow screens); empty blocks have no sequence with work on the sources we follow. A sequence counts when a contribution
+      narrow screens); empty blocks have no sequence with work on the platforms we follow. A sequence counts when a contribution
       names it, in its identifiers or its title; follow-ups are included. Each platform's own page counts
       results only, so its numbers of shared problems can differ. The figure shows where work was posted, not what it
       found. Data up to {formatDate(strip.until)}.
@@ -124,7 +124,7 @@ const data = { ...strip, example: dataKind === "example" };
       const block = blocks.get(b);
       parts.push(
         block
-          ? `<span class="cell" data-b="${b}" tabindex="0" role="button" aria-label="${range(b)}: ${plural(block[1], "sequence")} with work, ${formatCount(block[2])} on two or more sources"></span>`
+          ? `<span class="cell" data-b="${b}" tabindex="0" role="button" aria-label="${range(b)}: ${plural(block[1], "sequence")} with work, ${formatCount(block[2])} on two or more platforms"></span>`
           : `<span class="cell"></span>`,
       );
     }

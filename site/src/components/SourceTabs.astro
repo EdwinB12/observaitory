@@ -9,16 +9,16 @@ interface Props {
 const { sources, current } = Astro.props;
 ---
 
-<nav class="plate" aria-label="Sources">
-  <a href="/sources/" aria-current={current === undefined ? "page" : undefined}>All sources</a>
+<nav class="plate" aria-label="Platforms">
+  <a href="/platforms/" aria-current={current === undefined ? "page" : undefined}>All platforms</a>
   {sources.map(({ key, name }) => (
-    <a href={`/sources/${key}/`} aria-current={current === key ? "page" : undefined}>{name}</a>
+    <a href={`/platforms/${key}/`} aria-current={current === key ? "page" : undefined}>{name}</a>
   ))}
 </nav>
 
 <script>
   // On a phone the tabs scroll sideways: bring the current one into view.
-  const tab = document.querySelector<HTMLElement>('nav[aria-label="Sources"] [aria-current]');
+  const tab = document.querySelector<HTMLElement>('nav[aria-label="Platforms"] [aria-current]');
   const strip = tab?.parentElement;
   if (tab && strip) strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - 16;
   // Once scrolled to the end, the fade goes.

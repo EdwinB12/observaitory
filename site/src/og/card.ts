@@ -106,8 +106,8 @@ export function overviewCard(data: Overview, largest: Overview["sources"], colou
   <line x1="640" x2="1136" y1="490.5" y2="490.5" stroke="${tokens.ink}" stroke-opacity="0.2"/>`;
   const n = data.sources.length;
   return frame(
-    `${n} SOURCE${n === 1 ? "" : "S"} TRACKED`,
-    `DATA TO ${shortDate(data.dates.at(-1)!)} · COUNTS DIFFER BY SOURCE`,
+    `${n} PLATFORM${n === 1 ? "" : "S"} TRACKED`,
+    `DATA TO ${shortDate(data.dates.at(-1)!)} · COUNTS DIFFER BY PLATFORM`,
     body,
   );
 }
@@ -133,10 +133,10 @@ export function sourcesCard(pages: SourcePage[], colours: Map<string, string>): 
       ? `<text x="${at(shown.length).x + 44}" y="${at(shown.length).y}" font-family="${HEAD}" font-size="28" fill="${tokens.muted}">and ${more} more</text>`
       : "");
   const body = `
-  <text x="${PAD}" y="232" font-family="${HEAD}" font-size="64" letter-spacing="-2" fill="${tokens.text}">Sources</text>
+  <text x="${PAD}" y="232" font-family="${HEAD}" font-size="64" letter-spacing="-2" fill="${tokens.text}">Platforms</text>
   ${rows}`;
   const latest = pages.map((p) => p.snapshot).sort().at(-1)!;
-  return frame(`${pages.length} SOURCES TRACKED`, `DATA TO ${shortDate(latest)} · COUNTS DIFFER BY SOURCE`, body);
+  return frame(`${pages.length} PLATFORMS TRACKED`, `DATA TO ${shortDate(latest)} · COUNTS DIFFER BY PLATFORM`, body);
 }
 
 /** For pages without numbers. */

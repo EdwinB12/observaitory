@@ -14,15 +14,15 @@ const total = Object.values(data.perSource).reduce((a, rows) => a + rows.reduce(
 const facts = data.weeks.length
   ? ([
       [formatCount(named), "contributions name a model"],
-      [`${Math.round((named / Math.max(1, total)) * 100)}%`, `of ${formatCount(total)} on those sources since ${formatDate(data.weeks[0])}`],
-      [formatCount(data.sources.length), "sources declare one"],
+      [`${Math.round((named / Math.max(1, total)) * 100)}%`, `of ${formatCount(total)} on those platforms since ${formatDate(data.weeks[0])}`],
+      [formatCount(data.sources.length), "platforms declare one"],
     ] as const)
   : [];
 ---
 
 <Page
   title="Which AI, over time: observAItory"
-  description="Week by week, which companies' AI models the contributions on the sources we follow name."
+  description="Week by week, which companies' AI models the contributions on the platforms we follow name."
 >
   <Notice slot="notice" />
 
@@ -30,7 +30,7 @@ const facts = data.weeks.length
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
     <h1>Which AI, over time</h1>
     <p class="lede">
-      Week by week, how the AI models that contributions name divide between companies, or between models, as the sources
+      Week by week, how the AI models that contributions name divide between companies, or between models, as the platforms
       declare them. Hover over or tap the chart for a week's numbers.
     </p>
     <dl class="facts">
@@ -46,9 +46,9 @@ const facts = data.weeks.length
   <div class="plate">
     <Figure number={1} example={example}>
       <Fragment slot="content">
-        <div class="controls" role="group" aria-label="Source">
-          <span>Source</span>
-          <button type="button" data-source="all" aria-pressed="true">All sources</button>
+        <div class="controls" role="group" aria-label="Platform">
+          <span>Platform</span>
+          <button type="button" data-source="all" aria-pressed="true">All platforms</button>
           {data.sources.map(({ key, name }) => (
             <button type="button" data-source={key} aria-pressed="false">
               {name}
@@ -70,7 +70,7 @@ const facts = data.weeks.length
         <svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Weekly share of each company among the AI models named"></svg>
         <div class="legend" id="legend"></div>
       </Fragment>
-      <span id="caption"></span> Models are as the sources declare them, never checked; tools are not counted. The last week ends
+      <span id="caption"></span> Models are as the platforms declare them, never checked; tools are not counted. The last week ends
       on {formatDate(data.until)}.
     </Figure>
     <ol id="events" hidden></ol>
@@ -224,10 +224,10 @@ const facts = data.weeks.length
         .map(([name, colour, dashed]) => `<span><i class="${dashed ? "dashed" : ""}" style="--c:${colour}"></i>${esc(name)}</span>`)
         .join("") +
       `<span><i class="cumulative-key"></i>running total (right axis)</span>`;
-    const label = source === "all" ? "All sources together" : data.sources.find((s) => s.key === source)!.name;
+    const label = source === "all" ? "All platforms together" : data.sources.find((s) => s.key === source)!.name;
     $("caption").innerHTML =
       `${esc(label)}, by week (from Monday, UTC). Each line is a share of all the AI model names given that week, so the lines add up to 100%. A contribution naming several models counts once for each; weeks with fewer than ${data.min} contributions naming a model have no share.` +
-      (source === "all" ? " Every name counts the same, so sources with more contributions weigh more, and a work posted on two sources counts on both." : "") +
+      (source === "all" ? " Every name counts the same, so platforms with more contributions weigh more, and a work posted on two platforms counts on both." : "") +
       (by === "model" ? " The eight models most named; “Version not stated” is for names such as “Claude” alone." : "") +
       " The shaded curve is the running total of contributions naming a model, on the right axis." +
       (events ? (shown.length ? (titles ? " Dashed lines: AI news." : " Dashed lines: AI news, numbered as in the list below.") : " No AI news falls within these weeks.") : "");

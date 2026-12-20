@@ -4,7 +4,7 @@
  * Words are read with the same rules as the pipeline; its stop words and letters come in meta.json.
  */
 
-import { fold } from "./fold";
+import { fold } from "./fold.ts";
 
 export interface Meta {
   count: number;
@@ -86,41 +86,58 @@ function fileName(prefix: string): string {
   return [...prefix].map((c) => (/^[a-z0-9]$/i.test(c) ? c : `~${c.codePointAt(0)!.toString(16)}`)).join("");
 }
 
+/** A file of the index could not be fetched, which is not the same as finding nothing. */
+export class LoadError extends Error {}
+
 export class SearchIndex {
+  readonly meta: Meta;
+  private base: string;
+  private facets: Facets;
   private files = new Map<string, Promise<any>>();
   private stop: Set<string>;
   /** For a step towards a version with no result: the version's place in `facets.steps`. */
   private version = new Map<number, number>();
 
-  private constructor(
-    private base: string,
-    readonly meta: Meta,
-    private facets: Facets,
-  ) {
+  private constructor(base: string, meta: Meta, facets: Facets) {
+    this.base = base;
+    this.meta = meta;
+    this.facets = facets;
     this.stop = new Set(meta.stopWords);
     (facets.steps ?? []).forEach(([, deltas], v) => {
       for (const id of undelta(deltas)) this.version.set(id, v);
     });
   }
 
-  /** The index, or null when no search files were built (example data). */
+  /** The index, or null when it has no files (example data) or they could not be fetched. */
   static async open(base = "/data/search/"): Promise<SearchIndex | null> {
     const get = async (path: string) => {
-      const response = await fetch(base + path);
-      return response.ok ? response.json() : null;
+      const response = await fetch(base + path).catch(() => null);
+      return response?.ok ? response.json() : null;
     };
     const [meta, facets] = await Promise.all([get("meta.json"), get("facets.json")]);
     return meta && facets ? new SearchIndex(base, meta, facets) : null;
   }
 
+  /** A file, fetched once. One that could not be fetched is asked for again the next time. */
   private file(path: string): Promise<any> {
     if (!this.files.has(path)) {
-      this.files.set(
-        path,
-        fetch(this.base + path).then((r) => (r.ok ? r.json() : {})),
-      );
+      const load = this.load(path);
+      load.catch(() => this.files.delete(path));
+      this.files.set(path, load);
     }
     return this.files.get(path)!;
+  }
+
+  private async load(path: string): Promise<any> {
+    try {
+      const response = await fetch(this.base + path);
+      // No word, or no identifier, belongs in a file that does not exist: it finds nothing.
+      if (response.status === 404 && !path.startsWith("records/")) return {};
+      if (response.ok) return await response.json();
+    } catch {
+      // No connection, or an answer cut short.
+    }
+    throw new LoadError(path);
   }
 
   fold(text: string): string {
@@ -130,6 +147,11 @@ export class SearchIndex {
   words(text: string): string[] {
     const found = this.fold(text).match(/[\p{L}\p{N}]+/gu) ?? [];
     return [...new Set(found.filter((w) => w.length > 1 && !this.stop.has(w)))];
+  }
+
+  /** Whether a query has only words that are never searched, such as "the" or "C++". */
+  onlyIgnored(query: string): boolean {
+    return query.trim() !== "" && !this.identifier(query) && this.words(query).length === 0;
   }
 
   /** The canonical key of a query that is an identifier (spec.md §6.1), or null. */

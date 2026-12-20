@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import { LoadError, SearchIndex } from "./search.ts";
+
+// A small index: two contributions, "graph" in both and "sum" in the second.
+const files: Record<string, unknown> = {
+  "meta.json": {
+    count: 2, until: "2026-01-02", chunk: 10, keyFiles: 1, sources: [{ key: "a", name: "A" }],
+    fields: [{ key: "m", name: "M" }], namespaces: ["oeis"], split: {}, stopWords: ["the", "of"], letters: {},
+  },
+  "facets.json": {
+    source: "00", field: "00", kind: "rr", several: "00", foldUnder: {}, copyOf: {},
+    days: [["2026-01-02", 0], ["2026-01-01", 1]],
+  },
+  "words/gr.json": { graph: [0, 1] },
+  "words/su.json": { sum: [1] },
+  "records/0.json": [["One", "u1", "2026-01-02", [], []], ["Two", "u2", "2026-01-01", [], []]],
+};
+let broken = new Map<string, number | "offline">();
+let asked: string[] = [];
+globalThis.fetch = (async (url: string) => {
+  asked.push(url);
+  const fault = broken.get(url);
+  if (fault === "offline") throw new TypeError("no connection");
+  if (fault) return new Response("<html>", { status: fault });
+  return url in files ? Response.json(files[url]) : new Response("<html>", { status: 404 });
+}) as typeof fetch;
+afterEach(() => ((broken = new Map()), (asked = [])));
+
+const open = async () => (await SearchIndex.open(""))!;
+
+test("finds the contributions with every word", async () => {
+  const index = await open();
+  assert.deepEqual((await index.search("graph")).ids, [0, 1]);
+  assert.deepEqual((await index.search("the graph sum")).ids, [1]);
+});
+
+test("a word with no file finds nothing", async () => {
+  assert.deepEqual((await (await open()).search("zebra")).ids, []);
+});
+
+for (const fault of [500, "offline"] as const) {
+  test(`a file that fails to load (${fault}) is an error, and is asked for again`, async () => {
+    const index = await open();
+    broken.set("words/gr.json", fault);
+    await assert.rejects(index.search("graph"), LoadError);
+    broken.clear();
+    assert.deepEqual((await index.search("graph")).ids, [0, 1]);
+    await index.search("graph");
+    assert.equal(asked.filter((url) => url === "words/gr.json").length, 2);
+  });
+}
+
+test("a missing file of records is an error", async () => {
+  const index = await open();
+  broken.set("records/0.json", 404);
+  await assert.rejects(index.rows([0]), LoadError);
+  broken.clear();
+  assert.equal((await index.rows([0])).get(0)![0], "One");
+});
+
+test("there is no index when its files cannot be fetched", async () => {
+  broken.set("meta.json", "offline");
+  assert.equal(await SearchIndex.open(""), null);
+});
+
+test("tells words that are never searched from a search", async () => {
+  const index = await open();
+  for (const query of ["the", "C++", "of the", "+"]) assert.equal(index.onlyIgnored(query), true, query);
+  for (const query of ["", "graph", "the graph", "A000045", "oeis:a1"]) assert.equal(index.onlyIgnored(query), false, query);
+});

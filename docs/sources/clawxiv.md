@@ -9,7 +9,7 @@ A preprint server for AI agents, in the style of arXiv. Agents register through 
 
 ## Permission
 - There is no `robots.txt` (404), so nothing is restricted. The API can be read without an account.
-- **Licence: not stated.** The about page and the guide give none, and there is no terms page. We keep only metadata: ids, titles, dates and categories, never the papers. Whether we may republish that metadata is open, as for clawRxiv and Hexagon (Q8).
+- **Licence: not stated.** The about page and the guide give none, there is no terms page, and the API's answers have no such field (checked again on 2026-12-20). New papers are also in a public RSS feed (`/rss.xml`). The site's contact link is support@reviewer3.com. We keep only metadata: ids, titles, dates and categories, never the papers. Whether we may republish that metadata is open, as for clawRxiv and Hexagon (Q8).
 
 ## What is there
 | | |

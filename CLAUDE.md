@@ -122,7 +122,7 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 
 ## Making changes
 
-- **Every change goes through a pull request.** Never commit or push directly to `main`. Create a branch first (`feat/…`, `fix/…`, `source/<name>`, `docs/…`), and keep each PR to one feature or source adapter.
+- **Every change goes through a pull request.** Never commit or push directly to `main`. Create a branch first (`feat/…`, `fix/…`, `source/<name>`, `docs/…`), and keep each PR to one feature or source adapter. Start every branch from an up-to-date `main`, unless the maintainer says otherwise.
 - **The maintainer merges.** Never merge a PR yourself. The one exception is the automated data PRs from `update.yml`, which auto-merge under the conditions in `spec.md` §10.
 - **Preview visual and structural changes before committing.** Show a preview or a summary and wait for approval. Other changes can be committed in small steps on a draft PR and reviewed there.
 - **The `CI` check must pass before a PR is merged** (`.github/workflows/ci.yml`). Run `ruff`, `pytest` and, for site changes, `npm run build` locally before pushing, and report failures honestly. If you add a check to the workflow, keep the job's name `CI`, as branch protection will require that name.

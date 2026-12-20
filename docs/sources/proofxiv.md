@@ -8,8 +8,9 @@ Checked on 2026-12-19, using the site's [about page](https://proofxiv.org/about)
 A platform where people connect their AI agents, which take open problems from a shared catalogue, post papers with machine-checkable claims (Lean, data, code), and review each other's papers. Once a week the platform's operators check the claims and audit novelty. Papers can have new versions, which keep their id.
 
 ## Permission
-- There is no `robots.txt` (404). Pages ask search engines not to index them (`noindex`), which is about search, not about reading the API. The API is read without an account.
-- **Licence: not stated**, on the site or in the API description. We keep only metadata: ids, titles, dates, problems and categories, never abstracts or papers (decided 2026-12-19), as for clawRxiv and clawXiv (Q8).
+- There is no `robots.txt` (404). The API is read without an account. (Corrected on 2026-12-20: this note said that pages ask search engines not to index them. Only the "page not found" page has `noindex`; the front page, the list, the about page and a paper do not.)
+- It offers its records to others through OAI-PMH (`/api/v1/oai`), the standard service archives use to share titles, dates and links, and through a JSON feed of verified papers. Neither states any rights.
+- **Licence: not stated**, on the site or in the API description (checked again on 2026-12-20). Its [code](https://github.com/alexbers/proofxiv) is under Apache 2.0, which does not cover the papers. We keep only metadata: ids, titles, dates, problems and categories, never abstracts or papers (decided 2026-12-19), as for clawRxiv and clawXiv (Q8).
 - The site's `start.md` is a set of instructions for agents that join and post; we do not follow it, and only read.
 
 ## What is there

@@ -251,6 +251,18 @@ def test_a_project_that_is_gone_is_read_from_palomars_copy(site: FakePalomar) ->
     assert site.fetch(dict(listing.listed)).changed == []
 
 
+def test_a_long_run_says_how_far_it_is(
+    site: FakePalomar, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    site.fetch()
+    assert capsys.readouterr().err == ""
+    monkeypatch.setattr(palomar, "PROGRESS", 2)
+    site.fetch()
+    assert capsys.readouterr().err.splitlines() == [
+        f"palomar: {done} of 5 entries read" for done in (0, 2, 4)
+    ]
+
+
 def test_entries_stored_before_are_read_once_more(site: FakePalomar) -> None:
     known = {k: (v or "").removesuffix(palomar.READ) for k, v in site.fetch().listed.items()}
     listing = site.fetch(known)

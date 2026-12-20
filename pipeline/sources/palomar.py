@@ -5,6 +5,7 @@ What is counted, and why, is in docs/sources/palomar.md.
 
 import hashlib
 import json
+import sys
 import time
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
@@ -31,6 +32,7 @@ LISTINGS = 3  # tries at a complete list, as the registry can change while we re
 READ = ":ai1"
 UNREAD = ":ai-unread"  # ends the fingerprint of an entry whose declaration is to be read again
 FILES_AT_ONCE = 50  # projects whose file is read in one query
+PROGRESS = 250  # entries between two lines of progress, about every five minutes
 FAILURES = 3  # full records that fail in a row before the others are left for the next run
 LONGEST_FILE = 200_000  # characters of a formalization.yaml; real ones have a few thousand
 # The group of an arXiv class, by the part before the dot. Anything else is "Other".
@@ -212,7 +214,10 @@ def _declarations(
     """
     paths: dict[str, str | None] = {}
     failures = 0
-    for entry in entries:
+    for done, entry in enumerate(entries):
+        # Only a run that reads many entries, such as the first one, says how far it is.
+        if done % PROGRESS == 0 and len(entries) > PROGRESS:
+            print(f"palomar: {done:,} of {len(entries):,} entries read", file=sys.stderr)
         # A shortened title cannot be stored, so those records are always asked for.
         if failures >= FAILURES and not entry["shortened"]:
             continue

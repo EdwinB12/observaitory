@@ -406,7 +406,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 |---|---|---|
 | `update.yml` | daily 03:17 UTC (GitHub may start it hours late, most often at the start of an hour; changed from 04:00 on 2026-12-20), manual | fetch all enabled sources → normalize → crossmatch (§6) → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
-| `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
+| `deploy.yml` | manual while the site is being tested (§12.1), from `main` only | install uv and Node → build Astro site from the official data, which first writes the search files (§9) → deploy to GitHub Pages |
 | `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, a check of the snapshots (§5.4), `npm test`, `npm run build` |
 
 Rules:
@@ -447,8 +447,8 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 |---|---|
 | Q2 | **Left to Solve: look for a data dump or a site API first.** Backfilling through ~300k GitHub issues (5,000 requests/hour) is the fallback only. Answered (Q2a): the site lists every accepted proof in one file, `/api/solved`. |
 | Q5 | **Data PRs auto-merge** when `ci.yml` passes, no source failed and none's record count dropped by more than 10%. Otherwise the PR stays open for manual review. |
-| Q6 | **Custom domain: `observaitory.org`**, served by GitHub Pages (`CNAME` file in `site/public/`, DNS pointing to GitHub Pages, HTTPS enforced). |
-| Deployment | **The site is not deployed for now.** We build and preview it locally. `deploy.yml` and the custom domain wait until the maintainer decides to go live. |
+| Q6 | **Custom domain: `observaitory.org`**, served by GitHub Pages (domain set in the repository's Pages settings, as a site deployed by GitHub Actions needs no `CNAME` file; DNS pointing to GitHub Pages, HTTPS enforced). |
+| Deployment | **The site goes online for testing before it is announced** (decided 2026-12-20). The maintainer starts `deploy.yml` by hand; nothing is published after a merge or a data update. Until launch every page asks search engines not to list it (`noindex`, one setting in `site/src/lib/launch.ts`). There is no `robots.txt` rule against them, as they must read a page to see the request. The site can be taken down with "Unpublish site" in the Pages settings, and comes back when the job runs again. At launch: turn the setting off and publish after each change of `main`. |
 | Counting | **One finding is one result**; null results count; **follow-ups count in the total of contributions** and are also shown apart; withdrawn results are recorded but not in the total (§5.1). Decided 2026-12-19, when the site's word became *contribution*. |
 | Dates | **Publication date, in UTC, for every source.** |
 | Labels | **No verification or status labels**, neither ours nor the sources'. They could hurt feelings and cannot be compared between fields. |

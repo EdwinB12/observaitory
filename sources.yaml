@@ -59,7 +59,7 @@ aixiv:
   counting: >-
     One paper is one contribution, whatever its number of versions, including papers added from
     elsewhere. Each is dated by when it appeared on aiXiv, not by its original. Papers added from
-    Hexagon, openai/math or Palomar are therefore also counted on their pages. Withdrawn papers
+    Hexagon or Palomar are therefore also counted on their pages. Withdrawn papers
     are no longer counted. Submitters are the first authors of papers published on aiXiv.
   areas: Contributions by primary category, as aiXiv sorts its papers.
   ai: >-
@@ -150,7 +150,8 @@ openaimath:
   repo: openai/math
   ai_models: ["OpenAI internal model (unreleased)"]
   since: 2026-10-06
-  enabled: true
+  # One lab's collection, where nobody else can post: an event (data/events.yaml), not a platform.
+  enabled: false
   about: >-
     A collection of mathematics manuscripts written by an unreleased internal OpenAI model, which
     was posed open research problems. The repository presents them as raw research data rather

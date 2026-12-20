@@ -228,14 +228,10 @@ const inline = example ? sky : null;
         i >= 0
           ? [data!.objects[i][0], data!.objects[i][1], data!.objects[i][2], data!.objects[i][8]]
           : [null, data!.batch[-1 - i][0], data!.batch[-1 - i][1], [data!.batch[-1 - i][4]]];
-      // As on the Erdős board: each result once, its follow-ups counted under it.
+      // Every contribution, as many as the box says: each result, then its follow-ups, oldest first.
       const listed = new Set(all);
-      const under = new Map<number, number>();
-      for (const k of all) {
-        const parent = data!.rows[k][4];
-        if (parent >= 0 && listed.has(parent)) under.set(parent, (under.get(parent) ?? 0) + 1);
-      }
-      const lines = all.filter((k) => !(data!.rows[k][4] >= 0 && listed.has(data!.rows[k][4])));
+      const under = (k: number) => listed.has(data!.rows[k][4]);
+      const lines = all.filter((k) => !under(k)).flatMap((k) => [k, ...all.filter((f) => data!.rows[f][4] === k).reverse()]);
       const followUps = all.filter((k) => data!.rows[k][4] !== -1).length;
       const heading = name ? esc(name) : i >= 0 ? place(ra, dec) : "An object in a batch's table";
       const simbad = `https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=${ra}+${dec}&Radius=1&Radius.unit=arcmin`;
@@ -247,9 +243,8 @@ const inline = example ? sky : null;
         <a href="${simbad}">Objects near it in SIMBAD</a>${search}</p>
         <ul>${lines
           .map((k) => {
-            const [title, url, source, day] = data!.rows[k];
-            const more = under.get(k);
-            return `<li><a href="${esc(url)}">${esc(title)}</a><div class="info"><span>${esc(data!.sources[source].name)}</span><time datetime="${day}">${formatDate(day)}</time>${more ? `<span>and ${plural(more, "follow-up")}</span>` : ""}</div></li>`;
+            const [title, url, source, day, parent] = data!.rows[k];
+            return `<li${under(k) ? ' class="under"' : ""}><a href="${esc(url)}">${esc(title)}</a><div class="info"><span>${esc(data!.sources[source].name)}</span><time datetime="${day}">${formatDate(day)}</time>${parent !== -1 ? "<span>follow-up</span>" : ""}</div></li>`;
           })
           .join("")}</ul>`;
       works.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -351,6 +346,7 @@ const inline = example ? sky : null;
   .works :global(.links) { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
   .works :global(ul) { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); }
   .works :global(li) { padding: 10px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+  .works :global(li.under) { padding-left: 22px; }
   .works :global(li > a) { color: var(--text); }
   .works :global(.info) { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.88rem; color: var(--muted); }
 </style>

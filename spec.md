@@ -389,7 +389,7 @@ Decided 2026-12-19. A single MiniSearch index of every record measured about 6 M
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `update.yml` | daily 04:00 UTC, manual | fetch all enabled sources → normalize → crossmatch (§6) → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
+| `update.yml` | daily 03:17 UTC (GitHub may start it hours late, most often at the start of an hour; changed from 04:00 on 2026-12-20), manual | fetch all enabled sources → normalize → crossmatch (§6) → commit to branch `data/<date>` → open PR → start `ci.yml` on it → enable auto-merge unless held for review |
 | `discover.py` job | weekly, manual | write `data/candidates.yaml` → open PR |
 | `deploy.yml` (on hold, see §12.1) | push to `main` | install uv and Node → build Astro site, which first writes the search files (§9) → deploy to GitHub Pages |
 | `ci.yml` | every PR, pushes to `main`, and started by `update.yml` on each data branch | ruff, pytest, a check of the snapshots (§5.4), `npm test`, `npm run build` |

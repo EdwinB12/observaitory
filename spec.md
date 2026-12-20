@@ -310,7 +310,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 
 ### 8.2 Design
-Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir) and the design system in `CLAUDE.md`: research-journal typography (Quattrocento, Newsreader, Alegreya, JetBrains Mono), dark navy background, numbered figures with captions, hairline rules, works at phone width. The site is dark only: the prototype's light theme was dropped (2026-12-19).
+Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir) and the design system in `CLAUDE.md`: research-journal typography (Quattrocento, Newsreader, Alegreya, JetBrains Mono), dark navy background, numbered figures with captions, hairline rules, works at phone width. The site is dark when first opened, whatever the device's setting, as that is its identity. A switch in the header, a sun or a moon, changes to a light theme in blues (decided 2026-12-20; the prototype's light theme had been dropped on 2026-12-19). The choice is kept in the visitor's browser only, with no cookie. The light theme changes colours and nothing else; its chart colours keep their hue, so a platform is, for example, violet in both. Preview images (§8.2.1) are always dark.
 
 **Screen readers.** Each chart drawn as an image has a description saying what it shows, its dates and its main numbers. On "Which AI, over time" it follows the view: the platform, companies or models, and the shares of the first and last weeks that have them, or that there are none. On a platform's daily figure it gives the busiest day.
 

@@ -93,6 +93,8 @@ cd site && npm run build                  # static build → site/dist
 
 The visual style follows a research-journal look (reference: lightconeresearch.org/blog/astra-v0-1). Keep these tokens in one place (`site/src/styles/tokens.css`) and use them everywhere.
 
+The values are those of the dark theme.
+
 | Token | Value | Use |
 |---|---|---|
 | `--paper` | `#0A0F1E` | page background, dark navy |
@@ -116,7 +118,7 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 - Large titles with tight tracking (`letter-spacing: -0.035em`, line-height ~1.02); narrow reading column (~44rem) with wider figure plates (~64rem).
 - Every chart is a numbered figure with a caption ("**Figure N:** …"), as wide as the figure. Hairline rules, 4px radius, no heavy shadows.
 - Text shown on the site says "platform", never "source"; code, data and docs keep "source" (`spec.md` §8.1).
-- The site is dark only; there is no light theme. Never use literal colours in components, except black and white in masks, where they are never seen.
+- The site is dark first. The light theme, chosen with the switch in the header, gives each token a second value in `tokens.css` and changes nothing else, so check visual changes in both. Coloured text uses `--accent`, not `--gold`. Never use literal colours in components, except black and white in masks, where they are never seen.
 - Must work at phone width with no horizontal page scroll.
 - The approved visual prototype is the reference for layout: https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir
 

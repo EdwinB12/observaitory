@@ -1,5 +1,5 @@
-/* Design tokens (CLAUDE.md, "Site design system"). The site is dark only.
-   Components never use literal colours. */
+/* Design tokens (CLAUDE.md, "Site design system"). Dark first, then the
+   light theme, which only changes colours. Components never use literal colours. */
 :root {
   color-scheme: dark;
   --paper: #0a0f1e;
@@ -18,6 +18,12 @@
   --lemon: #ece07a;
   --violet: #9a6be0;
   --rule: #a9b4c933;
+  /* Accent for text: gold, but dark enough to read on a light page */
+  --accent: var(--gold);
+  /* Makes chart lines and dots brighter than the soft colours of the dark theme */
+  --vivid: saturate(2) brightness(1.05);
+  /* Makes a label in a line's colour dark enough to read on a light page */
+  --label: none;
 
   /* Highlighted chart series */
   --s1: var(--ink);
@@ -39,4 +45,29 @@
   --read: 44rem;
   --plate: 64rem;
   --radius: 4px;
+}
+
+/* Light theme, chosen with the switch in the header. The chart colours keep their hue and were
+   checked for contrast and for colour-blind readers on --card. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #e6edf8;
+  --card: #f4f7fd;
+  --wash: #d6e1f2;
+  --text: #15203a;
+  --ink: #24437a;
+  --muted: #56627c;
+  --teal: #0c8da0;
+  --gold: #bd7d00;
+  --rust: #a8261c;
+  --sage: #5f9e3a;
+  --lavender: #6f5cd6;
+  --rose: #d64c9f;
+  --sky: #1f72e4;
+  --lemon: #9c8a00;
+  --violet: #6a1bb5;
+  --rule: #24437a33;
+  --accent: #8a5d0c;
+  --vivid: none;
+  --label: brightness(0.72);
 }

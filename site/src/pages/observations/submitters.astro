@@ -311,7 +311,7 @@ const facts = [
   svg { display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; touch-action: pan-y; }
   svg :global(.axis) { font: 10px var(--f-mono); fill: var(--muted); }
   svg :global(.grid) { stroke: var(--rule); stroke-width: 1; }
-  svg :global(.lines) { filter: saturate(2) brightness(1.05); }
+  svg :global(.lines) { filter: var(--vivid); }
   svg :global(.line) { fill: none; stroke-width: 2.4; stroke-linecap: round; }
   svg :global(.event) { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 3; stroke-opacity: 0.45; }
   svg :global(.event-number) { font-family: var(--f-mono); fill: var(--text); }
@@ -324,7 +324,7 @@ const facts = [
   .legend :global(button b) { font-weight: 400; color: var(--text); }
   .legend :global(button.off) { opacity: 0.45; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
-  .legend :global(i) { display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: 4px; border-top: 3px solid var(--c); filter: saturate(2) brightness(1.05); }
+  .legend :global(i) { display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: 4px; border-top: 3px solid var(--c); filter: var(--vivid); }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
   #events[hidden] { display: none; }
   /* The titles are on the chart: keep the list for screen readers, and show it on keyboard focus. */
@@ -346,5 +346,5 @@ const facts = [
   #tip :global(td) { padding: 0 10px 0 0; white-space: nowrap; }
   #tip :global(td + td) { text-align: right; }
   #tip :global(td:last-child) { padding-right: 0; }
-  #tip :global(i) { display: inline-block; width: 10px; margin-right: 6px; vertical-align: 3px; border-top: 3px solid var(--c); filter: saturate(2) brightness(1.05); }
+  #tip :global(i) { display: inline-block; width: 10px; margin-right: 6px; vertical-align: 3px; border-top: 3px solid var(--c); filter: var(--vivid); }
 </style>

@@ -181,6 +181,9 @@ palomar:
     Submitters are the GitHub accounts that own the registered repositories.
   licence: CC0 1.0
   areas: Contributions by category, from the first arXiv class of each entry.
+  ai: >-
+    Palomar requires each project to say how it was made, and with which models and tools. "No AI
+    stated" includes the few entries made by hand.
 
 whataifound:
   name: whataifound

@@ -29,9 +29,9 @@ const W = 1200;
 const H = 630;
 const PAD = 64;
 
-/** The colours come from the site's tokens, so they stay in one place. */
+/** The colours come from the site's tokens, so they stay in one place. The cards use the dark theme, the first block. */
 const tokens: Record<string, string> = (() => {
-  const raw = Object.fromEntries([...tokensCss.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const raw = Object.fromEntries([...tokensCss.split("}")[0].matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   const resolve = (value: string): string => {
     const ref = value.match(/^var\(--([\w-]+)\)$/);
     return ref ? resolve(raw[ref[1]]) : value;

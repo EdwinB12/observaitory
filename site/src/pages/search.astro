@@ -274,7 +274,6 @@ import { dataKind } from "../lib/data";
     border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; min-width: 0;
   }
   #q { font-family: var(--f-body); font-size: 1.15rem; padding: 10px 12px; border-color: var(--ink); }
-  input[type="date"] { color-scheme: dark; }
   .filters { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 6px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
   .filters label { display: flex; align-items: center; gap: 8px; }
   .filters select, .filters input { font-family: var(--f-ui); font-size: 0.95rem; padding: 4px 8px; }
@@ -293,8 +292,8 @@ import { dataKind } from "../lib/data";
   .results :global(.rest) { margin: 8px 0 0 16px; font-family: var(--f-ui); font-size: 0.92rem; }
   .results :global(.under) { margin: 8px 0 0; padding: 0 0 0 16px; border-left: 1px solid var(--rule); list-style: none; }
   .results :global(.under li) { padding: 6px 0; border-bottom: 0; font-size: 0.95rem; }
-  .results :global(.also) { color: var(--gold); }
-  .results :global(.also a) { color: var(--gold); text-decoration-color: var(--rule); }
+  .results :global(.also) { color: var(--accent); }
+  .results :global(.also a) { color: var(--accent); text-decoration-color: var(--rule); }
   .results :global(.also a:hover) { text-decoration-color: var(--gold); }
   .more {
     margin-top: 18px; font-family: var(--f-ui); font-size: 1rem; color: var(--ink); background: none;

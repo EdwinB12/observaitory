@@ -85,6 +85,7 @@ function nameLines(plot: SVGSVGElement & Plot.Plot, marginTop: number): void {
     text.setAttribute("y", String(at));
     text.setAttribute("dy", "0.32em");
     text.setAttribute("fill", color);
+    text.style.filter = "var(--label)";
     text.textContent = name;
     group.append(text);
   }

@@ -334,7 +334,7 @@ const inline = example ? sky : null;
   .status { margin: 10px 0 0; font-family: var(--f-ui); color: var(--muted); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
   /* The palette is pastel; the points are stronger, so they stand out on the dark map. */
-  svg :global(.points), .legend :global(i) { filter: saturate(2.2) brightness(1.08); }
+  svg :global(.points), .legend :global(i) { filter: var(--vivid); }
   .legend :global(i) { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
   .legend :global(i.small) { width: 5px; height: 5px; margin-left: 2px; vertical-align: 1px; }
   .legend :global(b) { display: inline-block; width: 18px; margin-right: 6px; vertical-align: 4px; border-top: 1.5px dashed var(--ink); opacity: 0.7; }

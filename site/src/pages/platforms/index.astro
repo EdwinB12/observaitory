@@ -1,0 +1,57 @@
+---
+import Notice from "../../components/Notice.astro";
+import SourceTabs from "../../components/SourceTabs.astro";
+import Page from "../../layouts/Page.astro";
+import { loadSourcePages } from "../../lib/data";
+import { sourcesDescription } from "../../lib/previews";
+import { formatChange, formatCount, formatDate, growth } from "../../lib/overview";
+
+const sources = loadSourcePages();
+// The table runs from the oldest source to the newest; the tabs stay largest first.
+const byFirstFinding = [...sources].sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.name.localeCompare(b.name));
+---
+
+<Page title="Sources: observAItory" description={sourcesDescription(sources)} image="/og/sources.png">
+  <Notice slot="notice" />
+  <SourceTabs sources={sources} />
+
+  <div class="read head">
+    <h1>Sources</h1>
+    <p class="lede">Contributions vary in size: a step towards a proof, a finding and a paper each count as one. Each page says what one contribution is for that source.</p>
+  </div>
+  <div class="plate">
+    <table>
+      <thead>
+        <tr><th>Source</th><th class="wide">Field</th><th class="n">Contributions</th><th class="n wide">Since yesterday</th><th class="n">In 7 days</th><th class="n">Submitters</th><th class="wide">First contribution</th></tr>
+      </thead>
+      <tbody>
+        {byFirstFinding.map((s) => (
+          <tr>
+            <th scope="row"><a href={`/sources/${s.key}/`}>{s.name}</a></th>
+            <td class="wide">{s.field}</td>
+            <td class="n total">{formatCount(s.cumulative.at(-1)!)}</td>
+            <td class="n wide">{formatChange(growth(s.cumulative, 1))}</td>
+            <td class="n">{formatChange(growth(s.cumulative, 7))}</td>
+            <td class="n">{s.contributors.length > 0 ? formatCount(s.contributors.at(-1)!.count) : "–"}</td>
+            <td class="wide">{formatDate(s.dates[0])}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Page>
+
+<style>
+  .head { padding-block: clamp(2rem, 5vh, 3rem) 2rem; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }
+  table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-family: var(--f-ui); font-size: 1rem; line-height: 1.35; }
+  th, td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; color: var(--muted); }
+  thead th { font-size: 0.9rem; vertical-align: bottom; }
+  .n { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+  .wide:last-child { padding-left: 14px; }
+  .total { color: var(--text); }
+  @media (max-width: 760px) {
+    .wide { display: none; }
+    th, td { padding-right: 8px; }
+  }
+</style>

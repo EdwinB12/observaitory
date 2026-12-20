@@ -10,7 +10,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.run import main
 from pipeline.sources.base import Listing, RawRecord
-from pipeline.store import load_runs, load_state
+from pipeline.store import load_runs, load_state, load_stored
 from pipeline.tests.factory import record, utc
 
 SOURCE = """
@@ -98,6 +98,31 @@ def test_runs_store_only_what_changed(tmp_path: Path, capsys: pytest.CaptureFixt
         "example:c": ("v1", "removed"),
     }
     assert not (tmp_path / "data").exists()
+
+
+def test_excluded_records_are_not_counted_or_stored_again(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sources = write(tmp_path, SOURCE.format(enabled="true"))
+    adapter = FakeAdapter(a="v1", b="v1")
+    root = tmp_path / "data"
+
+    def run() -> str:
+        assert main(["--all"], sources, tmp_path, {"example": adapter}) == 0
+        return capsys.readouterr().out
+
+    run()
+    exclusion = "- action: exclude\n  records: [example:b, example:new]\n  date: 2026-01-11\n"
+    (root / "overrides.yaml").write_text(exclusion)
+    assert list(load_state(root, "example")) == ["example:a"]
+    files = len(list(root.glob("snapshots/*/*.parquet")))
+    # Edited, first listed, then gone from the source: still nothing is stored.
+    for content in ({"a": "v1", "b": "v2"}, {"a": "v1", "b": "v2", "new": "v1"}, {"a": "v1"}):
+        adapter.content = content
+        assert "1 results, 0 withdrawn or removed, 0 follow-ups. 0 records changed." in run()
+    assert len(list(root.glob("snapshots/*/*.parquet"))) == files
+    # The snapshot published before the request is never edited.
+    assert list(load_stored(root, "example")) == ["example:a", "example:b"]
 
 
 def test_nothing_is_stored_when_records_do_not_match_the_source(

@@ -1,11 +1,11 @@
 /** The Observations pages (spec.md §8.4), in the order of the menu. */
 export const OBSERVATIONS: { label: string; href: string }[] = [
   {
-    label: "Which AI, over time",
+    label: "Which model, over time",
     href: "/observations/ai/",
   },
   {
-    label: "AIs named together",
+    label: "Models and tools used together",
     href: "/observations/ai-together/",
   },
   {

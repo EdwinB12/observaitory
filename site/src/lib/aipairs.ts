@@ -1,4 +1,4 @@
-/** The data of "AIs named together" (spec.md §8.4), and what its page and preview image share. */
+/** The data of "Models and tools used together" (spec.md §8.4), and what its page and preview image share. */
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY } from "d3-force";
 import { companyColours } from "./figures.ts";
 
@@ -16,7 +16,7 @@ export interface PairNode {
 
 export interface AiPairs {
   until: string;
-  /** Contributions naming two AIs or more, and those naming AIs of one company only. */
+  /** Contributions naming more than one model or tool, and those naming only one company's. */
   several: number;
   oneCompany: number;
   /** Most named first. */
@@ -43,14 +43,14 @@ export interface Placed {
   r: number;
 }
 
-/** Circle radius: its area follows the contributions naming the AI. */
+/** Circle radius: its area follows the contributions naming the model or tool. */
 export function radius(count: number, largest: number, narrow: boolean): number {
   const [low, high] = narrow ? [3.5, 30] : [4, 40];
   return low + (high - low) * Math.sqrt(Math.max(0, count - 1) / Math.max(1, largest - 1));
 }
 
 /**
- * Places the AIs of the pairs named at least `min` times in a `width` × `height` box, the same way
+ * Places the models and tools of the pairs named at least `min` times in a `width` × `height` box, the same way
  * every time. Small groups apart from the main one are held near the centre, so they don't push it
  * into a corner. On a narrow screen everything is smaller and closer, and the drawing taller.
  */
@@ -73,7 +73,7 @@ export function layout(
     return { node: data.nodes[i], i, r: radius(data.nodes[i].count, largest, narrow), x: width / 2 + d * Math.cos(angle), y: height / 2 + d * Math.sin(angle) };
   });
   const at = new Map(nodes.map((n) => [n.i, n]));
-  // The groups of AIs joined to each other.
+  // The groups joined to each other.
   const parent = new Map(used.map((i) => [i, i]));
   const root = (i: number): number => (parent.get(i) === i ? i : root(parent.get(i)!));
   for (const [a, b] of kept) parent.set(root(a), root(b));
@@ -133,7 +133,7 @@ export function position(wanted: number, strongest: number): number {
   return best;
 }
 
-/** Made-up AIs, the same on every build. */
+/** Made-up models and tools, the same on every build. */
 export function examplePairs(): AiPairs {
   const nodes: PairNode[] = [
     ["Model A1", "Company A", "model", 900],

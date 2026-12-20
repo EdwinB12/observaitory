@@ -1,4 +1,4 @@
-"""The file of "AIs named together" (spec.md §8.4)."""
+"""The file of "Models and tools used together" (spec.md §8.4)."""
 
 from datetime import date
 from pathlib import Path
@@ -20,9 +20,9 @@ def test_pairs(tmp_path: Path) -> None:
             ai_models=["Claude Opus 5.5", "Claude Code", "GPT-6.2 Astra", "Codex"],
             published_at=utc(5),
         ),
-        # One name alone counts for the AI, and makes no pair.
+        # One name alone counts, and makes no pair.
         at("other", "d", ai_models=["Codex"], published_at=utc(8)),
-        # A company's name alone names no AI; nothing named, nothing counted.
+        # A company's name alone names no model or tool; nothing named, nothing counted.
         at("other", "e", ai_models=["OpenAI", "Claude Opus 5.5"], published_at=utc(8)),
         at("other", "f", ai_models=["Something unknown"], published_at=utc(8)),
         at("other", "g", published_at=utc(8)),
@@ -55,7 +55,7 @@ def test_pairs(tmp_path: Path) -> None:
     assert links[("Claude Opus 5.5", "Codex")] == 1
     assert len(links) == 6
     assert out["links"][0][2] == 3  # strongest first
-    # Three contributions name several AIs; two of them, one company only.
+    # Three contributions name more than one; two of them, one company only.
     assert (out["several"], out["oneCompany"]) == (3, 2)
 
 

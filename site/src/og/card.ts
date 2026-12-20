@@ -279,7 +279,7 @@ export function aiCard(data: AiWeeks): string {
     figure += `<path d="${d}" fill="none" ${paint(colours[c], "stroke")} stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   const named = data.all.reduce((sum, week) => sum + week[1], 0);
-  return observationCard(["Which AI,", "over time"], named, ["contributions", "name an AI model"], data.until, figure);
+  return observationCard(["Which model,", "over time"], named, ["contributions", "name a model"], data.until, figure);
 }
 
 /** Submitters so far on each platform, as when the page opens. */
@@ -304,7 +304,7 @@ export function aiPairsCard(data: AiPairs): string {
         ? `<circle cx="${x}" cy="${y}" r="${(r - 1.5).toFixed(1)}" fill="${tokens.card}" ${paint(c, "stroke")} stroke-width="${Math.max(2, r / 5).toFixed(1)}"/>`
         : `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" ${paint(c)}/>`;
   }
-  return observationCard(["AIs named", "together"], data.several, ["contributions", "name two AIs or more"], data.until, figure);
+  return observationCard(["Models and tools", "used together"], data.several, ["contributions name more", "than one model or tool"], data.until, figure);
 }
 
 export function submittersCard(platforms: Platform[], until: string): string {

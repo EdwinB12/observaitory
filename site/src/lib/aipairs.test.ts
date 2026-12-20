@@ -16,18 +16,18 @@ test("a name without a version is drawn without the words", () => {
   assert.equal(shortName("Claude Opus 5.5"), "Claude Opus 5.5");
 });
 
-test("the example links only AIs it has", () => {
+test("the example links only models and tools it has", () => {
   const data = examplePairs();
   for (const [a, b] of data.links) assert.ok(a < data.nodes.length && b < data.nodes.length && a !== b);
 });
 
 test("the figure's description names the strongest pairs", () => {
   assert.equal(
-    aiPairsText({ min: 100, ais: 3, pairs: [["A", "B", 1500], ["A", "C", 200]] }),
-    "Network of the AI models and tools named in the same contribution, pairs named together at least 100 times: 3 AIs and 2 pairs. Strongest: A with B, 1,500 and A with C, 200.",
+    aiPairsText({ min: 100, models: 2, tools: 1, pairs: [["A", "B", 1500], ["A", "C", 200]] }),
+    "Network of the AI models and tools named in the same contribution, pairs named together at least 100 times: 2 models, 1 tool and 2 pairs. Strongest: A with B, 1,500 and A with C, 200.",
   );
   assert.equal(
-    aiPairsText({ min: 1, ais: 0, pairs: [] }),
+    aiPairsText({ min: 1, models: 0, tools: 0, pairs: [] }),
     "Network of the AI models and tools named in the same contribution, pairs named together at least 1 time. No pair is named that often.",
   );
 });

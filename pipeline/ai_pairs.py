@@ -1,8 +1,9 @@
-"""The file of the "AIs named together" observation (spec.md §8.4): every AI model and tool named,
+"""The file of the "Models and tools used together" observation (spec.md §8.4): every AI model and
+tool named,
 and every pair named in the same contribution, across every source.
 
-A pair means the two names were given together, not that one AI ran inside the other. Like "Which
-AI, over time", this adds every source together (spec.md §7.1).
+A pair means the two names were given together, not that one ran inside the other. Like "Which
+model, over time", this adds every source together (spec.md §7.1).
 """
 
 from collections import Counter
@@ -16,7 +17,7 @@ from pipeline.build import _published
 from pipeline.config import Source
 from pipeline.records import Record
 
-PLATFORMS = 4  # largest sources shown for each AI
+PLATFORMS = 4  # largest sources shown for each model or tool
 
 
 def files(
@@ -36,7 +37,7 @@ def files(
         if record.status != "active" or _published(record) > end:
             continue
         found = ai_models.classify(catalogue, record.ai_models or [])
-        # A company's name alone ("OpenAI") names no AI.
+        # A company's name alone ("OpenAI") names no model or tool.
         named = {n.name: n for n in found.names if n.generic != "company"}
         if not named:
             continue
@@ -73,7 +74,7 @@ def files(
                 }
                 for name in order
             ],
-            # Indices into the nodes, the larger AI first; strongest pairs first.
+            # Indices into the nodes, the more named first; strongest pairs first.
             "links": sorted(
                 ([*sorted((index[a], index[b])), c] for (a, b), c in pairs.items()),
                 key=lambda link: (-link[2], link[0], link[1]),

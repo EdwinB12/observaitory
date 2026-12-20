@@ -1,5 +1,5 @@
-"""The file of the "Which AI, over time" observation (spec.md §8.4): by week, the AI models named,
-by company and by model.
+"""The file of the "Which model, over time" observation (spec.md §8.4): by week, the AI models
+named, by company and by model.
 
 Every name counts the same, whatever its source: this is the one place where sources are added
 together (spec.md §7.1). What the lines shown leave out is counted too, so that a week's shares

@@ -10,12 +10,10 @@ import { loadSky } from "../../lib/sky";
 // spec.md §8.4.
 const sky = loadSky();
 const example = dataKind === "example";
-const inPlane = sky.objects.filter((o) => Math.abs(o[4]) < 10).length;
 const facts = [
   [formatCount(sky.objects.length), "objects placed"],
   [formatCount(sky.batch.length), "more in the tables of batches"],
   [formatCount(sky.placed), `of ${formatCount(sky.total)} contributions on the map`],
-  [`${Math.round((inPlane / Math.max(1, sky.objects.length)) * 100)}%`, "of objects within 10° of the galactic plane, which holds 17% of the sky"],
 ] as const;
 // The full file is fetched by the page; example data is small enough to be part of it.
 const inline = example ? sky : null;

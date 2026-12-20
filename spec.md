@@ -96,6 +96,7 @@ What counts:
 - Follow-ups (audits, corrections, replies to a result, steps towards one) are recorded with a link to their parent. They count in the total of contributions, and each source's page also shows them apart. (Until 2026-12-19 they were left out of the total.)
 - A withdrawn or removed result stays on record and leaves the total on that day. Totals of past days do not change, except for an item excluded on request (§11).
 - On every source, a title marked as withdrawn ("WITHDRAWN: …", "[Withdrawn] …", "… (withdrawn)") means the result is withdrawn, even if the source still lists it as any other (decided 2026-12-19). It counts as withdrawn from the day we first see the mark, and the mark is not stored in the title. A title that only mentions a withdrawal ("Lessons from Withdrawn Submissions") is not marked.
+- Otherwise titles are shown as their authors wrote them, even with a word such as "Confirmed", "[Solved]" or "(Verified in Lean)" (decided 2026-12-20). It is part of the title, not a label from us or the source.
 
 | Field | Type | Notes |
 |---|---|---|

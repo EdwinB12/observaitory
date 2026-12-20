@@ -1,6 +1,7 @@
 ---
 import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
 import { dataKind } from "../../lib/data";
 import { formatCount, formatDate } from "../../lib/overview";
@@ -29,7 +30,10 @@ const inline = example ? sky : null;
 
   <div class="read head">
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
-    <h1>The sky of AI-assisted astronomy</h1>
+    <div class="name">
+      <h1>The sky of AI-assisted astronomy</h1>
+      <Share text="The sky of AI-assisted astronomy, on observAItory" />
+    </div>
     <p class="lede">
       The objects that AI-assisted astronomy on the platforms we follow is about, placed on the sky from what the platforms
       give: mostly stars, but also galaxies, quasars, pulsars and transients. Hover over or tap a point for details; choose
@@ -309,6 +313,7 @@ const inline = example ? sky : null;
 
 <style>
   .head { padding-top: 2.5rem; }
+  .name { display: flex; align-items: center; gap: 8px; }
   .head .eyebrow a { color: inherit; text-decoration: none; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
   .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }

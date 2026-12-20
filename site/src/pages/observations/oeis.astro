@@ -1,6 +1,7 @@
 ---
 import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
 import { dataKind } from "../../lib/data";
 import { loadStrip } from "../../lib/oeis";
@@ -27,7 +28,10 @@ const data = { ...strip, example: dataKind === "example" };
 
   <div class="read head">
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
-    <h1>OEIS sequences, by block</h1>
+    <div class="name">
+      <h1>OEIS sequences, by block</h1>
+      <Share text="OEIS sequences, by block, on observAItory" />
+    </div>
     <p class="lede">
       Every sequence of the <a href="https://oeis.org/">OEIS</a>, in blocks of 1,000 by its A-number, shaded by how many
       sequences in each block have AI-assisted work on the platforms we follow. Hover over or tap a block for details; choose it
@@ -233,6 +237,7 @@ const data = { ...strip, example: dataKind === "example" };
 
 <style>
   .head { padding-top: 2.5rem; }
+  .name { display: flex; align-items: center; gap: 8px; }
   .head .eyebrow a { color: inherit; text-decoration: none; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
   .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }

@@ -1,6 +1,7 @@
 ---
 import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
 import { loadAiWeeks } from "../../lib/aiweeks";
 import { dataKind } from "../../lib/data";
@@ -29,7 +30,10 @@ const facts = data.weeks.length
 
   <div class="read head">
     <p class="eyebrow"><a href="/observations/">Observations</a></p>
-    <h1>Which AI, over time</h1>
+    <div class="name">
+      <h1>Which AI, over time</h1>
+      <Share text="Which AI, over time, on observAItory" />
+    </div>
     <p class="lede">
       Week by week, how the AI models that contributions name divide between companies, or between models, as the platforms
       declare them. Hover over or tap the chart for a week's numbers.
@@ -288,6 +292,7 @@ const facts = data.weeks.length
 
 <style>
   .head { padding-top: 2.5rem; }
+  .name { display: flex; align-items: center; gap: 8px; }
   .head .eyebrow a { color: inherit; text-decoration: none; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
   .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }

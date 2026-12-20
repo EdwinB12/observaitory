@@ -138,11 +138,6 @@ const inline = example ? sky : null;
 
     function draw(): void {
       let g = `<path class="outline" d="${skyOutline()}"/>` + skyGrid().map((d) => `<path class="grid" d="${d}"/>`).join("");
-      const labels = [[0, "0°"], [60, "60°"], [120, "120°"], [-60, "300°"], [-120, "240°"]];
-      for (const [lon, text] of labels) {
-        const p = project(lon as number, 0);
-        g += `<text class="lab" x="${p[0] + 2}" y="${p[1] - 2}">${text}</text>`;
-      }
       points = [];
       g += `<g class="points">`;
       if (batchShown) {
@@ -161,8 +156,13 @@ const inline = example ? sky : null;
         g += `<circle class="star${chosen === i ? " chosen" : ""}" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill(o)}"/>`;
       }
       g += `</g>`;
-      // Drawn over the points, so the crowded parts of the sky do not hide it.
+      // Drawn over the points, so the crowded parts of the sky do not hide them.
       g += `<path class="ecliptic" d="${eclipticLine()}"/>`;
+      const labels = [[0, "0°"], [60, "60°"], [120, "120°"], [-60, "300°"], [-120, "240°"]];
+      for (const [lon, text] of labels) {
+        const p = project(lon as number, 0);
+        g += `<text class="lab" x="${p[0] + 2}" y="${p[1] - 2}">${text}</text>`;
+      }
       svg.innerHTML = g;
       const named = colour === "category" ? data!.categories : data!.catalogues;
       const swatch = (i: number) =>
@@ -306,6 +306,11 @@ const inline = example ? sky : null;
       });
     }
     draw();
+    // The map shrinks with the screen, but its labels stay at 10 pixels or more.
+    new ResizeObserver(() => {
+      const width = svg.getBoundingClientRect().width;
+      if (width) svg.style.setProperty("--lab", `${Math.max(7, (10 * 584) / width).toFixed(1)}px`);
+    }).observe(svg);
   }
 </script>
 
@@ -326,7 +331,7 @@ const inline = example ? sky : null;
   svg :global(.outline) { fill: var(--paper); stroke: var(--rule); }
   svg :global(.grid) { fill: none; stroke: var(--rule); stroke-width: 0.6; }
   svg :global(.ecliptic) { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 3; pointer-events: none; opacity: 0.9; }
-  svg :global(.lab) { font: 7px var(--f-mono); fill: var(--muted); }
+  svg :global(.lab) { font: var(--lab, 7px) var(--f-mono); fill: var(--text); stroke: var(--paper); stroke-width: 0.35em; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
   svg :global(circle.star) { stroke: none; }
   svg :global(circle.hot) { stroke: var(--text); stroke-width: 1.2; }
   svg :global(circle.chosen) { stroke: var(--gold); stroke-width: 1.6; }

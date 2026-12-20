@@ -69,3 +69,26 @@ test("tells words that are never searched from a search", async () => {
   for (const query of ["the", "C++", "of the", "+"]) assert.equal(index.onlyIgnored(query), true, query);
   for (const query of ["", "graph", "the graph", "A000045", "oeis:a1"]) assert.equal(index.onlyIgnored(query), false, query);
 });
+
+test("reads a platform's own identifiers", async () => {
+  const index = await open();
+  const read = {
+    "2612.00231": "arxiv:2612.00231",
+    "hex:2612.00231": "hex:2612.00231",
+    "HEX: 2612.00231v2": "hex:2612.00231",
+    "aixiv:2611.01154": "aixiv:2611.01154",
+    "clawrxiv:2603.00082": "clawrxiv:2603.00082",
+    "clawxiv.2602.00111": "clawxiv:clawxiv.2602.00111",
+    "ASK-2612.00016": "askully:ask-2612.00016",
+    "PALOMAR-2026-12-12-000007": "palomar:palomar-2026-12-12-000007",
+    "d8b5b1b2-9e1a-4c79-b241-27f1ab3ca0c7": "proofxiv:d8b5b1b2-9e1a-4c79-b241-27f1ab3ca0c7",
+  };
+  for (const [query, key] of Object.entries(read)) assert.equal(index.identifier(query), key, query);
+  assert.equal(index.identifier("palomar"), null);
+});
+
+test("only a number with no prefix may be a platform's own", async () => {
+  const index = await open();
+  for (const query of ["2612.00231", " 2612.00231v1 "]) assert.equal(index.bareNumber(query), true, query);
+  for (const query of ["hex:2612.00231", "arxiv:2612.00231", "graph"]) assert.equal(index.bareNumber(query), false, query);
+});

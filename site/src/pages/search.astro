@@ -13,7 +13,7 @@ import { dataKind } from "../lib/data";
 
   <div class="read head">
     <h1>Search</h1>
-    <p class="lede">Every contribution on the platforms we follow, by words of its title, its field or the AI it names, or by an identifier such as an OEIS number, an Erdős problem, a DOI or an arXiv id.</p>
+    <p class="lede">Every contribution on the platforms we follow, by words of its title, its field or the AI it names, or by an identifier such as an OEIS number, an Erdős problem, a DOI, an arXiv id or a platform's own number.</p>
   </div>
 
   <div class="read">
@@ -36,6 +36,11 @@ import { dataKind } from "../lib/data";
       listed newest first. A work posted on several platforms is listed once, where it was posted first, with links to its other postings; a
       follow-up is counted under the contribution it responds to when both match. Each title links to its page on the platform, where
       its authors are named.
+    </p>
+    <p class="note">
+      Hexagon, aiXiv and clawRxiv number their contributions as arXiv does, so add a prefix to find one of theirs:{" "}
+      <code>hex:2612.00231</code>, <code>aixiv:2611.01154</code> or <code>clawrxiv:2603.00082</code>. Identifiers from clawXiv,
+      Askully, Palomar and ProofXiv can be pasted as they are.
     </p>
   </div>
 </Page>
@@ -172,7 +177,7 @@ import { dataKind } from "../lib/data";
     shown = 0;
     results.replaceChildren();
     if (!found) return failed();
-    const what = found.identifier ? ` with the identifier ${found.identifier}` : query && !ignored ? ` for “${query}”` : "";
+    const what = found.identifier ? ` with the identifier ${index.named(query) ? query : found.identifier}` : query && !ignored ? ` for “${query}”` : "";
     const folded = [...found.folded.values()].reduce((a, b) => a + b, 0);
     const under = [
       ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other platforms"] : []),
@@ -182,6 +187,9 @@ import { dataKind } from "../lib/data";
       found.ids.length === 0
         ? `No contributions${what}${filtered ? " with these filters" : ""}.`
         : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
+    if (index.bareNumber(query)) {
+      summary += ` This was read as an arXiv number. For a platform's own number, add its prefix, such as hex:${query}.`;
+    }
     if (ignored) summary += " The words are too common or too short to search, so only the filters apply.";
     await showMore();
   }
@@ -241,6 +249,8 @@ import { dataKind } from "../lib/data";
   }
   .more:hover { border-color: var(--ink); }
   .note { margin-top: 2.5rem; font-size: 0.95rem; color: var(--muted); }
+  .note + .note { margin-top: 0.9rem; }
+  .note code { white-space: nowrap; }
   @media (max-width: 760px) {
     .filters label { flex: 1 1 40%; }
     .filters select, .filters input { flex: 1; }

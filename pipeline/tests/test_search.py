@@ -146,6 +146,18 @@ def test_identifiers_find_every_record_of_a_problem(tmp_path: Path) -> None:
     assert "oeis" in files.files["meta.json"]["namespaces"]
 
 
+def test_a_platforms_own_numbers_are_searched(tmp_path: Path) -> None:
+    tracked = sources(tmp_path, SOURCES.replace("other:", "hexagon:"))
+    records = [
+        at("hexagon", "2612.00231", title="Sums", published_at=utc(3)),
+        at("example", "sums-in-words", title="Other sums", published_at=utc(2)),
+    ]
+    files = index(tracked, records, match(records), utc(4).date())
+    assert files.files[f"keys/{key_file('hex:2612.00231')}.json"] == {"hex:2612.00231": [0]}
+    # A name in words is found by the words of its title.
+    assert files.files["meta.json"]["namespaces"] == ["hex"]
+
+
 def test_follow_ups_fold_under_the_result_at_the_top_of_their_chain(tmp_path: Path) -> None:
     records = [
         at("example", "proof", title="Sum-free sets"),

@@ -42,6 +42,9 @@ FOLDERS = ("pages", "erdos", "oeis", "sky", "ai")
 CHUNK = 1000  # records in one records/<n>.json file
 SPLIT_OVER = 150_000  # bytes: a group of words larger than this is split by its third character
 KEY_FILES = 256
+# Sources whose own ids are searched. The others name records by problem (Left to Solve) or in
+# words (Skydex, openai/math).
+OWN_IDS = {"hexagon", "aixiv", "clawrxiv", "clawxiv", "askully", "palomar", "proofxiv"}
 # Declared AI that names nothing; its words would match half the records.
 _NOT_WORDS = {ai_models.NOT_NAMED, ai_models.OTHER}
 _WORD = re.compile(r"[^\W_]+")
@@ -188,7 +191,8 @@ def index(
         text += [m for m in record.ai_models or [] if m not in _NOT_WORDS]
         for word in set(words(" ".join(text))):
             word_ids[word].append(n)
-        for key in _keys(record) - {crossmatch._own_key(record)} | shared_keys[record.record_id]:
+        own = set() if record.source in OWN_IDS else {crossmatch._own_key(record)}
+        for key in _keys(record) - own | shared_keys[record.record_id]:
             key_ids[key].append(n)
         if record.kind == "follow_up":
             head = top(record)

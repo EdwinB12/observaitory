@@ -61,7 +61,11 @@ import { dataKind } from "../lib/data";
   let render: (title: string) => string = escape;
   /** KaTeX is fetched only once a title with TeX is shown. */
   async function titleHtml(title: string): Promise<string> {
-    if (render === escape && /\$/.test(title)) render = (await import("../lib/math")).renderTitle;
+    if (render === escape && /\$/.test(title)) {
+      // Without KaTeX, the title is shown as written.
+      const math = await import("../lib/math").catch(() => null);
+      if (math) render = math.renderTitle;
+    }
     return render(title);
   }
 
@@ -94,13 +98,24 @@ import { dataKind } from "../lib/data";
   let hits: Hits | null = null;
   let shown = 0;
   let run = 0;
+  /** What the status line says once the shown contributions are loaded. */
+  let summary = "";
+
+  /** Says that a file could not be loaded; the button then tries again. */
+  function failed(): void {
+    status.textContent = "Part of the search could not be loaded. Please try again.";
+    more.textContent = "Try again";
+    more.hidden = false;
+  }
 
   async function showMore(): Promise<void> {
     if (!index || !hits) return;
     const mine = run;
     const ids = hits.ids.slice(shown, shown + PAGE);
-    const rows = await index.rows(ids);
+    const rows = await index.rows(ids).catch(() => null);
     if (mine !== run) return;
+    if (!rows) return failed();
+    const items: HTMLLIElement[] = [];
     for (const id of ids) {
       const [title, url, day, problem, postings] = rows.get(id)!;
       const info = [
@@ -123,9 +138,13 @@ import { dataKind } from "../lib/data";
       }
       const li = document.createElement("li");
       li.innerHTML = `<a href="${escape(url)}">${await titleHtml(title)}</a><span class="info">${info.join("")}</span>`;
-      results.append(li);
+      items.push(li);
     }
+    if (mine !== run) return;
+    results.append(...items);
     shown += ids.length;
+    status.textContent = summary;
+    more.textContent = "Show more";
     more.hidden = shown >= hits.ids.length;
   }
 
@@ -136,29 +155,34 @@ import { dataKind } from "../lib/data";
     const f = filters();
     const query = q.value.trim();
     const filtered = Boolean(f.source || f.field || f.from || f.to || f.several);
-    if (!query && !filtered) {
+    const ignored = index.onlyIgnored(query);
+    if ((!query || ignored) && !filtered) {
       hits = null;
       results.replaceChildren();
       more.hidden = true;
-      status.textContent = `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}. Data up to ${formatDate(index.meta.until)}.`;
+      status.textContent = ignored
+        ? "These words are too common or too short to search. Add another word."
+        : `${formatCount(index.meta.count)} contributions from ${plural(index.meta.sources.length, "platform")}. Data up to ${formatDate(index.meta.until)}.`;
       return;
     }
     status.textContent = "Searching…";
-    const found = await index.search(query, f);
+    const found = await index.search(query, f).catch(() => null);
     if (mine !== run) return;
     hits = found;
     shown = 0;
     results.replaceChildren();
-    const what = found.identifier ? ` with the identifier ${found.identifier}` : query ? ` for “${query}”` : "";
+    if (!found) return failed();
+    const what = found.identifier ? ` with the identifier ${found.identifier}` : query && !ignored ? ` for “${query}”` : "";
     const folded = [...found.folded.values()].reduce((a, b) => a + b, 0);
     const under = [
       ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other platforms"] : []),
       ...(folded ? [plural(folded, "follow-up")] : []),
     ];
-    status.textContent =
+    summary =
       found.ids.length === 0
         ? `No contributions${what}${filtered ? " with these filters" : ""}.`
         : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
+    if (ignored) summary += " The words are too common or too short to search, so only the filters apply.";
     await showMore();
   }
 
@@ -178,7 +202,8 @@ import { dataKind } from "../lib/data";
     q.addEventListener("input", () => (clearTimeout(timer), (timer = window.setTimeout(update, 200))));
     for (const control of [source, field, from, to, several]) control.addEventListener("change", update);
     $("search").addEventListener("submit", (event) => (event.preventDefault(), update()));
-    more.addEventListener("click", () => showMore());
+    // Without hits, the search itself failed.
+    more.addEventListener("click", () => (hits ? showMore() : update()));
     window.addEventListener("hashchange", () => (readHash(), update()));
     await update();
     if (!q.value) q.focus();

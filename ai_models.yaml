@@ -20,6 +20,12 @@ not_stated:
   - n/a
   - reduction
   - unknown-runtime-id
+  # Settings and dates given beside a name.
+  - '((extra |very )?high|medium|low) reasoning( setting)?'
+  - 'reasoning effort \w+'
+  - '\d{4}-\d\d-\d\d'
+  - '\d{1,2}( and \d{1,2})? [a-z]+ \d{4}'
+  - 'directed and reviewed by the author'
 
 # Declared texts that say an AI was used without naming it: patterns, matched against a whole
 # item, after the list above. They are stored as "AI, not named".
@@ -31,7 +37,15 @@ not_named:
   - unrecorded
   - several models
   - 'exact historical model versions?'
-  - 'ai[-\s]assisted( \(llm\))?'
+  - 'ai[-\s]assisted( \(llm\)| formali[sz]ation)?'
+  - 'not tracked'
+  - 'large language models?\b.*'
+  - 'ai coding assistant\b.*'
+  - 'additional models used for\b.*'
+  - '.*\bmodel identifiers? unavailable'
+  # Names an author gave to models running on their own machine.
+  - 'grange-1'
+  - 'holonyak-2'
   - '.*\bversions? not (named|stated)\b.*'
   - 'no model name.*'
   - 'generative ai'
@@ -58,6 +72,8 @@ not_ai:
   - 'julia'
   - 'rust'
   - 'flint'
+  - 'certo'
+  - 'jacobian'
   - 'python-flint'
   - 'arb'
   - 'networkx'
@@ -89,19 +105,20 @@ models:
     GPT-6.1 Sol: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?sol|sol[-\s._]?6[-\s._]1'}
     GPT-6.1 Terra: {match: '(gpt[-\s._]?)?6[-\s._]1[-\s._]?terra'}
     GPT-6 Astra: {match: 'gpt[-\s._]?6[-\s._]?astra'}
-    GPT-6 Sol: {match: 'gpt[-\s._]?6[-\s._]?sol'}
-    GPT-6 Luna: {match: 'gpt[-\s._]?6[-\s._]?l+una'}
+    GPT-6 Sol: {match: '((chat)?gpt[-\s._]?)?6[-\s._]?sol'}
+    GPT-6 Luna: {match: 'gpt[-\s._]?6[-\s._]?l+una|luna[-\s._]?6'}
     GPT-6 Pro: {match: '(chat)?gpt[-\s._]?6[-\s._]?pro'}
     GPT-6: {match: 'gpt[-\s._]?6'}
     GPT-5.6 Sol Pro: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol[-\s._]?pro'}
-    GPT-5.6 Sol: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?sol'}
+    GPT-5.6 Sol: {match: '((chat)?gpt[-\s._]?)?5[-\s._]6[-\s._]?sol'}
     GPT-5.6 Pro: {match: 'gpt[-\s._]?5[-\s._]6[-\s._]?pro'}
-    GPT-5.6: {match: 'gpt[-\s._]?5[-\s._]6'}
+    GPT-5.6: {match: '(chat)?gpt[-\s._]?5[-\s._]6'}
     GPT-5.2 Pro: {match: 'gpt[-\s._]?5[-\s._]2[-\s._]?pro'}
     GPT-5.2: {match: 'gpt[-\s._]?5[-\s._]2'}
     GPT-5: {match: 'gpt[-\s._]?5'}
     GPT-5 Codex: {match: 'gpt[-\s._]?5[-\s._]codex'}
     OpenAI internal model (unreleased): {match: 'openai internal model \(unreleased\)|unreleased internal openai model'}
+    GPT Sol, version not stated: {match: 'sol(?=$)', generic: family}
     GPT Astra, version not stated: {match: 'astra', generic: family}
     GPT, version not stated: {match: 'gpt', generic: family}
     OpenAI, model not stated: {match: 'openai', generic: company}
@@ -126,11 +143,12 @@ models:
     DeepSeek V4.1 Flash: {match: '(deepseek[-\s._/]*)?v4[-\s._]?1[-\s._]?flash|deepseek[-\s._]?(latest[-\s._]?)?flash|ds flash 4\.1'}
     DeepSeek, version not stated: {match: 'deepseek', generic: family}
   Moonshot AI:
-    Kimi K3.1 Pro: {match: 'kimi[-\s._]?k3[-\s._]1[-\s._]?pro'}
+    Kimi K3.1 Pro: {match: '(kimi[-\s._]?)?k3[-\s._]1[-\s._]?pro'}
     Kimi K3: {match: 'kimi[-\s._]?k3'}
     Kimi, version not stated: {match: 'kimi', generic: family}
   Alibaba:
     Qwen 3.8 Flash: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?flash'}
+    Qwen 3.8 27B: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?27b'}
     Qwen 4 Max: {match: 'qwen[-\s._]?4[-\s._]?max'}
     Qwen, version not stated: {match: 'qwen', generic: family}
   Zhipu AI:
@@ -142,6 +160,7 @@ models:
   Mistral AI:
     Mistral Large 4: {match: 'mistral[-\s._]?large[-\s._]?4'}
     Leanstral: {match: 'leanstral([-\s._]?\d([-._]\d)?)?'}
+    Mistral, version not stated: {match: 'mistral', generic: family}
   Cognition:
     SWE-2.1: {match: 'swe[-\s._]?2[-\s._]?1'}
   Cursor:
@@ -166,6 +185,7 @@ models:
     AMIE: {match: 'amie'}
   Meta:
     Muse Spark: {match: '(meta[-\s._]?)?muse[-\s._]?spark'}
+    Muse, version not stated: {match: 'muse(?= \(meta)', generic: family}
   Microsoft:
     MatterGen: {match: 'matter[-\s._]?gen'}
     MAI Code 2 Flash: {match: 'mai[-\s._]?code[-\s._]?2[-\s._]?flash'}
@@ -185,6 +205,7 @@ models:
     Gauss: {match: 'gauss(?= \(autoformali[sz]ation)'}
   StepFun:
     Step 5 Preview: {match: 'step[-\s._]?5[-\s._]?preview'}
+    Step 5: {match: 'step[-\s._]?5(?=$)'}
 
 tools:
   Anthropic:
@@ -219,3 +240,6 @@ tools:
     Hermes Agent: {match: 'hermes[-\s._]?agent'}
   xAI:
     Grok Build: {match: 'grok[-\s._]?build'}
+    Grok Bot: {match: 'grok[-\s._]?bot'}
+  Tencent:
+    CodeBuddy: {match: 'code[-\s._]?buddy'}

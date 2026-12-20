@@ -1,4 +1,4 @@
-/** AI news events (spec.md §5.5). `data/events.yaml` is the only list: every figure reads it. */
+/** AI events (spec.md §5.5). `data/events.yaml` is the only list: every figure reads it. */
 import { parse } from "yaml";
 
 const KINDS = ["model", "milestone", "tool", "counting"] as const;

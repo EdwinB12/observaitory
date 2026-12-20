@@ -1,4 +1,4 @@
-/** AI news events drawn on a time figure (spec §5.5): the front page's and each source's. */
+/** AI events drawn on a time figure (spec §5.5): the front page's and each source's. */
 import * as Plot from "@observablehq/plot";
 
 export interface NewsEvent {

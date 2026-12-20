@@ -10,7 +10,7 @@ import { dataKind, loadSourcePages } from "../../lib/data";
 import { dailyText } from "../../lib/descriptions";
 import { sourceDescription } from "../../lib/previews";
 import { renderTitle } from "../../lib/math";
-import { formatChange, formatCount, formatDate, growth, plural, type SourcePage } from "../../lib/overview";
+import { followUpWord, formatChange, formatCount, formatDate, growth, plural, type SourcePage } from "../../lib/overview";
 
 export const getStaticPaths = () =>
   loadSourcePages().map((page, _, all) => ({ params: { source: page.key }, props: { page, all } }));
@@ -27,12 +27,13 @@ const latestContributors = page.contributors.at(-1);
 const weekAgo = new Date(Date.parse(page.snapshot) - 7 * 86_400_000).toISOString().slice(0, 10);
 const before = page.contributors.findLast((c) => c.date <= weekAgo);
 const newContributors = before && latestContributors ? latestContributors.count - before.count : 0;
+const word = followUpWord(page.steps);
 const facts = [
   [formatCount(total), total === 1 ? "contribution" : "contributions"],
   [formatChange(growth(page.cumulative, 1)), "since yesterday"],
   [formatChange(growth(page.cumulative, 7)), "in 7 days"],
   ...(page.withdrawn > 0 ? [[formatCount(page.withdrawn), "withdrawn"]] : []),
-  ...(page.followUps > 0 ? [[formatCount(page.followUps), "of them follow-ups"]] : []),
+  ...(page.followUps > 0 ? [[formatCount(page.followUps), `of them ${word}s`]] : []),
   ...(latestContributors ? [[formatCount(latestContributors.count), "submitters"]] : []),
   ...(before ? [[formatChange(newContributors), "submitters in 7 days"]] : []),
 ];
@@ -107,10 +108,10 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     <div class="plate">
       <Figure number={1} example={example}>
         <div slot="content">
-          <div id="daily" role="img" aria-label={dailyText(page.dates, page.newResults.map((n, i) => n + page.newFollowUps[i]), page.followUps > 0)}></div>
+          <div id="daily" role="img" aria-label={dailyText(page.dates, page.newResults.map((n, i) => n + page.newFollowUps[i]), page.followUps > 0, word)}></div>
           <noscript>The figure needs JavaScript.</noscript>
         </div>
-        New contributions each day{page.followUps > 0 && ", with the follow-ups among them below"}. The gold line is the average of each day with the day before and the day after.{page.withdrawn > 0 && ` The bars include ${plural(page.withdrawn, "contribution")} withdrawn since, which the total above leaves out.`}{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}
+        New contributions each day{page.followUps > 0 && `, with the ${word}s among them below`}. The gold line is the average of each day with the day before and the day after.{page.withdrawn > 0 && ` The bars include ${plural(page.withdrawn, "contribution")} withdrawn since, which the total above leaves out.`}{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}
       </Figure>
       {page.events.length > 0 && (
         <ol id="events">
@@ -147,7 +148,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
                 </div>
               )}
             </dl>
-            {page.areas ?? "Contributions by category."}{page.followUps > 0 && " Follow-ups take the category of what they follow up."}{noCategory > 0 && ` "No category": none given by ${page.name}${page.followUps > 0 ? ", or following a withdrawn contribution" : ""}.`}
+            {page.areas ?? "Contributions by category."}{page.followUps > 0 && (page.steps ? " Steps take the category of the proof they belong to." : " Follow-ups take the category of what they follow up.")}{noCategory > 0 && ` "No category": none given by ${page.name}${page.followUps > 0 ? page.steps ? ", or a step of a withdrawn contribution" : ", or following a withdrawn contribution" : ""}.`}
           </Figure>
         )}
       </div>
@@ -200,7 +201,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {copies.length > 0 && <p>{copiesText} Each platform counts its own listing.</p>}
         {across.sharedProblems > 0 && (
           <p>
-            Follow-ups aside, its contributions address {plural(across.sharedProblems, "problem")} that other tracked platforms also have a contribution on.
+            {page.steps ? "Steps" : "Follow-ups"} aside, its contributions address {plural(across.sharedProblems, "problem")} that other tracked platforms also have a contribution on.
           </p>
         )}
       </div>
@@ -214,7 +215,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {page.latest.map((r) => (
           <li>
             <a href={r.url} set:html={renderTitle(r.title)} />
-            <span class="info"><time datetime={r.date}>{formatDate(r.date)}</time>{r.followUps > 0 && <span>{plural(r.followUps, "follow-up")}</span>}</span>
+            <span class="info"><time datetime={r.date}>{formatDate(r.date)}</time>{r.followUps > 0 && <span>{plural(r.followUps, word)}</span>}</span>
           </li>
         ))}
       </ul>

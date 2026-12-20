@@ -259,7 +259,9 @@ def index(
         "until": end.isoformat(),
         "chunk": CHUNK,
         "keyFiles": KEY_FILES,
-        "sources": [{"key": k, "name": sources[k].name} for k in source_keys],
+        "sources": [
+            {"key": k, "name": sources[k].name, "steps": sources[k].steps} for k in source_keys
+        ],
         "fields": [{"key": k, "name": FIELD_NAMES.get(k, k)} for k in field_keys],
         "namespaces": sorted({key.split(":", 1)[0] for key in key_ids}),
         "split": split,

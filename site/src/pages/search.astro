@@ -34,7 +34,7 @@ import { dataKind } from "../lib/data";
     <p class="note">
       Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Contributions are
       listed newest first. A work posted on several platforms is listed once, under its earliest posting, with links to the others; a
-      follow-up is counted under the contribution it responds to when both match. Each title links to its page on the platform, where
+      follow-up, or a step of a proof, is counted under the contribution it belongs to when both match. Each title links to its page on the platform, where
       its authors are named.
     </p>
     <p class="note">
@@ -128,11 +128,11 @@ import { dataKind } from "../lib/data";
         `<span>${escape(index.fieldName(id))}</span>`,
         `<time datetime="${day}">${formatDate(day)}</time>`,
       ];
-      if (index.isFollowUp(id)) info.push("<span>Follow-up</span>");
+      if (index.isFollowUp(id)) info.push(`<span>${index.followUpWord(id)}</span>`);
       const folded = hits.folded.get(id);
       const version = index.towards(id);
       if (folded && version) info.push(`<span>and ${plural(folded, "more step")} towards <code>${escape(version)}</code></span>`);
-      else if (folded) info.push(`<span>and ${plural(folded, "follow-up")}</span>`);
+      else if (folded) info.push(`<span>and ${plural(folded, index.followUpWord(id))}</span>`);
       if (postings.length) {
         const links = postings.map(([n, link]) => `<a href="${escape(link)}">${escape(index.meta.sources[n].name)}</a>`);
         info.push(`<span class="also">Also posted on ${links.join(", ")}</span>`);
@@ -178,15 +178,16 @@ import { dataKind } from "../lib/data";
     results.replaceChildren();
     if (!found) return failed();
     const what = found.identifier ? ` with the identifier ${index.named(query) ? query : found.identifier}` : query && !ignored ? ` for “${query}”` : "";
-    const folded = [...found.folded.values()].reduce((a, b) => a + b, 0);
+    const folded = { "follow-up": 0, step: 0 } as Record<string, number>;
+    for (const [id, n] of found.folded) folded[index.followUpWord(id)] += n;
     const under = [
       ...(found.copies ? [plural(found.copies, "copy", "copies") + " on other platforms"] : []),
-      ...(folded ? [plural(folded, "follow-up")] : []),
+      ...Object.entries(folded).filter(([, n]) => n).map(([word, n]) => plural(n, word)),
     ];
     summary =
       found.ids.length === 0
         ? `No contributions${what}${filtered ? " with these filters" : ""}.`
-        : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
+        : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${new Intl.ListFormat("en-GB").format(under)} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
     if (index.bareNumber(query)) {
       summary += ` This was read as an arXiv number. For a platform's own number, add its prefix, such as hex:${query}.`;
     }

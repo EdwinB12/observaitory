@@ -1,8 +1,12 @@
 /** Link preview images, one per page (spec.md §8.2.1). Built at build time only. */
 import type { APIRoute, GetStaticPaths } from "astro";
+import { loadAiWeeks } from "../../lib/aiweeks";
 import { loadOverview, loadSourcePages } from "../../lib/data";
+import { loadBoard } from "../../lib/erdos";
+import { loadStrip } from "../../lib/oeis";
 import { HIGHLIGHTED, largestSources, sourceColors } from "../../lib/overview";
-import { overviewCard, sourceCard, sourcesCard, toPng } from "../../og/card";
+import { loadSky } from "../../lib/sky";
+import { aiCard, erdosCard, oeisCard, overviewCard, plainCard, skyCard, sourceCard, sourcesCard, toPng } from "../../og/card";
 
 export const getStaticPaths: GetStaticPaths = () => {
   const overview = loadOverview();
@@ -11,6 +15,11 @@ export const getStaticPaths: GetStaticPaths = () => {
   return [
     { params: { page: "index" }, props: { svg: overviewCard(overview, largestSources(overview, HIGHLIGHTED), colours) } },
     { params: { page: "platforms" }, props: { svg: sourcesCard(pages, colours) } },
+    { params: { page: "observations" }, props: { svg: plainCard("Observations") } },
+    { params: { page: "observations-ai" }, props: { svg: aiCard(loadAiWeeks()) } },
+    { params: { page: "observations-erdos" }, props: { svg: erdosCard(loadBoard()) } },
+    { params: { page: "observations-oeis" }, props: { svg: oeisCard(loadStrip()) } },
+    { params: { page: "observations-sky" }, props: { svg: skyCard(loadSky()) } },
     ...pages.map((p) => ({ params: { page: p.key }, props: { svg: sourceCard(p) } })),
   ];
 };

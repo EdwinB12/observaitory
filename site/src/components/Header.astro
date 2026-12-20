@@ -31,7 +31,6 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
           <details class="sub">
             <summary aria-current={isCurrent(href) ? "page" : undefined}>{label}</summary>
             <ul>
-              <li><a href={href} aria-current={path === href ? "page" : undefined}>All {label.toLowerCase()}</a></li>
               {sub.map((page) => (
                 <li><a href={page.href} aria-current={isCurrent(page.href) ? "page" : undefined}>{page.label}</a></li>
               ))}

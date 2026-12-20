@@ -22,6 +22,7 @@ const facts = data.weeks.length
 
 <Page
   title="Which AI, over time: observAItory"
+  image="/og/observations-ai.png"
   description="Week by week, which companies' AI models the contributions on the platforms we follow name."
 >
   <Notice slot="notice" />
@@ -83,6 +84,7 @@ const facts = data.weeks.length
 <script>
   import { formatCount, formatDate, plural } from "../../lib/overview";
   import type { AiWeeks } from "../../lib/aiweeks";
+  import { companyColours } from "../../lib/figures";
 
   const data: AiWeeks = JSON.parse(document.getElementById("ai-data")!.textContent!);
   const $ = (id: string) => document.getElementById(id)!;
@@ -91,15 +93,6 @@ const facts = data.weeks.length
   const esc = (t: string) =>
     t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-  const COMPANY: Record<string, string> = {
-    Anthropic: "var(--rust)",
-    OpenAI: "var(--teal)",
-    Google: "var(--sky)",
-    DeepSeek: "var(--lavender)",
-    xAI: "var(--sage)",
-    Harmonic: "var(--gold)",
-  };
-  const SPARE = ["var(--rose)", "var(--gold)", "var(--sage)", "var(--lavender)", "var(--ink)"];
   // Eight models: the last four are dashed, so neighbouring colours stay apart.
   const MODEL = ["var(--rust)", "var(--teal)", "var(--gold)", "var(--sky)", "var(--sage)", "var(--lavender)", "var(--rose)", "var(--ink)"];
 
@@ -123,9 +116,9 @@ const facts = data.weeks.length
 
   /** The lines: name, colour, dashed. What the others leave out comes last, in a quiet colour. */
   const names = (): [string, string, boolean][] => {
-    let spare = 0;
+    const colours = companyColours(data.companies);
     return by === "company"
-      ? data.companies.map((c, k) => [c, k === data.companies.length - 1 ? "var(--muted)" : (COMPANY[c] ?? SPARE[spare++ % SPARE.length]), false])
+      ? data.companies.map((c, k) => [c, colours[k], false])
       : data.models.map(([m], k) => {
           const left = data.models.length - k; // 2: version not stated, 1: other models
           return left <= 2 ? [m, "var(--muted)", left === 1] : [m, MODEL[k % MODEL.length], k >= 4];

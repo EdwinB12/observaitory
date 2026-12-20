@@ -4,6 +4,23 @@
  */
 import { Resvg } from "@resvg/resvg-js";
 import { dataKind } from "../lib/data";
+import type { AiWeeks } from "../lib/aiweeks";
+import type { Board } from "../lib/erdos";
+import {
+  categoryColour,
+  companyColours,
+  eclipticLine,
+  PLATFORM_COUNTS,
+  project,
+  SEQUENCE_BINS,
+  SKY_BATCH,
+  SKY_R,
+  skyGrid,
+  skyOutline,
+} from "../lib/figures";
+import type { Strip } from "../lib/oeis";
+import type { Sky } from "../lib/sky";
+import logoSource from "../components/Logo.astro?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import { formatChange, formatCount, growth, type Overview, type SourcePage } from "../lib/overview";
 
@@ -49,12 +66,23 @@ const dataLabel = () => {
     ${mono(W / 2, PAD + 37, text, tokens.gold, "middle", 20)}`;
 };
 
-/** The card, its wordmark, top-right note and footer; `body` fills the rest. */
+/** The site's logo, taken from its component so that there is one drawing of it. */
+const logo = (x: number, y: number, size: number): string => {
+  const shape = logoSource.match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+  if (!shape) throw new Error("No drawing found in Logo.astro");
+  const coloured = shape
+    .replace('class="planet"', `fill="${tokens.ink}"`)
+    .replace('class="ring"', `stroke="${tokens.gold}"`);
+  return `<g transform="translate(${x} ${y}) scale(${size / 24})">${coloured}</g>`;
+};
+
+/** The card, its logo and wordmark, top-right note and footer; `body` fills the rest. */
 function frame(topRight: string, footerLeft: string, body: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${tokens.paper}"/>
   <rect x="24.5" y="24.5" width="${W - 49}" height="${H - 49}" rx="4" fill="${tokens.card}" stroke="${tokens.ink}" stroke-opacity="0.2"/>
-  <text x="${PAD}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
+  ${logo(PAD - 2, PAD + 1, 52)}
+  <text x="${PAD + 64}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
   ${mono(W - PAD, PAD + 36, topRight, tokens.muted, "end")}
   ${dataLabel()}
   ${body}
@@ -137,6 +165,119 @@ export function sourcesCard(pages: SourcePage[], colours: Map<string, string>): 
   ${rows}`;
   const latest = pages.map((p) => p.snapshot).sort().at(-1)!;
   return frame(`${pages.length} PLATFORMS TRACKED`, `DATA TO ${shortDate(latest)} · COUNTS DIFFER BY PLATFORM`, body);
+}
+
+/** A site colour as SVG attributes. The renderer does not know `color-mix`, so it is worked out here. */
+function paint(css: string, attribute: "fill" | "stroke" = "fill"): string {
+  const mix = css.match(/^color-mix\(in srgb, (var\([^)]+\)) (\d+)%, (transparent|var\([^)]+\))\)$/);
+  if (!mix) return `${attribute}="${colour(css)}"`;
+  const part = Number(mix[2]) / 100;
+  if (mix[3] === "transparent") return `${attribute}="${colour(mix[1])}" ${attribute}-opacity="${part}"`;
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [a, b] = [rgb(colour(mix[1])), rgb(colour(mix[3]))];
+  return `${attribute}="#${a.map((v, i) => Math.round(v * part + b[i] * (1 - part)).toString(16).padStart(2, "0")).join("")}"`;
+}
+
+/** Text in the title font, which has no "ő": it is drawn as an "o" under two acute accents. The
+ * offsets come from the widths of those letters (583 and 219 thousandths of the font size). */
+function titleText(text: string, size: number, spacing = 0): string {
+  const dx = (thousandths: number, less = 0) => ((thousandths * size) / 1000 - less).toFixed(2);
+  const accents = `<tspan dx="${dx(-476, spacing)}">´</tspan><tspan dx="${dx(-69, spacing)}">´</tspan>`;
+  return escape(text).replace(/ő(.)/g, (_, next) => `o${accents}<tspan dx="${dx(107)}">${next}</tspan>`);
+}
+
+/** An observation: its title and main number on the left, a small version of its figure on the right. */
+function observationCard(title: string[], value: number, text: string[], until: string, figure: string): string {
+  const lines = (parts: string[], y: number, step: number, size: number, spacing = 0) =>
+    parts.map((t, i) => `<tspan x="${PAD}" y="${y + i * step}">${titleText(t, size, spacing)}</tspan>`).join("");
+  // Three lines of title leave less room above the number.
+  const [first, step] = title.length > 2 ? [204, 50] : [216, 56];
+  const body = `
+  <text font-family="${HEAD}" font-size="50" letter-spacing="-1.5" fill="${tokens.text}">${lines(title, first, step, 50, -1.5)}</text>
+  <text x="${PAD - 2}" y="420" font-family="${HEAD}" font-weight="700" font-size="84" letter-spacing="-3" fill="${tokens.gold}">${formatCount(value)}</text>
+  <text font-family="${HEAD}" font-size="26" fill="${tokens.ink}">${lines(text, 458, 32, 26)}</text>
+  ${figure}`;
+  return frame("OBSERVATIONS", `DATA TO ${shortDate(until)}`, body);
+}
+/** Where the figure goes: left, top, width and height. */
+const FIGURE = { x: 516, y: 168, w: 620, h: 320 };
+
+/** Squares in rows, as wide as the figure and in the middle of its height; none where `fill` is null. */
+function squares(count: number, perRow: number, fill: (i: number) => string | null): string {
+  const step = FIGURE.w / perRow;
+  const top = FIGURE.y + (FIGURE.h - Math.ceil(count / perRow) * step) / 2;
+  const size = (step * 0.84).toFixed(2);
+  let out = "";
+  for (let i = 0; i < count; i++) {
+    const css = fill(i);
+    const look = css ? paint(css) : `fill="${tokens.wash}"`;
+    out += `<rect x="${(FIGURE.x + (i % perRow) * step).toFixed(2)}" y="${(top + Math.floor(i / perRow) * step).toFixed(2)}" width="${size}" height="${size}" rx="1.5" ${look}/>`;
+  }
+  return out;
+}
+
+export function erdosCard(board: Board): string {
+  const on = new Map(board.problems.map((p) => [p[0], p[3].length]));
+  const figure = squares(board.last, 50, (i) => {
+    const n = on.get(i + 1);
+    return n ? PLATFORM_COUNTS[Math.min(n, 4)] : null;
+  });
+  return observationCard(["The Erdős board"], board.problems.length, ["Erdős problems with", "AI-assisted work"], board.until, figure);
+}
+
+export function oeisCard(strip: Strip): string {
+  const work = new Map(strip.blocks.map((b) => [b[0], b[1]]));
+  const figure = squares(Math.floor(strip.last / strip.block) + 1, 32, (i) => {
+    const n = work.get(i) ?? 0;
+    return SEQUENCE_BINS.find(([from, to]) => n >= from && n <= to)?.[2] ?? null;
+  });
+  return observationCard(["OEIS sequences,", "by block"], strip.sequences, ["sequences with", "AI-assisted work"], strip.until, figure);
+}
+
+/** All that is on the map as the page opens, drawn in the map's own units. */
+export function skyCard(sky: Sky): string {
+  const dot = (l: number, b: number, r: number, look: string) => {
+    const [x, y] = project(l, b);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${look}/>`;
+  };
+  const faint = `fill="none" stroke="${tokens.ink}" stroke-opacity="0.2"`;
+  const objects = [...sky.objects].sort((a, b) => a[7] - b[7]);
+  const figure = `<g transform="translate(${FIGURE.x + FIGURE.w / 2} ${FIGURE.y + FIGURE.h / 2}) scale(${(FIGURE.w / (4 * SKY_R)).toFixed(4)})">
+    <path d="${skyOutline()}" fill="${tokens.paper}" stroke="${tokens.ink}" stroke-opacity="0.35"/>
+    ${skyGrid().map((d) => `<path d="${d}" ${faint} stroke-width="0.6"/>`).join("")}
+    ${sky.batch.map((b) => dot(b[2], b[3], 1.3, paint(SKY_BATCH))).join("")}
+    ${objects.map((o) => dot(o[3], o[4], o[7] >= 4 ? 3.6 : o[7] >= 2 ? 2.9 : 2.3, paint(categoryColour(sky.categories, o[5])))).join("")}
+    <path d="${eclipticLine()}" fill="none" stroke="${tokens.text}" stroke-width="1.6" stroke-dasharray="5 3" stroke-opacity="0.9"/>
+  </g>`;
+  const count = sky.objects.length + sky.batch.length;
+  return observationCard(["The sky of", "AI-assisted", "astronomy"], count, ["objects on the map"], sky.until, figure);
+}
+
+/** The lines by company, every platform together, as when the page opens. */
+export function aiCard(data: AiWeeks): string {
+  const colours = companyColours(data.companies);
+  const n = Math.max(data.weeks.length - 1, 1);
+  const x = (i: number) => (FIGURE.x + (i / n) * FIGURE.w).toFixed(1);
+  const y = (share: number) => (FIGURE.y + FIGURE.h * (1 - share)).toFixed(1);
+  let figure = [0, 0.25, 0.5, 0.75, 1]
+    .map((s) => `<line x1="${FIGURE.x}" x2="${FIGURE.x + FIGURE.w}" y1="${y(s)}" y2="${y(s)}" stroke="${tokens.ink}" stroke-opacity="0.16"/>`)
+    .join("");
+  for (let c = data.companies.length - 1; c >= 0; c--) {
+    // A week with too few names has no share: the line stops, and a week alone is a dot.
+    const share = data.all.map(([, named, byCompany]) =>
+      named >= data.min ? byCompany[c] / Math.max(1, byCompany.reduce((a, b) => a + b, 0)) : null,
+    );
+    let d = "";
+    share.forEach((s, i) => {
+      if (s === null) return;
+      const before = (share[i - 1] ?? null) !== null;
+      d += `${before ? "L" : "M"}${x(i)},${y(s)}`;
+      if (!before && (share[i + 1] ?? null) === null) figure += `<circle cx="${x(i)}" cy="${y(s)}" r="4.5" ${paint(colours[c])}/>`;
+    });
+    figure += `<path d="${d}" fill="none" ${paint(colours[c], "stroke")} stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  const named = data.all.reduce((sum, week) => sum + week[1], 0);
+  return observationCard(["Which AI,", "over time"], named, ["contributions", "name an AI model"], data.until, figure);
 }
 
 /** For pages without numbers. */

@@ -37,7 +37,7 @@ _CATALOGUE = [
     ("EPIC", r"(?:EPIC|K2)\b"),
     ("ZTF", r"ZTF"),
     ("SDSS", r"SDSS"),
-    ("Roman", r"Roman\b"),
+    ("Roman", r"Roman\b(?!.*\bprogram)"),  # not an observing programme's number
     ("Euclid", r"(?:EUCL|Euclid)"),
     ("DESI", r"DESI\b"),
     ("NGC / IC", r"(?:NGC|IC)\s?\d"),
@@ -48,6 +48,19 @@ _CATALOGUE = [
     ("TYC", r"TYC\b"),
     ("Gliese", r"(?:GJ|Gl|Gliese)\b"),
     ("FASHI", r"FASHI\b"),
+    ("UCAC", r"UCAC\d"),
+    ("BD / CD / CPD", r"(?:BD|CD|CPD)\s?[+\-−]\s?\d"),
+    ("Pan-STARRS", r"(?:PS1\s|PSO\s|PS\sJ)"),
+    ("WD", r"WD\s?J?\d"),
+    ("ASAS-SN", r"ASAS-?SN"),
+    ("SkyMapper", r"(?:SkyMapper|SMSS)\b"),
+    ("AT / SN", r"(?:AT|SN)\s?\d{4}[A-Za-z]"),
+    ("GALEX", r"GALEX\b"),
+    ("PGC", r"PGC\b"),
+    ("APASS", r"APASS\b"),
+    ("OGLE", r"OGLE"),
+    ("WDS", r"WDS\b"),
+    ("SAO", r"SAO\b"),
 ]
 _GAIA = re.compile(r"\bGaia\s+(DR\d|EDR3)\s+(\d{15,20})\b")
 # Seconds may have their decimals without a point, as in 2MASS J05082729−2101444.
@@ -70,6 +83,13 @@ def catalogue(identifier: str) -> str:
     """The catalogue an identifier comes from, or "Other"."""
     text = identifier.strip()
     return next((name for name, start in _CATALOGUE if re.match(start, text, re.I)), "Other")
+
+
+def catalogues_named(identifiers: Iterable[str]) -> set[str]:
+    """Every catalogue these identifiers name; one may hold several names of an object, as in
+    "KIC 6448982 = Gaia DR4 2077614911039516928" or "HD 113770 (Gaia DR4 …)"."""
+    parts = (p for i in identifiers for p in re.split(r"[=(,;]", i) if re.search(r"\d", p))
+    return {catalogue(p) for p in parts} - {"Other"}
 
 
 def _compress(bits: int) -> int:
@@ -267,6 +287,8 @@ def files(
     of_result: dict[str, list[_Object]] = {}
     row_of: dict[str, int] = {}
     total = 0
+    results = naming = 0
+    named_by: Counter[str] = Counter()
     categories: list[str] = []
     for record in sorted(docs, key=crossmatch.posted, reverse=True):
         root = top(record)
@@ -276,6 +298,12 @@ def files(
         if category in LEFT_OUT:
             continue
         total += 1
+        if record.kind == "result":
+            results += 1
+            postings = [record, *copies.get(record.record_id, [])]
+            found_in = catalogues_named(i for p in postings for i in p.identifiers)
+            named_by.update(found_in)
+            naming += bool(found_in)
         if root.kind == "result" and root.record_id not in of_result:
             lead, members = placed(root)
             found = []
@@ -339,6 +367,9 @@ def files(
             "catalogues": catalogue_list,
             "total": total,
             "placed": len(rows),
+            "results": results,
+            "naming": naming,
+            "named": sorted(named_by.items(), key=lambda item: (-item[1], item[0])),
             "rows": rows,
             "objects": [point(o) for o in sky.objects],
             "batch": [

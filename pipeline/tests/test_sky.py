@@ -5,7 +5,16 @@ from pathlib import Path
 import pytest
 
 from pipeline import crossmatch
-from pipeline.sky import catalogue, files, gaia, galactic, named_positions, objects, separation
+from pipeline.sky import (
+    catalogue,
+    catalogues_named,
+    files,
+    gaia,
+    galactic,
+    named_positions,
+    objects,
+    separation,
+)
 from pipeline.tests.factory import utc
 from pipeline.tests.test_search import SOURCES, at, sources
 
@@ -58,6 +67,22 @@ def test_catalogues() -> None:
     assert [catalogue(n) for n in names] == [
         "Gaia", "TIC", "WISE", "WISE", "2MASS", "Other", "NGC / IC",
     ]  # fmt: skip
+
+
+def test_every_catalogue_named_by_a_contribution() -> None:
+    names = [
+        "KIC 6448982 = Gaia DR4 2077614911039516928 = 2MASS J19350826+4150345",
+        "HD 113770 (Gaia DR4 1527477184355484544)",
+        "CD−32 1567",
+        "PSO J298.9805+16.8834",
+        "AT 2026amvq",
+        "ELG-54",
+        "Roman WFI program 1084",
+        "doi:10.5281/zenodo.25165857",
+    ]
+    assert catalogues_named(names) == {
+        "KIC", "Gaia", "2MASS", "HD", "BD / CD / CPD", "Pan-STARRS", "AT / SN",
+    }  # fmt: skip
 
 
 def test_the_position_given_comes_first() -> None:
@@ -122,6 +147,9 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert titles == ["audit", "again", "batch", "star"]
     # Of everything but the Solar System, the copy, the late and the other field.
     assert (sky["total"], sky["placed"]) == (5, 4)
+    # Results only, the copy under its first posting: star, again, batch and survey.
+    assert (sky["results"], sky["naming"]) == (4, 3)
+    assert sky["named"] == [("TIC", 2), ("Gaia", 1)]
     assert sky["categories"] == ["Stars", "Galaxies", "None"]
     ((name, ra, dec, _, _, category, catalogue_, results, rows),) = sky["objects"]
     assert (name, ra, dec, results) == ("TIC 1", 10.0, 20.0, 2)

@@ -1,0 +1,42 @@
+/** What screen readers are told of the figures (spec.md §8.2). */
+import { formatCount, formatDate } from "./overview.ts";
+
+const list = (items: string[]): string => new Intl.ListFormat("en-GB", { type: "conjunction" }).format(items);
+
+/** The daily figure of a platform's page: what it shows, then its busiest day. No total: the bars
+ * keep contributions withdrawn since, which the page's own total leaves out. */
+export function dailyText(dates: string[], counts: number[], followUps: boolean): string {
+  const what = `New contributions${followUps ? ", and the follow-ups among them," : ""} each day, with a 3-day average, from ${formatDate(dates[0])} to ${formatDate(dates.at(-1)!)}.`;
+  const most = Math.max(...counts);
+  if (most <= 0) return what;
+  const busiest = counts.filter((c) => c === most).length === 1 ? `Busiest day: ${formatDate(dates[counts.indexOf(most)])}, with ${formatCount(most)}.` : `At most ${formatCount(most)} in a day.`;
+  return `${what} ${busiest}`;
+}
+
+/** "Which AI, over time", for the view shown. `shares` has one entry a week, null when too few
+ * contributions name a model; each share goes with the name at the same place. */
+export function aiWeeksText(view: {
+  platform: string;
+  by: "company" | "model";
+  names: string[];
+  weeks: string[];
+  shares: (number[] | null)[];
+  min: number;
+}): string {
+  const { platform, by, names, weeks, shares, min } = view;
+  const what = `Weekly share of each ${by} among the AI models named, ${platform}`;
+  const last = shares.findLastIndex((s) => s !== null);
+  if (last < 0) return `${what}. No week has ${min} contributions naming a model, so there are no lines.`;
+  const first = shares.findIndex((s) => s !== null);
+  const percent = (v: number) => (v < 0.01 ? "less than 1%" : `${Math.round(v * 100)}%`);
+  const at = (i: number) =>
+    list(
+      names
+        .map((name, k) => ({ name, share: shares[i]![k] }))
+        .filter(({ share }) => share > 0)
+        .sort((a, b) => b.share - a.share)
+        .map(({ name, share }) => `${name} ${percent(share)}`),
+    );
+  if (first === last) return `${what}. Only the week of ${formatDate(weeks[last])} has enough names: ${at(last)}.`;
+  return `${what}, from the week of ${formatDate(weeks[first])} to the week of ${formatDate(weeks[last])}. First week: ${at(first)}. Last week: ${at(last)}.`;
+}

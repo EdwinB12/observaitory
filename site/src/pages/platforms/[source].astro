@@ -6,6 +6,7 @@ import SourceTabs from "../../components/SourceTabs.astro";
 import Page from "../../layouts/Page.astro";
 import "katex/dist/katex.min.css";
 import { dataKind, loadSourcePages } from "../../lib/data";
+import { dailyText } from "../../lib/descriptions";
 import { sourceDescription } from "../../lib/previews";
 import { renderTitle } from "../../lib/math";
 import { formatChange, formatCount, formatDate, growth, plural, type SourcePage } from "../../lib/overview";
@@ -105,7 +106,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
     <div class="plate">
       <Figure number={1} example={example}>
         <div slot="content">
-          <div id="daily" role="img" aria-label={`New contributions${page.followUps > 0 ? ", and the follow-ups among them," : ""} each day, with a 3-day average, from ${formatDate(page.dates[0])} to ${formatDate(page.snapshot)}.`}></div>
+          <div id="daily" role="img" aria-label={dailyText(page.dates, page.newResults.map((n, i) => n + page.newFollowUps[i]), page.followUps > 0)}></div>
           <noscript>The figure needs JavaScript.</noscript>
         </div>
         New contributions each day{page.followUps > 0 && ", with the follow-ups among them below"}. The gold line is the average of each day with the day before and the day after.{page.events.length > 0 && " Dashed lines mark AI news: the events in this period and the last one before it."}

@@ -82,7 +82,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
         <Fragment slot="content">
           <div class="controls">
             {data.events.length > 0 && (
-              <button type="button" id="events-switch" aria-pressed="false">Events</button>
+              <button type="button" id="events-switch" aria-pressed="true">Events</button>
             )}
             <div role="group" aria-label="Vertical scale">
               <button type="button" data-scale="log" aria-pressed="true">Log</button>
@@ -95,9 +95,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
             aria-label={`Cumulative contributions per platform at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
-        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " Events adds AI news to the timeline."} Data up to {formatDate(data.snapshot)}.
+        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " The numbered dashed lines mark AI news, listed below; Events hides them."} Data up to {formatDate(data.snapshot)}.
       </Figure>
-      <ol id="events" hidden>
+      <ol id="events">
         {data.events.map(({ date, title, url }, i) => (
           <li>
             <span class="number" aria-hidden="true">{i + 1}</span>
@@ -150,9 +150,6 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   #growth :global(.key i) { width: 14px; height: 3px; border-radius: 2px; }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
   #events[hidden] { display: none; }
-  /* The titles are on the chart: keep the list for screen readers, and show it on keyboard focus. */
-  #events:global(.on-chart):not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-  #growth :global(a:hover) { text-decoration: underline; }
   #events li { display: grid; grid-template-columns: 18px 8.5rem 1fr; gap: 0 10px; align-items: baseline; }
   #events time { color: var(--muted); }
   .number { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; font-family: var(--f-mono); font-size: 0.66rem; line-height: 1; }

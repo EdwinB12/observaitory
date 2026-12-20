@@ -1,7 +1,7 @@
 /** Draws Figure 1 from the JSON embedded in the page. */
 import * as Plot from "@observablehq/plot";
 import { formatCount, formatDate, sourceColors, type Overview } from "../lib/overview";
-import { EVENT_ROW, eventMarks, placeEvents, TITLES_MIN_WIDTH } from "./events";
+import { EVENT_ROW, eventMarks, placeEvents } from "./events";
 
 const data: Overview = JSON.parse(document.getElementById("overview-data")!.textContent!);
 const colors = sourceColors(data);
@@ -49,7 +49,7 @@ const NAMES_MIN_WIDTH = 560;
 const firstDay = Math.min(Date.parse(data.dates[0]), ...data.events.map((e) => Date.parse(e.date)));
 
 let scale: "log" | "linear" = "log";
-let showEvents = false;
+let showEvents = true;
 
 /**
  * Names each line at its end. Names that would overlap are spread apart, up or down, and a
@@ -110,14 +110,12 @@ function drawGrowth(box: HTMLElement): void {
   const withNames = width >= NAMES_MIN_WIDTH;
   const longestName = Math.max(...data.sources.map((s) => s.name.length));
   const marginRight = withNames ? longestName * 6.5 + 18 : 12;
-  const withTitles = width >= TITLES_MIN_WIDTH;
   const start = showEvents ? firstDay : Date.parse(data.dates[0]);
   const end = Date.parse(data.dates.at(-1)!);
   const plotWidth = width - MARGIN.left - marginRight;
-  const events = showEvents ? placeEvents(data.events, start, end, plotWidth, withTitles) : [];
+  const events = showEvents ? placeEvents(data.events, start, end, plotWidth, false) : [];
   const eventRows = Math.max(0, ...events.map((e) => e.row + 1));
-  const marginTop = withTitles ? MARGIN.top : MARGIN.top + eventRows * EVENT_ROW;
-  document.getElementById("events")?.classList.toggle("on-chart", withTitles);
+  const marginTop = MARGIN.top + eventRows * EVENT_ROW;
   const plot = Plot.plot({
     width,
     height: HEIGHT,
@@ -144,7 +142,8 @@ function drawGrowth(box: HTMLElement): void {
       label: "Contributions",
     },
     marks: [
-      ...eventMarks(events, withTitles),
+      // Numbers at every width: with this many events, titles on the chart would cross the lines.
+      ...eventMarks(events, false),
       Plot.lineY(points, {
         x: "date",
         y: "results",
@@ -159,9 +158,7 @@ function drawGrowth(box: HTMLElement): void {
       ),
     ],
   });
-  // The list holds the same links for keyboards and screen readers.
   if (withNames) nameLines(plot as SVGSVGElement & Plot.Plot, marginTop);
-  plot.querySelectorAll("a").forEach((link) => link.setAttribute("tabindex", "-1"));
   box.replaceChildren(...(withNames ? [plot] : [plot, lineKey()]));
 }
 

@@ -66,8 +66,10 @@ export function placeEvents(
       // Near the right edge, the title goes to the left of its line.
       const flip = withTitles && x + width > plotWidth;
       const [from, to] = withTitles ? (flip ? [x - width, x] : [x, x + width]) : [x - 10, x + 10];
-      const below = placed.filter((p) => to + 8 > p.from && from - 8 < p.to);
-      const row = Math.max(-1, ...below.map((p) => p.row)) + 1;
+      const taken = new Set(placed.filter((p) => to + 8 > p.from && from - 8 < p.to).map((p) => p.row));
+      // The lowest free row, so close events do not climb away from the chart.
+      let row = 0;
+      while (taken.has(row)) row++;
       placed.push({ from, to, row });
       return {
         date: new Date(`${date}T00:00:00Z`),
@@ -82,7 +84,7 @@ export function placeEvents(
 }
 
 export function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: boolean) {
-  return events.flatMap((event) => {
+  const marks = events.map((event) => {
     const dy = -11 - event.row * EVENT_ROW;
     const place = { x: "date", frameAnchor: "top" as const, dy };
     const line = Plot.ruleX([event], {
@@ -119,7 +121,9 @@ export function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: b
     return [
       line,
       Plot.dot([event], { ...place, r: 8, fill: "var(--card)", stroke: "var(--text)", strokeOpacity: 0.6 }),
-      Plot.text([event], { ...place, text: "number", lineAnchor: "middle", fill: "var(--text)" }),
+      Plot.text([event], { ...place, text: "number", title: "title", lineAnchor: "middle", fill: "var(--text)" }),
     ];
   });
+  // Every line first, so that none crosses the number of another event.
+  return [...marks.map(([line]) => line), ...marks.flatMap(([, ...rest]) => rest)];
 }

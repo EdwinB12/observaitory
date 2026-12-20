@@ -112,7 +112,7 @@ The visual style follows a research-journal look (reference: lightconeresearch.o
 - Fonts (Google Fonts): **Quattrocento** for headings, **Newsreader** for body, **Alegreya** for UI and navigation, **JetBrains Mono** for identifiers, labels and code.
 - Large titles with tight tracking (`letter-spacing: -0.035em`, line-height ~1.02); narrow reading column (~44rem) with wider figure plates (~64rem).
 - Every chart is a numbered figure with a caption ("**Figure N:** …"), as wide as the figure. Hairline rules, 4px radius, no heavy shadows.
-- The site is dark only; there is no light theme. Never use literal colours in components.
+- The site is dark only; there is no light theme. Never use literal colours in components, except black and white in masks, where they are never seen.
 - Must work at phone width with no horizontal page scroll.
 - The approved visual prototype is the reference for layout: https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir
 

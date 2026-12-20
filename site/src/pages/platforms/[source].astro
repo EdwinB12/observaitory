@@ -185,7 +185,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
                   </div>
                 ))}
               </dl>
-              Contributions by the {panel.title} they name. One naming two counts for each.
+              Contributions by the {panel.title} they name. A contribution that names two is counted under both.
               {panel.key === "models" && ai.other > 0 && ` "Other": an AI our list does not know yet.`}
               {panel.key === "models" ? ` "No model named": they say AI was used without naming it, or name only a tool.` : ` "No tool named": they name only a model, or say AI was used without naming it.`}
               {ai.noAi > 0 && ` "No AI stated": nothing names the AI or says whether one was used.`}

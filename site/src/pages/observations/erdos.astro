@@ -26,7 +26,7 @@ const data = {
 <Page
   title="The Erdős board: observAItory"
   image="/og/observations-erdos.png"
-  description="Every Erdős problem, shaded by how many AI-assisted research platforms have posted work on it."
+  description="Every Erdős problem, coloured by how much AI-assisted work has been posted on it."
 >
   <Notice slot="notice" />
 
@@ -37,8 +37,8 @@ const data = {
       <Share text="The Erdős board, on observAItory" />
     </div>
     <p class="lede">
-      Every Erdős problem, by its number on <a href="https://www.erdosproblems.com/">erdosproblems.com</a>, shaded by how many of
-      the platforms we follow have AI-assisted work on it. Hover over or tap a square for details; choose it to list its contributions
+      Every Erdős problem, by its number on <a href="https://www.erdosproblems.com/">erdosproblems.com</a>, coloured by how much
+      AI-assisted work the platforms we follow have on it. Hover over or tap a square for details; choose it to list its contributions
       below the figure.
     </p>
     <dl class="facts">
@@ -56,21 +56,29 @@ const data = {
       <Fragment slot="content">
         <div class="controls" role="group" aria-label="Colour by">
           <span>Colour by</span>
-          <button type="button" data-mode="sources" aria-pressed="true">Number of platforms</button>
+          <button type="button" data-mode="contributions" aria-pressed="true">Number of contributions</button>
+          <button type="button" data-mode="sources" aria-pressed="false">Number of platforms</button>
           <button type="button" data-mode="month" aria-pressed="false">Month of earliest work</button>
         </div>
         <div class="board" id="board" role="group" aria-label="Erdős problems. Use the arrow keys to go from square to square and Enter to list its contributions."></div>
         <div class="legend" id="legend"></div>
       </Fragment>
-      Erdős problems 1 to {formatCount(board.last)}, the highest number any platform has addressed; empty squares have no work on
-      the platforms we follow. A problem counts for a platform when one of its contributions names it, in its identifiers or its
-      title; the steps of a proof, posted one by one before it, are included. Each platform's own page leaves them out of its
-      shared problems, so its numbers can differ. The month is that of the earliest work on the platforms we follow. The board shows where work was posted, not whether a problem is solved. Data up to
-      {" "}{formatDate(board.until)}.
+      Erdős problems 1 to {formatCount(board.last)}, the highest number with work. Empty squares have none on the platforms we
+      follow. Data up to {formatDate(board.until)}.
     </Figure>
   </div>
 
   <section class="read works" id="works" hidden aria-live="polite"></section>
+
+  <div class="read notes">
+    <h2>What this board shows</h2>
+    <p>The board shows where work was posted, not whether a problem is solved.</p>
+    <p>
+      A contribution counts for a problem when it names it, in its identifiers or its title. The steps of a proof, which Left to
+      Solve posts one by one before it, are included, so a problem with many contributions may have one long proof in many
+      steps. Platform pages leave steps out when they count shared problems, so their numbers can differ.
+    </p>
+  </div>
   <div id="tip" role="tooltip"></div>
   <script type="application/json" id="board-data" set:html={embed(data)} />
 </Page>
@@ -78,7 +86,7 @@ const data = {
 <script>
   import { contributionsText, followUpWord, formatCount, formatDate, plural } from "../../lib/overview";
   import type { Board, Problem } from "../../lib/erdos";
-  import { PLATFORM_COUNTS } from "../../lib/figures";
+  import { CONTRIBUTION_BINS, contributionColour, contributionsOn, PLATFORM_COUNTS } from "../../lib/figures";
   import { arrowKeys, KEYS_HINT } from "../../lib/squares";
 
   /** A follow-up: title, link, platform, day. */
@@ -118,6 +126,14 @@ const data = {
 
   type Mode = { color: (p: Problem) => string; legend: () => [string, string][] };
   const modes: Record<string, Mode> = {
+    contributions: {
+      color: (p) => contributionColour(contributionsOn(p[2])),
+      legend: () =>
+        CONTRIBUTION_BINS.map(([from, to, colour], i) => [
+          colour,
+          i === 0 ? "1 contribution" : to === Infinity ? `more than ${from - 1}` : `${from} to ${to}`,
+        ]),
+    },
     sources: {
       color: (p) => PLATFORM_COUNTS[Math.min(p[2].length, 4)],
       legend: () => [[PLATFORM_COUNTS[1], "1 platform"], [PLATFORM_COUNTS[2], "2"], [PLATFORM_COUNTS[3], "3"], [PLATFORM_COUNTS[4], "4 or more"]],
@@ -127,13 +143,13 @@ const data = {
       legend: () => months.map((m) => [monthColor(m), monthName(m)]),
     },
   };
-  let mode = "sources";
+  let mode = "contributions";
   let chosen = 0;
 
   function summary(p: Problem): string {
     const [n, , counts] = p;
     const parts = counts.map(([i, c]) => `${name(i)} ${formatCount(c)}`).join(", ");
-    return `Erdős problem ${n}: ${plural(counts.length, "platform")}. ${parts}.`;
+    return `Erdős problem ${n}: ${plural(contributionsOn(counts), "contribution")} on ${plural(counts.length, "platform")}. ${parts}.`;
   }
 
   /** Narrow boards run downwards, 20 problems a row, so the squares stay large enough to tap. */
@@ -362,4 +378,6 @@ const data = {
   .works :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.9rem; color: var(--muted); }
   .works :global(.also), .works :global(.also a) { color: var(--accent); }
   .works :global(.more) { margin-top: 12px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
+  .notes { margin-top: 2.6rem; }
+  .notes p { margin: 0.7rem 0 0; }
 </style>

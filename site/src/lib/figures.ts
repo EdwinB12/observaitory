@@ -28,8 +28,20 @@ export const PLATFORM_COUNTS = [
   "var(--rust)",
 ];
 
-/** The OEIS blocks: from, to, colour. One colour for each range, so neighbouring ranges stay apart. */
+/** From, to, colour. One colour for each range, so neighbouring ranges stay apart. */
 export type Bin = [number, number, string];
+/** The Erdős board: by the number of contributions on a problem, steps included. */
+export const CONTRIBUTION_BINS: Bin[] = [
+  [1, 1, "color-mix(in srgb, var(--ink) 33%, transparent)"],
+  [2, 5, "var(--sky)"],
+  [6, 20, "var(--teal)"],
+  [21, 100, "var(--gold)"],
+  [101, Infinity, "var(--rust)"],
+];
+/** The contributions on a problem, from `[source, contributions, follow-ups]` of each platform. */
+export const contributionsOn = (counts: [number, number, number][]): number => counts.reduce((sum, [, n]) => sum + n, 0);
+export const contributionColour = (n: number): string => CONTRIBUTION_BINS.find(([from, to]) => n >= from && n <= to)![2];
+/** The OEIS blocks: by the number of sequences with work. */
 export const SEQUENCE_BINS: Bin[] = [
   [1, 10, "color-mix(in srgb, var(--lavender) 45%, transparent)"],
   [11, 25, "var(--lavender)"],

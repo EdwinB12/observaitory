@@ -285,8 +285,8 @@ import { dataKind } from "../lib/data";
   .results :global(a) { color: var(--text); }
   .results :global(.katex) { font-size: 1.05em; }
   .results :global(.info) { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
-  .results :global(.unfold), .results :global(.rest) { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer; }
-  .results :global(.unfold:hover), .results :global(.rest:hover) { text-decoration-color: var(--ink); }
+  .results :global(.unfold), .results :global(.rest) { padding: 0; border: 0; background: none; color: var(--action); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--action) 45%, transparent); text-underline-offset: 3px; cursor: pointer; }
+  .results :global(.unfold:hover), .results :global(.rest:hover) { text-decoration-color: var(--action); }
   .results :global(.unfold::after) { content: " ▸"; text-decoration: none; }
   .results :global(.unfold[aria-expanded="true"]::after) { content: " ▾"; }
   .results :global(.rest) { margin: 8px 0 0 16px; font-family: var(--f-ui); font-size: 0.92rem; }

@@ -20,6 +20,9 @@
   --rule: #a9b4c933;
   /* Accent for text: gold, but dark enough to read on a light page */
   --accent: var(--gold);
+  /* Text that opens something in place: pink on a light page, where --ink would blend in, as the
+     text around it is blue too */
+  --action: var(--ink);
   /* Makes chart lines and dots brighter than the soft colours of the dark theme */
   --vivid: saturate(2) brightness(1.05);
   /* Makes a label in a line's colour dark enough to read on a light page */
@@ -68,6 +71,7 @@
   --violet: #6a1bb5;
   --rule: #24437a33;
   --accent: #8a5d0c;
+  --action: #b3206f;
   --vivid: none;
   --label: brightness(0.72);
 }

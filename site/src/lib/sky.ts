@@ -19,6 +19,10 @@ export interface Sky {
   /** Astronomy contributions, and how many of them are on the map. */
   total: number;
   placed: number;
+  /** Those that are results, how many of them name a catalogue, and how many name each, most first. */
+  results: number;
+  naming: number;
+  named: [string, number][];
   rows: Row[];
   objects: SkyObject[];
   batch: BatchObject[];
@@ -54,6 +58,9 @@ function exampleSky(): Sky {
     catalogues: ["Catalogue A", "Catalogue B", "Other", "None"],
     total: 400,
     placed: 300,
+    results: 400,
+    naming: 310,
+    named: [["Catalogue A", 220], ["Catalogue B", 130], ["Catalogue C", 45]],
     rows,
     objects,
     batch: [],

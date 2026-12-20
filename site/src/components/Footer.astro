@@ -21,6 +21,10 @@ import { CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
       <a href={REPOSITORY}>GitHub</a>
     </div>
   </div>
+  <p class="plate privacy">
+    <span class="eyebrow">Privacy</span> Visits are counted with{" "}
+    <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, without cookies.
+  </p>
 </footer>
 
 <style>
@@ -33,4 +37,6 @@ import { CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
   .links { display: flex; flex-direction: column; gap: 6px; }
   .links a { text-decoration: none; }
   .links a:hover { text-decoration: underline; }
+  .privacy { margin-block: 0; padding-block: 16px 28px; border-top: 1px solid var(--rule); font-size: 0.85rem; line-height: 1.5; }
+  .privacy .eyebrow { margin-right: 8px; }
 </style>

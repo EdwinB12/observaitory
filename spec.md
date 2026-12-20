@@ -307,7 +307,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/observations/ai/` | Which model, over time (§8.4). |
 | `/observations/ai-together/` | Models and tools used together (§8.4). |
 | `/observations/submitters/` | Submitters over time (§8.4). |
-| `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); declared AI models (§7.1); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal, by a GitHub issue or by email, and what a removal does (§11); licences; visitors' privacy (no cookies, no tracking, searches and the theme stay in the browser; GitHub hosts the site and Google serves its fonts). Every rule it states must be in this spec. |
+| `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited, a held review when a total drops); declared AI models (§7.1); AI news events; known limitations (totals not comparable, categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal, by a GitHub issue or by email, and what a removal does (§11); licences. The Method page is only about the data (decided 2026-12-20): visitors' privacy is in the footer (§8.2.3). Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
 
 ### 8.2 Design
@@ -320,6 +320,11 @@ Every page carries Open Graph and Twitter card tags (`og:title`, `og:description
 
 ### 8.2.2 Sharing
 The front page, each platform's page and each observation has one small share icon beside its title (decided 2026-12-20). It opens a menu: X, Bluesky, Mastodon, LinkedIn and "Copy link". These are plain links, with no script, button or tracker from any network. The text is written from the data, as in §8.2.1, with its date; LinkedIn takes the address only. Mastodon's link goes to its own sharing page, which asks for the reader's server.
+
+### 8.2.3 Visits
+Visits are counted with Cloudflare Web Analytics (decided 2026-12-20): its script, loaded from `static.cloudflareinsights.com` on every page, sends each page view (address, referrer, browser, country) to Cloudflare, with no cookie and no identifier that follows a visitor across sites. It is only in the build of the official site, never in a dev server or with example or local data, so test runs are not counted. Its token is public, as it is in every page.
+
+**Privacy note.** The footer of every page says, in one line, that visits are counted with Cloudflare Web Analytics, without cookies (shortened at the maintainer's request, 2026-12-20).
 
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.

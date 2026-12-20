@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { dataKind } from "../lib/data";
 import { LAUNCHED } from "../lib/launch";
 
 interface Props {
@@ -11,6 +12,9 @@ interface Props {
   image?: string;
 }
 const { title, description, image = "/og/index.png" } = Astro.props;
+// Visits are counted on the official site only, never in a dev server or a test run (spec.md §8.2.3).
+const analytics = import.meta.env.PROD && dataKind === "official";
+const BEACON = '{"token": "2951892dd0324997ab1a5a3a0a8abf7f"}';
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const fonts =
@@ -46,6 +50,7 @@ const fonts =
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fonts} />
+    {analytics && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={BEACON}></script>}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

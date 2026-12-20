@@ -7,6 +7,7 @@ appeared on aiXiv. What is counted, and why, is in docs/sources/aixiv.md.
 import hashlib
 import json
 import time
+import unicodedata
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from datetime import UTC, date, datetime, timedelta
@@ -120,7 +121,7 @@ def fetch(
 ) -> Listing:
     """List every paper, date the new ones, and keep the new and changed ones."""
     reader = Reader()
-    papers, authors = _complete_list(client, reader)
+    papers, authors, listed_authors = _complete_list(client, reader)
     added = _added_times(papers, known, source.key)
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
@@ -146,6 +147,7 @@ def fetch(
         changed=changed,
         contributors=len({author for author, _ in authors}),
         contributor_history={} if known else _contributor_history(authors, now),
+        authors_listed=listed_authors,
         unknown_ai=dict(reader.unknown),
     )
 
@@ -175,7 +177,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
 
 def _complete_list(
     client: httpx.Client, reader: Reader
-) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], int]:
     """List every paper, again if one arrived or left while the list was read."""
     for attempt in range(1, LISTINGS + 1):
         try:
@@ -188,11 +190,13 @@ def _complete_list(
 
 def _list_papers(
     client: httpx.Client, reader: Reader
-) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
-    """Return every paper with only what we keep, and the first author of each paper published
-    on aiXiv with its day. The authors are only counted; they never leave this module."""
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], int]:
+    """Return every paper with only what we keep, the first author of each paper published on
+    aiXiv with its day, and how many different authors all the papers name. The authors are only
+    counted; they never leave this module."""
     papers: list[dict[str, Any]] = []
     authors: list[tuple[str, date]] = []
+    everyone: set[str] = set()
     reader.unknown.clear()  # counted again if the list is read again
     offset = 0
     while True:
@@ -216,6 +220,7 @@ def _list_papers(
                 }
             )
             names = paper.get("authors") or []
+            everyone.update(filter(None, map(_same_name, names)))
             if paper["kind"] == NATIVE and names and first:
                 authors.append((names[0].strip().lower(), _utc(first).date()))
         offset += PAGE_SIZE
@@ -224,7 +229,7 @@ def _list_papers(
     # The list is newest first, so a paper arriving while we read shifts the pages.
     if len(papers) != data["total"] or len({p["id"] for p in papers}) != len(papers):
         raise IncompleteList(f"listed {len(papers)} papers, but aiXiv reports {data['total']}")
-    return papers, authors
+    return papers, authors, len(everyone)
 
 
 def _added_times(
@@ -258,6 +263,12 @@ def _added_times(
         estimate = max(floors + ([earlier] if earlier else []))
         times[paper["id"]] = estimate
     return times
+
+
+def _same_name(name: str) -> str:
+    """A name without case, accents or extra spaces, as papers write them differently."""
+    letters = unicodedata.normalize("NFKD", name)
+    return " ".join("".join(c for c in letters if not unicodedata.combining(c)).lower().split())
 
 
 def _area(category: str | None) -> str | None:

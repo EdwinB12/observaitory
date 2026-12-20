@@ -7,6 +7,7 @@ from pipeline.records import from_frame, to_frame
 from pipeline.store import (
     find_changes,
     known_fingerprints,
+    load_authors_listed,
     load_contributors,
     load_runs,
     load_state,
@@ -163,3 +164,12 @@ def test_contributor_counts_continue_the_history_without_a_jump(tmp_path: Path) 
     save_contributors(tmp_path, "example", 14, {}, utc(4))
     save_contributors(tmp_path, "example", None, {}, utc(5))
     assert load_contributors(tmp_path, "example") == {day(1): 3, day(2): 5, day(3): 8}
+
+
+def test_authors_listed_are_kept_by_day(tmp_path: Path) -> None:
+    save_contributors(tmp_path, "example", 2, {}, utc(3), 40)
+    save_contributors(tmp_path, "example", 3, {}, utc(4))
+    save_contributors(tmp_path, "example", 4, {}, utc(5), 50)
+    save_contributors(tmp_path, "example", 4, {}, utc(5), 60)
+    assert load_authors_listed(tmp_path, "example") == {date(2026, 1, 2): 40, date(2026, 1, 4): 50}
+    assert load_authors_listed(tmp_path, "other") == {}

@@ -152,6 +152,15 @@ def test_contributors_are_first_authors_of_its_own_papers(site: FakeAiXiv) -> No
     assert listing.contributor_history == {date(2026, 12, 18): 2, date(2026, 12, 19): 2}
 
 
+def test_every_author_named_is_counted_once(site: FakeAiXiv) -> None:
+    for paper in site.data["papers"]:
+        paper["authors"] = ["Ann Lee"]
+    site.data["papers"][0]["authors"] = ["Zoé  Roy", "ann lee", " "]
+    site.data["papers"][1]["authors"] = ["Zoe Roy"]
+    site.data["papers"][2]["authors"] = None
+    assert site.fetch().authors_listed == 2
+
+
 def test_list_is_read_in_pages_and_checked(
     site: FakeAiXiv, monkeypatch: pytest.MonkeyPatch
 ) -> None:

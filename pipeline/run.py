@@ -86,7 +86,14 @@ def update(
     if known_fingerprints(state) != listed:
         raise RuntimeError("the stored records do not match the list at the source")
     path = write_snapshot(root, source.key, changes, now)
-    save_contributors(root, source.key, listing.contributors, listing.contributor_history, now)
+    save_contributors(
+        root,
+        source.key,
+        listing.contributors,
+        listing.contributor_history,
+        now,
+        listing.authors_listed,
+    )
     save_run(root, source.key, now)
 
     for warning in listing.warnings:

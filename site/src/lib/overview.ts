@@ -16,6 +16,8 @@ export interface Overview {
     cumulative: number[];
     /** Left out when the source gives no count of contributors. */
     contributors?: number;
+    /** Most of its papers are imports, and its contributors are only those of its own papers. */
+    imports?: boolean;
   }[];
   /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
@@ -51,6 +53,16 @@ export interface SourcePage {
   subfields: { name: string; count: number }[];
   /** Contributions with no category, even from what they follow up: a bar of their own. */
   withoutCategory?: number;
+  /** For a source that also lists papers published elsewhere. */
+  imports?: {
+    /** Contributions published at the source, and those it added from elsewhere. */
+    own: number;
+    imported: number;
+    /** Different authors named on all its papers, once counted. */
+    authors?: number;
+    /** Where the source explains it. */
+    explained: string;
+  };
   /** How this source meets the others: copies of works, and shared problems (spec.md §6). */
   acrossSources?: {
     copies: { source: string; count: number }[];

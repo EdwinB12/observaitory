@@ -31,9 +31,9 @@ import Page from "../layouts/Page.astro";
     <ul id="results" class="results"></ul>
     <button id="more" class="more" type="button" hidden>Show more</button>
     <p class="note">
-      Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Results are newest
-      first. A work posted on several platforms is listed once, where it was posted first, with links to its other postings; a
-      follow-up whose result also matches is counted under it. Each title links to its page on the platform, where
+      Every word must match the start of a word in the title, field or declared AI ("erdo" finds "Erdős"). Contributions are
+      listed newest first. A work posted on several platforms is listed once, where it was posted first, with links to its other postings; a
+      follow-up is counted under the contribution it responds to when both match. Each title links to its page on the platform, where
       its authors are named.
     </p>
   </div>
@@ -156,8 +156,8 @@ import Page from "../layouts/Page.astro";
     ];
     status.textContent =
       found.ids.length === 0
-        ? `No results${what}${filtered ? " with these filters" : ""}.`
-        : `${plural(found.ids.length, "result")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
+        ? `No contributions${what}${filtered ? " with these filters" : ""}.`
+        : `${plural(found.ids.length, "contribution")}${what}` + (under.length ? `, with ${under.join(" and ")} under ${found.ids.length === 1 ? "it" : "them"}` : "") + ".";
     await showMore();
   }
 

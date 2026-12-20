@@ -28,7 +28,7 @@ A collection of mathematics manuscripts written by an unreleased internal OpenAI
 ## What we count
 - **One manuscript is one result** (decided 2026-12-19), since manuscripts of one family can be different results. 752 now.
 - A new version is a revision of the same manuscript and counts once, with the date of its first version.
-- A manuscript that leaves the list is recorded as removed, or as withdrawn if its README gives a withdrawal notice, and is no longer counted.
+- A manuscript that leaves the list is recorded as removed, or as withdrawn if its README gives a withdrawal notice, and is no longer counted. If its folder is deleted too, there is no README to read and it is recorded as removed (decided 2026-12-20).
 - Not stored: whether a manuscript has a Lean formalization (a stage of verification), and the reasons for withdrawals.
 
 ## Dates

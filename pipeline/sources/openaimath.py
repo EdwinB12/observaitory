@@ -115,9 +115,9 @@ def fetch(
         # A first run also looks for manuscripts withdrawn before it: listed once, now not.
         current = {f for chain in chains.values() for f in chain}
         for folder in {f for release in history() for f in release.listed} - current:
-            gone[f"{source.key}:{_versions(repository, folder)[-1]}"] = folder
+            gone[f"{source.key}:{_versions(repository, folder, listed=False)[-1]}"] = folder
     for record_id, folder in sorted(gone.items()):
-        readme = repository.read(f"{PREPRINTS}/{folder}/README.md")
+        readme = _readme(repository, folder)
         if not _WITHDRAWN.match(readme.lstrip()):
             continue
         last = next(r.listed[folder] for r in reversed(history()) if folder in r.listed)
@@ -190,13 +190,29 @@ def _subjects(overview: str) -> dict[str, str]:
     return subjects
 
 
-def _versions(repository: Repository, folder: str) -> list[str]:
-    """Return a manuscript's folders, from this one back to its first version."""
+def _readme(repository: Repository, folder: str) -> str:
+    """Return the README of a manuscript that may have left the repository: empty if it has."""
+    try:
+        return repository.read(f"{PREPRINTS}/{folder}/README.md")
+    except httpx.HTTPStatusError as error:
+        if error.response.status_code != 404:
+            raise
+        return ""
+
+
+def _versions(repository: Repository, folder: str, *, listed: bool = True) -> list[str]:
+    """Return a manuscript's folders, from this one back to its first version, or to the last
+    that has not been deleted. A listed manuscript must have a README: without it, a new version
+    would look like a new manuscript."""
     chain = [folder]
-    while match := _PREVIOUS.search(repository.read(f"{PREPRINTS}/{chain[-1]}/README.md")):
-        if match.group(1) in chain:
-            break
+    readme = (
+        repository.read(f"{PREPRINTS}/{folder}/README.md")
+        if listed
+        else _readme(repository, folder)
+    )
+    while (match := _PREVIOUS.search(readme)) and match.group(1) not in chain:
         chain.append(match.group(1))
+        readme = _readme(repository, chain[-1])
     return chain
 
 

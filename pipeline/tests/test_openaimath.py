@@ -45,6 +45,7 @@ class FakeGitHub:
             ("c2", NOV_25, (FIXTURES / "contents-2.md").read_text()),
         ]
         self.readmes = {p.stem: p.read_text() for p in (FIXTURES / "readmes").glob("*.md")}
+        self.deleted: set[str] = set()
         self.requests: list[httpx.Request] = []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
@@ -72,6 +73,8 @@ class FakeGitHub:
         if path == "overview.tex":
             return httpx.Response(200, text=(FIXTURES / "overview.tex").read_text())
         folder = path.removeprefix("preprints/").removesuffix("/README.md")
+        if folder in self.deleted:
+            return httpx.Response(404)
         return httpx.Response(200, text=self.readmes.get(folder, self.readmes[MILNE_FIRST]))
 
     def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
@@ -166,6 +169,33 @@ def test_a_manuscript_that_leaves_the_list_is_removed(site: FakeGitHub) -> None:
     assert again.changed == []
     assert f"openaimath:{SELMER}" not in again.listed
     assert len(again.listed) == 14
+
+
+def test_a_manuscript_whose_folder_is_deleted_is_removed(site: FakeGitHub) -> None:
+    first = site.fetch()
+    line = next(x for x in site.commits[-1][2].splitlines() if SUNFLOWERS in x)
+    site.release(site.commits[-1][2].replace(line, ""))
+    site.deleted = {SUNFLOWERS}
+    gone = site.fetch(first.listed)
+    assert set(first.listed) - set(gone.listed) == {f"openaimath:{SUNFLOWERS}"}
+    assert gone.changed == []
+
+
+def test_a_first_run_ignores_manuscripts_deleted_before_it(site: FakeGitHub) -> None:
+    site.deleted = {VP_VNP}
+    assert f"openaimath:{VP_VNP}" not in site.fetch().listed
+
+
+def test_a_new_version_is_followed_when_the_previous_folder_is_deleted(site: FakeGitHub) -> None:
+    site.deleted = {MILNE_FIRST}
+    milne = records(site.fetch())[MILNE_FIRST]
+    assert milne.published_at == NOV_24
+
+
+def test_a_listed_manuscript_must_have_a_readme(site: FakeGitHub) -> None:
+    site.deleted = {SUNFLOWERS}
+    with pytest.raises(httpx.HTTPStatusError):
+        site.fetch()
 
 
 def test_no_contributors_are_counted(site: FakeGitHub) -> None:

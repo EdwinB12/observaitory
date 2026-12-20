@@ -105,29 +105,6 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </div>
   </section>
 
-  {/* Crossmatching needs at least two sources. */}
-  {data.crossmatches.length > 0 && (
-    <section aria-labelledby="t-crossmatch">
-      <div class="read">
-        <h2 id="t-crossmatch">Latest crossmatches</h2>
-        <p class="lede">Contributions that address the same problem are filed under one key, in date order, so the first public appearance is on record. So far, {formatCount(data.crossmatchedProblems)} problems appear in two or more sources.</p>
-        <ul class="matches">
-          {data.crossmatches.map((m) => (
-            <li>
-              <div class="label">{m.label}</div>
-              <div class="info">
-                <span class="mono">{m.key}</span>
-                <span>{m.field}</span>
-                <span>In {m.sources.length} sources: {m.sources.join(", ")}</span>
-                <span>First on record: {m.first.source}, <time datetime={m.first.date}>{formatDate(m.first.date)}</time></span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
-
   <script is:inline type="application/json" id="overview-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
 </Page>
 
@@ -175,11 +152,6 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   #events time { color: var(--muted); }
   .number { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; font-family: var(--f-mono); font-size: 0.66rem; line-height: 1; }
 
-  .matches { margin: 24px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
-  .matches li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  .label { font-size: 1.08rem; line-height: 1.4; }
-  .info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 4px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
-  .info .mono { color: var(--text); }
 
   @media (max-width: 760px) {
     #events { grid-template-columns: 1fr; gap: 10px; }

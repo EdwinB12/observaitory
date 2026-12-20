@@ -88,7 +88,6 @@ def overview(
     end: date,
     contributors: Mapping[str, Mapping[date, int]] | None = None,
     fetched_at: datetime | None = None,
-    entities: Iterable[crossmatch.Entity] = (),
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`.
 
@@ -115,48 +114,7 @@ def overview(
             )
             for key, records in states.items()
         ],
-        **_crossmatches(sources, states, entities),
     }
-
-
-LATEST_MATCHES = 8
-
-
-def _crossmatches(
-    sources: Mapping[str, Source],
-    states: Mapping[str, list[Record]],
-    entities: Iterable[crossmatch.Entity],
-) -> dict[str, Any]:
-    """The problems found on two or more sources, latest match first (spec §8.1)."""
-    by_id = {r.record_id: r for rs in states.values() for r in rs}
-    problems = [e for e in entities if e.kind == "problem"]
-
-    def matched_on(entity: crossmatch.Entity) -> date:
-        # The day a second source first addressed it, which made it a crossmatch.
-        firsts: dict[str, date] = {}
-        for rid in entity.record_ids:
-            record = by_id[rid]
-            firsts.setdefault(record.source, _published(record))
-        return sorted(firsts.values())[1]
-
-    latest = sorted(problems, key=lambda e: (matched_on(e), e.key), reverse=True)
-    items = []
-    for entity in latest[:LATEST_MATCHES]:
-        first = by_id[entity.first_record_id]
-        order = list(dict.fromkeys(by_id[rid].source for rid in entity.record_ids))
-        items.append(
-            {
-                "key": entity.key,
-                "label": entity.label,
-                "field": FIELD_NAMES[entity.field],
-                "sources": [sources[key].name for key in order],
-                "first": {
-                    "source": sources[first.source].name,
-                    "date": _published(first).isoformat(),
-                },
-            }
-        )
-    return {"crossmatchedProblems": len(problems), "crossmatches": items}
 
 
 def across_sources(
@@ -326,7 +284,7 @@ def page_files(
         states[record.source].append(record)
     contributors = {key: load_contributors(root, key) for key in states}
     files: dict[str, Any] = {}
-    if data := overview(sources, states, end, contributors, max(runs.values()), entities):
+    if data := overview(sources, states, end, contributors, max(runs.values())):
         files["overview.json"] = {"data": kind} | data
     for key, held in states.items():
         across = across_sources(key, sources, entities)

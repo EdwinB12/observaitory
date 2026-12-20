@@ -201,40 +201,6 @@ def test_across_sources_counts_copies_and_shared_problems() -> None:
     }
 
 
-def test_front_page_lists_the_latest_problems_on_two_sources() -> None:
-    def at(source: str, source_id: str, day: int, title: str) -> Record:
-        rid = f"{source}:{source_id}"
-        return record(
-            source_id,
-            record_id=rid,
-            source=source,
-            source_id=source_id,
-            title=title,
-            published_at=utc(day),
-        )
-
-    sources = load_sources(Path("sources.yaml"))
-    states = {
-        "lefttosolve": [
-            at("lefttosolve", "a", 1, "A000001"),
-            at("lefttosolve", "b", 2, "Erdős problem #7"),
-        ],
-        "aixiv": [at("aixiv", "c", 5, "A000001"), at("aixiv", "d", 3, "Erdős #7")],
-    }
-    entities = match(r for rs in states.values() for r in rs)
-    data = overview(sources, states, date(2026, 1, 6), entities=entities)
-    assert data is not None
-    assert data["crossmatchedProblems"] == 2
-    assert [m["key"] for m in data["crossmatches"]] == ["oeis:a000001", "erdos:7"]
-    assert data["crossmatches"][0] == {
-        "key": "oeis:a000001",
-        "label": "OEIS A000001",
-        "field": "Astronomy",
-        "sources": ["Left to Solve", "aiXiv"],
-        "first": {"source": "Left to Solve", "date": "2026-01-01"},
-    }
-
-
 def test_declared_ai_counts_models_and_tools_per_contribution() -> None:
     catalogue = ai_models.load()
     records = [

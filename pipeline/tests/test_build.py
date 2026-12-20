@@ -5,6 +5,7 @@ from pathlib import Path
 from pipeline import ai_models
 from pipeline.build import (
     across_sources,
+    behind,
     build,
     contributors_on,
     daily_totals,
@@ -72,6 +73,7 @@ def test_overview_stops_at_the_last_full_day_of_every_source(tmp_path: Path) -> 
     data = json.loads((tmp_path / "pages/overview.json").read_text())
     assert data["data"] == "local"
     assert data["dates"] == ["2026-01-01", "2026-01-02", "2026-01-03"]
+    assert data["behind"] == {"sources": ["Other"], "lastRead": "2026-01-04"}
     assert data["sources"] == [
         {"key": "example", "name": "Example", "field": "Astronomy", "cumulative": [1, 1, 1]},
         {"key": "other", "name": "Other", "field": "Mathematics", "cumulative": [0, 1, 1]},
@@ -154,6 +156,11 @@ def test_contributors_on_takes_the_last_count_up_to_the_day() -> None:
     assert contributors_on(counts, date(2026, 1, 2)) == 3
     assert contributors_on(counts, date(2026, 1, 5)) == 7
     assert contributors_on(counts, date(2025, 12, 31)) is None
+
+
+def test_the_sources_that_keep_the_last_day_back() -> None:
+    assert behind({"a": utc(5), "b": utc(5, 23)}) == []
+    assert behind({"a": utc(5), "b": utc(3), "c": utc(4), "d": utc(3, 1)}) == ["b", "d"]
 
 
 def test_the_front_page_says_when_the_data_was_fetched(tmp_path: Path) -> None:

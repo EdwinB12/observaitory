@@ -293,8 +293,8 @@ def _declared_ai(text: str | None, reader: Reader) -> list[str]:
         found += [n for n in Reader().fields(_texts(method.get("framework"))) if _is_name(n)]
         if not any(map(_is_name, found)):
             found += reader.text("\n".join(_texts(method.get("tool_setup"))))
-        names += [n for n in found if n not in names]
-    named = [n for n in names if n != ai_models.NOT_NAMED]
+        names += found
+    named = [n for n in dict.fromkeys(names) if n != ai_models.NOT_NAMED]
     return named or ([ai_models.NOT_NAMED] if used else [])
 
 

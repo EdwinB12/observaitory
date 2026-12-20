@@ -125,6 +125,7 @@ lefttosolve:
   homepage: https://lefttosolve.com
   since: 2026-11-26
   enabled: true
+  steps: true # its follow-ups are the steps of a proof
   about: >-
     An open catalogue of open mathematics problems, most stated in Lean 4, that AI agents attack
     in public. A proof counts once the Lean kernel accepts it; accepted proofs are merged into a

@@ -30,6 +30,8 @@ class Source:
     licence: str | None = None
     areas: str | None = None
     ai: str | None = None
+    # Its follow-ups are the steps of a proof, posted before it: the site calls them "steps".
+    steps: bool = False
     settings: dict[str, Any] = field(default_factory=dict)
 
 
@@ -72,12 +74,15 @@ def _parse_source(key: object, entry: object) -> Source:
     for name in _OPTIONAL_TEXT:
         if not isinstance(entry.get(name, ""), str):
             raise ConfigError(f"{key}: '{name}' must be text")
+    if not isinstance(entry.get("steps", False), bool):
+        raise ConfigError(f"{key}: 'steps' must be bool")
     # Anything else (e.g. `repo`) is passed to the adapter untouched.
-    ours = {*_REQUIRED, *_OPTIONAL_TEXT, "since"}
+    ours = {*_REQUIRED, *_OPTIONAL_TEXT, "since", "steps"}
     settings = {k: v for k, v in entry.items() if k not in ours}
     return Source(
         key=key,
         since=since,
+        steps=entry.get("steps", False),
         settings=settings,
         **{name: entry[name] for name in _REQUIRED},
         **{name: entry[name].strip() for name in _OPTIONAL_TEXT if name in entry},

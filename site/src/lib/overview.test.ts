@@ -20,6 +20,7 @@ test("counts follow-ups as contributions", () => {
   assert.equal(contributionsText(4, 1), "4 contributions, 1 of them a follow-up");
   assert.equal(contributionsText(3, 3), "3 contributions, all follow-ups");
   assert.equal(contributionsText(1, 1), "1 contribution, a follow-up");
+  assert.equal(contributionsText(75, 74, "step"), "75 contributions, 74 of them steps");
 });
 
 test("says nothing when every platform is up to date", () => {

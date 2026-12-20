@@ -128,14 +128,13 @@ def index(
     source_keys = [key for key in sources if any(r.source == key for r in docs)]
     field_keys = sorted({r.field for r in docs})
 
-    # Postings of the same work fold under the first one (spec §9); other sources with the same
-    # problem are named; every identifier of a work or problem finds all its records.
+    # Postings of the same work fold under the first one (spec §9); every identifier of a work or
+    # problem finds all its records.
     def source_of(rid: str) -> str:
         return rid.split(":", 1)[0]
 
     copies: dict[str, list[str]] = {}
     copy_of: dict[str, str] = {}
-    problem_on: dict[str, set[str]] = defaultdict(set)
     shared_keys: dict[str, set[str]] = defaultdict(set)
     for entity in entities:
         members = [rid for rid in entity.record_ids if rid in number]
@@ -146,17 +145,6 @@ def index(
             first, *rest = sorted(members, key=lambda rid: -number[rid])
             copies[first] = rest
             copy_of.update(dict.fromkeys(rest, first))
-        elif entity.kind == "problem":
-            on = {source_of(rid) for rid in members}
-            for rid in members:
-                problem_on[rid] |= on - {source_of(rid)}
-
-    def same_problem(record: Record) -> list[int]:
-        """Other sources with the same problem, leaving out where the work itself is posted."""
-        first = copy_of.get(record.record_id, record.record_id)
-        postings = [first, *copies.get(first, [])]
-        on = set().union(*(problem_on[rid] for rid in postings)) - set(map(source_of, postings))
-        return sorted(source_keys.index(s) for s in on if s in source_keys)
 
     def posted_also(record: Record) -> list[list[Any]]:
         return [
@@ -228,7 +216,6 @@ def index(
                 r.title,
                 r.url,
                 _published(r).isoformat(),
-                same_problem(r),
                 posted_also(r),
             ]
             for r in docs[start : start + CHUNK]
@@ -238,12 +225,6 @@ def index(
         "source": "".join(digits[source_keys.index(r.source)] for r in docs),
         "field": "".join(digits[field_keys.index(r.field)] for r in docs),
         "kind": "".join("f" if r.kind == "follow_up" else "r" for r in docs),
-        "several": "".join(
-            "1"
-            if problem_on[r.record_id] or r.record_id in copies or r.record_id in copy_of
-            else "0"
-            for r in docs
-        ),
         "foldUnder": fold_under,
         "copyOf": {str(number[rid]): number[first] for rid, first in copy_of.items()},
         "days": days,

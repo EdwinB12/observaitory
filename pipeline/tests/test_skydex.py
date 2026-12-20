@@ -169,6 +169,17 @@ def test_a_withdrawal_in_the_heading_is_not_kept(records: dict[str, Record]) -> 
     assert "withdrawn" not in title.lower()
 
 
+def test_identifiers_hold_no_links_to_accounts() -> None:
+    given = [
+        "ELG-1 to ELG-35 (Skydex, someone; github.com/someone/elg)",
+        "NGC 1 [https://skydex.org/u/someone]",
+        "https://github.com/someone/code",
+        "M 31 (Andromeda)",
+    ]
+    assert skydex._identifiers(given) == ["ELG-1 to ELG-35", "NGC 1", "M 31 (Andromeda)"]
+    assert skydex._identifiers({"tic": 5, "code": "github.com/someone/x"}) == ["tic: 5"]
+
+
 def test_identifiers_given_by_catalogue(records: dict[str, Record]) -> None:
     identifiers = records["tic-203332157-mid-ir-excess"].identifiers
     assert identifiers[:2] == ["gaia_dr3: 3507313007364356608", "tic: 203332157"]

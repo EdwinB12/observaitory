@@ -17,14 +17,6 @@ export interface Overview {
   }[];
   /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
-  crossmatchedProblems: number;
-  crossmatches: {
-    key: string;
-    label: string;
-    field: string;
-    sources: string[];
-    first: { source: string; date: string };
-  }[];
 }
 
 /** Shape of the data behind one source's page. */

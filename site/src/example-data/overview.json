@@ -122,47 +122,5 @@
     { "date": "2026-02-03", "kind": "milestone", "title": "Example system solves an open problem", "url": "https://example.org/" },
     { "date": "2026-02-10", "kind": "tool", "title": "Example research agent opens to the public", "url": "https://example.org/" },
     { "date": "2026-02-27", "kind": "model", "title": "Example model B released", "url": "https://example.org/" }
-  ],
-  "crossmatchedProblems": 120,
-  "crossmatches": [
-    {
-      "key": "example:1",
-      "label": "A congruence for an integer sequence",
-      "field": "Mathematics",
-      "sources": [
-        "Example E",
-        "Example B"
-      ],
-      "first": {
-        "source": "Example E",
-        "date": "2026-01-19"
-      }
-    },
-    {
-      "key": "example:2",
-      "label": "A lower bound for a packing problem",
-      "field": "Theoretical CS",
-      "sources": [
-        "Example A",
-        "Example D"
-      ],
-      "first": {
-        "source": "Example D",
-        "date": "2026-01-12"
-      }
-    },
-    {
-      "key": "example:3",
-      "label": "A periodic signal in a stellar light curve",
-      "field": "Astronomy",
-      "sources": [
-        "Example C",
-        "Example E"
-      ],
-      "first": {
-        "source": "Example C",
-        "date": "2026-03-02"
-      }
-    }
   ]
 }

@@ -1,4 +1,4 @@
-"""The file of "Models and tools named together" (spec.md §8.4)."""
+"""The file of "Models and tools used together" (spec.md §8.4)."""
 
 from datetime import date
 from pathlib import Path

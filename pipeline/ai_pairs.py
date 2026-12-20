@@ -1,4 +1,4 @@
-"""The file of the "Models and tools named together" observation (spec.md §8.4): every AI model and
+"""The file of the "Models and tools used together" observation (spec.md §8.4): every AI model and
 tool named,
 and every pair named in the same contribution, across every source.
 

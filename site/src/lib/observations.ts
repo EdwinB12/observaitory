@@ -5,7 +5,7 @@ export const OBSERVATIONS: { label: string; href: string }[] = [
     href: "/observations/ai/",
   },
   {
-    label: "Models and tools named together",
+    label: "Models and tools used together",
     href: "/observations/ai-together/",
   },
   {

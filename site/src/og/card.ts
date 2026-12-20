@@ -304,7 +304,7 @@ export function aiPairsCard(data: AiPairs): string {
         ? `<circle cx="${x}" cy="${y}" r="${(r - 1.5).toFixed(1)}" fill="${tokens.card}" ${paint(c, "stroke")} stroke-width="${Math.max(2, r / 5).toFixed(1)}"/>`
         : `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" ${paint(c)}/>`;
   }
-  return observationCard(["Models and tools", "named together"], data.several, ["contributions name more", "than one model or tool"], data.until, figure);
+  return observationCard(["Models and tools", "used together"], data.several, ["contributions name more", "than one model or tool"], data.until, figure);
 }
 
 export function submittersCard(platforms: Platform[], until: string): string {

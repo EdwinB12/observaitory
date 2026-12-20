@@ -1,4 +1,4 @@
-/** The data of "Models and tools named together" (spec.md §8.4), and what its page and preview image share. */
+/** The data of "Models and tools used together" (spec.md §8.4), and what its page and preview image share. */
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY } from "d3-force";
 import { companyColours } from "./figures.ts";
 

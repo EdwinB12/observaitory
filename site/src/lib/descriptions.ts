@@ -41,7 +41,7 @@ export function aiWeeksText(view: {
   return `${what}, from the week of ${formatDate(weeks[first])} to the week of ${formatDate(weeks[last])}. First week: ${at(first)}. Last week: ${at(last)}.`;
 }
 
-/** "Models and tools named together" (spec.md §8.2, §8.4): what is drawn, and the strongest pairs. */
+/** "Models and tools used together" (spec.md §8.2, §8.4): what is drawn, and the strongest pairs. */
 export function aiPairsText(view: { min: number; models: number; tools: number; pairs: [string, string, number][] }): string {
   const { min, models, tools, pairs } = view;
   const what = `Network of the AI models and tools named in the same contribution, pairs named together at least ${formatCount(min)} ${min === 1 ? "time" : "times"}`;

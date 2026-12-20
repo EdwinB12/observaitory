@@ -76,6 +76,7 @@ const data = {
 <script>
   import { formatCount, formatDate, plural } from "../../lib/overview";
   import type { Board, Problem } from "../../lib/erdos";
+  import { PLATFORM_COUNTS } from "../../lib/figures";
 
   type Row = [string, string, number, string, number, [number, string][], 0 | 1];
   const data: Board & { colors: string[]; example: boolean } = JSON.parse(
@@ -105,13 +106,13 @@ const data = {
   // The latest months get the brightest colours; older ones share the last.
   const MONTHS = ["var(--rust)", "var(--gold)", "var(--sage)", "var(--teal)", "var(--sky)", "var(--lavender)"];
   const monthColor = (m: string) => MONTHS[Math.min(months.length - 1 - months.indexOf(m), MONTHS.length - 1)];
-  const COUNTS = ["", "var(--one)", "var(--teal)", "var(--gold)", "var(--rust)"];
+
 
   type Mode = { color: (p: Problem) => string; legend: () => [string, string][] };
   const modes: Record<string, Mode> = {
     sources: {
-      color: (p) => COUNTS[Math.min(p[3].length, 4)],
-      legend: () => [[COUNTS[1], "1 platform"], [COUNTS[2], "2"], [COUNTS[3], "3"], [COUNTS[4], "4 or more"]],
+      color: (p) => PLATFORM_COUNTS[Math.min(p[3].length, 4)],
+      legend: () => [[PLATFORM_COUNTS[1], "1 platform"], [PLATFORM_COUNTS[2], "2"], [PLATFORM_COUNTS[3], "3"], [PLATFORM_COUNTS[4], "4 or more"]],
     },
     first: {
       color: (p) => data.colors[p[2]],
@@ -282,7 +283,7 @@ const data = {
   .controls { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
   .controls button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 3px 10px; cursor: pointer; }
   .controls button[aria-pressed="true"] { border-color: var(--gold); color: var(--text); }
-  .board, .legend { --one: color-mix(in srgb, var(--ink) 33%, transparent); }
+
   .board { display: grid; grid-template-columns: 2.6rem repeat(var(--per-row, 50), 1fr); gap: 2px; margin-top: 16px; align-items: center; min-height: 12rem; }
   .board.narrow { grid-template-columns: 2.2rem repeat(var(--per-row), 1fr); gap: 3px; }
   .board :global(.row) { font-family: var(--f-mono); font-size: 0.62rem; color: var(--muted); text-align: right; padding-right: 6px; }

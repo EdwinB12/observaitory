@@ -68,6 +68,7 @@ const data = { ...strip, example: dataKind === "example" };
 
 <script>
   import { formatCount, plural } from "../../lib/overview";
+  import { SEQUENCE_BINS, type Bin } from "../../lib/figures";
   import type { Block, Strip } from "../../lib/oeis";
 
   type Row = [number, [number, number][]];
@@ -83,19 +84,10 @@ const data = { ...strip, example: dataKind === "example" };
   const tip = $("tip");
   const works = $("works");
 
-  // One colour for each range, so neighbouring ranges stay apart.
-  type Bin = [number, number, string];
   const modes: Record<string, { value: (b: Block) => number; bins: Bin[] }> = {
     all: {
       value: (b) => b[1],
-      bins: [
-        [1, 10, "color-mix(in srgb, var(--lavender) 45%, transparent)"],
-        [11, 25, "var(--lavender)"],
-        [26, 50, "var(--sky)"],
-        [51, 100, "var(--teal)"],
-        [101, 150, "var(--sage)"],
-        [151, Infinity, "var(--gold)"],
-      ],
+      bins: SEQUENCE_BINS,
     },
     several: {
       value: (b) => b[2],

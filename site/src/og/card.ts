@@ -129,7 +129,7 @@ export function overviewCard(data: Overview, largest: Overview["sources"], colou
     )
     .join("");
   const body = `
-  <text x="${PAD}" y="232" font-family="${HEAD}" font-size="54" letter-spacing="-1.5" fill="${tokens.text}">Observing <tspan fill="${tokens.gold}">AI-assisted</tspan> science</text>
+  <text x="${PAD}" y="232" font-family="${HEAD}" font-size="54" letter-spacing="-1.5" fill="${tokens.text}">Observing <tspan fill="${tokens.gold}">AI-assisted</tspan> research</text>
   ${rows}
   ${lines}
   <line x1="640" x2="1136" y1="490.5" y2="490.5" stroke="${tokens.ink}" stroke-opacity="0.2"/>`;

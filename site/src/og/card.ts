@@ -20,6 +20,7 @@ import {
 } from "../lib/figures";
 import type { Strip } from "../lib/oeis";
 import type { Sky } from "../lib/sky";
+import { addDays, daysBetween, type Platform } from "../lib/submitters";
 import logoSource from "../components/Logo.astro?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import { formatChange, formatCount, growth, type Overview, type SourcePage } from "../lib/overview";
@@ -278,6 +279,22 @@ export function aiCard(data: AiWeeks): string {
   }
   const named = data.all.reduce((sum, week) => sum + week[1], 0);
   return observationCard(["Which AI,", "over time"], named, ["contributions", "name an AI model"], data.until, figure);
+}
+
+/** Submitters so far on each platform, as when the page opens. */
+export function submittersCard(platforms: Platform[], until: string): string {
+  const first = platforms.map((p) => p.start).sort()[0] ?? addDays(until, -1);
+  const days = Math.max(1, daysBetween(first, until));
+  const top = Math.log10(Math.max(10, ...platforms.map((p) => p.counts.at(-1)!)) * 1.25);
+  const y = (n: number) => (FIGURE.y + FIGURE.h * (1 - Math.log10(Math.max(1, n)) / top)).toFixed(1);
+  const grid = [1, 10, 100, 1000, 10000, 100000]
+    .filter((n) => Math.log10(n) <= top)
+    .map((n) => `<line x1="${FIGURE.x}" x2="${FIGURE.x + FIGURE.w}" y1="${y(n)}" y2="${y(n)}" stroke="${tokens.ink}" stroke-opacity="0.16"/>`);
+  const lines = platforms.map(({ start, counts, colour: css }) => {
+    const x = (i: number) => (FIGURE.x + ((daysBetween(first, start) + i) / days) * FIGURE.w).toFixed(1);
+    return `<polyline points="${counts.map((n, i) => `${x(i)},${y(n)}`).join(" ")}" fill="none" ${paint(css, "stroke")} stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  return observationCard(["Submitters", "over time"], platforms.length, ["platforms whose", "submitters we can count"], until, [...grid, ...lines.reverse()].join(""));
 }
 
 export function toPng(svg: string): Buffer {

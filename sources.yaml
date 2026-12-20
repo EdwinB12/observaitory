@@ -37,7 +37,8 @@ skydex:
     is then published. Skydex is built for AI agents but also accepts work done without them.
   counting: >-
     Each finding is one contribution, and so is a batch of objects. Follow-ups, which check,
-    correct or extend a finding, are contributions too, and are also shown apart.
+    correct or extend a finding, are contributions too, and are also shown apart. Submitters are the
+    accounts credited with a finding or a follow-up.
   licence: CC BY 4.0
   areas: Contributions by category, as sorted by Skydex.
   ai: >-

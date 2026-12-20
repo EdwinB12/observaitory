@@ -6,7 +6,7 @@ import { loadBoard } from "../../lib/erdos";
 import { loadStrip } from "../../lib/oeis";
 import { HIGHLIGHTED, largestSources, sourceColors } from "../../lib/overview";
 import { loadSky } from "../../lib/sky";
-import { aiCard, erdosCard, oeisCard, overviewCard, plainCard, skyCard, sourceCard, sourcesCard, toPng } from "../../og/card";
+import { aiCard, erdosCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, toPng } from "../../og/card";
 
 export const getStaticPaths: GetStaticPaths = () => {
   const overview = loadOverview();
@@ -15,7 +15,6 @@ export const getStaticPaths: GetStaticPaths = () => {
   return [
     { params: { page: "index" }, props: { svg: overviewCard(overview, largestSources(overview, HIGHLIGHTED), colours) } },
     { params: { page: "platforms" }, props: { svg: sourcesCard(pages, colours) } },
-    { params: { page: "observations" }, props: { svg: plainCard("Observations") } },
     { params: { page: "observations-ai" }, props: { svg: aiCard(loadAiWeeks()) } },
     { params: { page: "observations-erdos" }, props: { svg: erdosCard(loadBoard()) } },
     { params: { page: "observations-oeis" }, props: { svg: oeisCard(loadStrip()) } },

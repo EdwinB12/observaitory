@@ -280,12 +280,6 @@ export function aiCard(data: AiWeeks): string {
   return observationCard(["Which AI,", "over time"], named, ["contributions", "name an AI model"], data.until, figure);
 }
 
-/** For pages without numbers. */
-export function plainCard(title: string): string {
-  const body = `<text x="${PAD}" y="360" font-family="${HEAD}" font-size="76" letter-spacing="-2.5" fill="${tokens.text}">${escape(title)}</text>`;
-  return frame("", "OBSERVING AI-ASSISTED SCIENCE", body);
-}
-
 export function toPng(svg: string): Buffer {
   return new Resvg(svg, {
     fitTo: { mode: "width", value: W },

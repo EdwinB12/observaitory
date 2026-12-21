@@ -188,7 +188,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   #growth :global([aria-pressed="false"]) { opacity: 0.4; text-decoration: line-through; }
   #growth :global(.key i) { width: 14px; height: 3px; border-radius: 2px; }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
-  #events[hidden] { display: none; }
+  #events[hidden], #events li[hidden] { display: none; }
   #events li { display: grid; grid-template-columns: 18px 8.5rem 1fr; gap: 0 10px; align-items: baseline; }
   #events time { color: var(--muted); }
   .number { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; font-family: var(--f-mono); font-size: 0.66rem; line-height: 1; }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { exampleAreas, shade, share } from "./mathareas.ts";
+import { exampleAreas, shade, share } from "./areas.ts";
 
 test("tiles are shaded in proportion to their count, up to the largest area", () => {
   assert.equal(shade(0, 1000), 4);

@@ -1,0 +1,89 @@
+---
+import AreaTiles from "../../components/AreaTiles.astro";
+import Figure from "../../components/Figure.astro";
+import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
+import Page from "../../layouts/Page.astro";
+import { dataKind } from "../../lib/data";
+import { share } from "../../lib/areas";
+import { loadAreas } from "../../lib/areas-data";
+import { formatCount, formatDate } from "../../lib/overview";
+
+// spec.md §8.4.
+const data = loadAreas("computer-science");
+const example = dataKind === "example";
+const largest = data.areas[0];
+const facts = [
+  [formatCount(data.total), "contributions in computer science"],
+  [formatCount(data.areas.length), `of arXiv's ${data.known} areas of computer science have at least one`],
+  [largest ? share(largest[2], data.total) : "–", largest ? `are in ${largest[1].toLowerCase()}, the largest area` : "no area yet"],
+] as const;
+const and = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : (items[0] ?? "none"));
+const platforms = and(data.sources.map(([name]) => name));
+const left = and(data.noArea.map(([name, n]) => `${formatCount(n)} on ${name}`));
+---
+
+<Page
+  title="Computer science, by area: The observAItory"
+  image="/og/observations-cs-areas.png"
+  description="Which areas of computer science AI-assisted work is posted in, across the platforms we follow, sorted into arXiv's areas."
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <p class="eyebrow">Observations</p>
+    <div class="titled">
+      <h1>Computer science, by area</h1>
+      <Share text="Computer science, by area, on the observAItory" />
+    </div>
+    <p class="lede">Which areas of computer science AI-assisted work is posted in, across the platforms, sorted into arXiv's areas.</p>
+    <dl class="facts">
+      {facts.map(([value, text]) => (
+        <div>
+          <dd>{value}</dd>
+          <dt>{text}</dt>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <div class="plate">
+    <Figure number={1} example={example}>
+      <Fragment slot="content">
+        <AreaTiles areas={data.areas} total={data.total} label="Contributions in computer science by arXiv area, most first" />
+      </Fragment>
+      Contributions in computer science in each of arXiv's areas, from the most to the fewest. Data up to {formatDate(data.until)}.
+    </Figure>
+  </div>
+
+  <div class="read notes">
+    <h2>What these numbers are</h2>
+    <ul>
+      <li>
+        The contributions come from the platforms that give an area for their computer science: {platforms}. Hexagon and Palomar
+        give arXiv's categories (each work counts in the one Hexagon gives, or the first Palomar lists), and clawXiv gives their
+        names. Left to Solve's subject "Computational Complexity" counts in computational complexity.
+      </li>
+      <li>
+        Left out, as they give no area: {left} contributions that only say "Computer science" (or, on Left to Solve, have only
+        the subject "Computer Science").
+      </li>
+      <li>
+        A work posted on more than one platform counts once, under its first posting: {formatCount(data.copies)} later postings
+        are not counted again. Withdrawn contributions are not counted. See also <a href="/observations/math-areas/">Mathematics, by area</a>.
+      </li>
+    </ul>
+  </div>
+</Page>
+
+<style>
+  .head { padding-top: 2.5rem; }
+  .head .eyebrow { margin-bottom: 10px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
+  .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }
+  .facts dt { max-width: 12rem; font-size: 0.9rem; color: var(--muted); }
+  .notes { margin-top: 2.6rem; }
+  .notes ul { padding-left: 1.2rem; }
+  .notes li { margin-bottom: 0.6rem; }
+  .notes ul { margin-bottom: 40px; }
+</style>

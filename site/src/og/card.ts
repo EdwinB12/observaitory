@@ -6,7 +6,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { dataKind } from "../lib/data";
 import { companies, layout, type AiPairs } from "../lib/aipairs";
 import type { AiWeeks } from "../lib/aiweeks";
-import { shade, type MathAreas } from "../lib/mathareas";
+import { shade, type Areas } from "../lib/areas";
 import type { Board } from "../lib/erdos";
 import {
   categoryColour,
@@ -309,7 +309,7 @@ export function aiPairsCard(data: AiPairs): string {
 }
 
 /** The twelve largest areas as tiles, shaded as on the page, with their codes and numbers. */
-export function mathAreasCard(data: MathAreas): string {
+export function areasCard(data: Areas, title: string[], text: string[]): string {
   const cols = 4, rows = 3, gap = 6; // prettier-ignore
   const w = (FIGURE.w - gap * (cols - 1)) / cols;
   const h = (FIGURE.h - gap * (rows - 1)) / rows;
@@ -321,7 +321,7 @@ export function mathAreasCard(data: MathAreas): string {
     ${mono(x + 14, y + 32, code, tokens.text, "start", 18)}
     <text x="${(x + 14).toFixed(1)}" y="${(y + h - 18).toFixed(1)}" font-family="${MONO}" font-size="26" fill="${tokens.text}">${formatCount(count)}</text>`;
   });
-  return observationCard(["Mathematics,", "by area"], data.total, ["contributions in", "mathematics"], data.until, tiles.join(""));
+  return observationCard(title, data.total, text, data.until, tiles.join(""));
 }
 
 export function submittersCard(platforms: Platform[], until: string): string {

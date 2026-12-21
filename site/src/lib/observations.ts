@@ -17,6 +17,10 @@ export const OBSERVATIONS: { label: string; href: string }[] = [
     href: "/observations/math-areas/",
   },
   {
+    label: "Computer science, by area",
+    href: "/observations/cs-areas/",
+  },
+  {
     label: "The Erdős board",
     href: "/observations/erdos/",
   },

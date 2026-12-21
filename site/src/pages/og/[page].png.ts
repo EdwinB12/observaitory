@@ -2,14 +2,14 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { loadAiPairs } from "../../lib/aipairs-data";
 import { loadAiWeeks } from "../../lib/aiweeks";
-import { loadMathAreas } from "../../lib/mathareas-data";
+import { loadAreas } from "../../lib/areas-data";
 import { loadOverview, loadSourcePages } from "../../lib/data";
 import { loadBoard } from "../../lib/erdos";
 import { loadStrip } from "../../lib/oeis";
 import { HIGHLIGHTED, largestSources, sourceColors } from "../../lib/overview";
 import { loadSky } from "../../lib/sky";
 import { platforms } from "../../lib/submitters";
-import { aiCard, aiPairsCard, erdosCard, mathAreasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
+import { aiCard, aiPairsCard, erdosCard, areasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
 
 export const getStaticPaths: GetStaticPaths = () => {
   const overview = loadOverview();
@@ -24,7 +24,14 @@ export const getStaticPaths: GetStaticPaths = () => {
       params: { page: "observations-submitters" },
       props: { svg: submittersCard(platforms(pages, colours, overview.snapshot), overview.snapshot) },
     },
-    { params: { page: "observations-math-areas" }, props: { svg: mathAreasCard(loadMathAreas()) } },
+    {
+      params: { page: "observations-math-areas" },
+      props: { svg: areasCard(loadAreas("mathematics"), ["Mathematics,", "by area"], ["contributions in", "mathematics"]) },
+    },
+    {
+      params: { page: "observations-cs-areas" },
+      props: { svg: areasCard(loadAreas("computer-science"), ["Computer science,", "by area"], ["contributions in", "computer science"]) },
+    },
     { params: { page: "observations-erdos" }, props: { svg: erdosCard(loadBoard()) } },
     { params: { page: "observations-oeis" }, props: { svg: oeisCard(loadStrip()) } },
     { params: { page: "observations-sky" }, props: { svg: skyCard(loadSky()) } },

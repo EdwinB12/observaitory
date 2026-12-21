@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write # push the data branch
   pull-requests: write # open the data PR and enable auto-merge
-  actions: write # start ci.yml on the data branch
+  actions: write # start ci.yml on the data branch, and deploy.yml once the PR merges
 
 concurrency:
   group: update
@@ -58,6 +58,7 @@ jobs:
         if: steps.open.outputs.skip != 'true'
         run: uv run python -m pipeline.report "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
       - name: Open the data PR
+        id: pr
         if: steps.open.outputs.skip != 'true'
         env:
           REVIEW: ${{ steps.report.outputs.review }}
@@ -88,4 +89,28 @@ jobs:
             echo "::warning::A source failed or dropped by more than 10%; the PR waits for the maintainer."
           else
             gh pr merge "$branch" --auto --merge
+            echo "branch=$branch" >> "$GITHUB_OUTPUT"
           fi
+      # Auto-merge merges with GITHUB_TOKEN, and GitHub starts no workflow from that push,
+      # so publish the new data here once the PR has merged (spec.md §10).
+      - name: Publish once the data PR merges
+        if: steps.pr.outputs.branch != ''
+        env:
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          for _ in $(seq 60); do
+            state=$(gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" --json state --jq .state)
+            case "$state" in
+              MERGED)
+                gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+                echo "The data PR merged; deploy.yml started."
+                exit 0
+                ;;
+              CLOSED)
+                echo "The data PR was closed without merging; nothing to publish."
+                exit 0
+                ;;
+            esac
+            sleep 30
+          done
+          echo "::warning::The data PR has not merged after 30 minutes; the next scheduled deploy will publish it."

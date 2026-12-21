@@ -132,3 +132,13 @@ def test_a_copy_counts_once_under_the_first_posting_with_an_area(tmp_path: Path)
     assert out["total"] == 1
     assert out["areas"] == [["math.NT", "Number theory", 1]]
     assert out["copies"] == 1
+
+
+def test_build_gives_each_area_its_counted_records(tmp_path: Path) -> None:
+    built = areas.build(sources(tmp_path), RECORDS, [], END, areas.default())
+    assert sorted(built.members["math.NT"]) == ["aixiv:a1", "hexagon:h1", "lefttosolve:l1"]
+    assert built.members["cs.CC"] == ["hexagon:h3", "lefttosolve:l3"]
+    assert built.names["cs.LG"] == "Machine learning"
+    for name, data in built.files.items():
+        counts = {code: n for code, _, n in data["areas"]}
+        assert counts == {code: len(built.members[code]) for code in counts}, name

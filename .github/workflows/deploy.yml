@@ -9,7 +9,7 @@ on:
     branches: [main]
     paths-ignore: ["changelog/**", "docs/**", "*.md"]
   schedule:
-    # The merge of a data PR starts no workflow, and the data update may start hours late.
+    # A fallback: update.yml starts this run after its data PR merges, as that merge starts no workflow.
     - cron: "47 5,11,17 * * *"
   workflow_dispatch:
 

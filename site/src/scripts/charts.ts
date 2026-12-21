@@ -46,20 +46,17 @@ const NAMES_MIN_WIDTH = 560;
 /** The chart starts at the first day of data, or earlier if an event comes first. */
 const firstDay = Math.min(Date.parse(data.dates[0]), ...data.events.map((e) => Date.parse(e.date)));
 const lastDay = Date.parse(data.dates.at(-1)!);
-const DAY = 86_400_000;
-const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 let scale: "log" | "linear" = "log";
 let showEvents = true;
-/** The last months up to the last day, every day of data, or days chosen by the reader. */
-let range: { months: number | "all" } | { from: number; to: number } = { months: "all" };
+/** The last months up to the last day, or every day of data. */
+let months: number | "all" = "all";
 /** Platforms whose line the reader has turned off. */
 const hidden = new Set<string>();
 
 /** The first and last day of the chart, as times. */
 function span(): [number, number] {
-  if ("from" in range) return [range.from, range.to];
-  if (range.months !== "all") return [monthsBefore(data.dates.at(-1)!, range.months), lastDay];
+  if (months !== "all") return [monthsBefore(data.dates.at(-1)!, months), lastDay];
   return [showEvents ? firstDay : Date.parse(data.dates[0]), lastDay];
 }
 
@@ -223,7 +220,6 @@ function drawGrowth(box: HTMLElement): void {
   });
   if (withNames) nameLines(plot as SVGSVGElement & Plot.Plot, marginTop, last);
   box.replaceChildren(...(withNames ? [plot] : [plot, lineKey()]));
-  showSpan(start, end);
 }
 
 const growth = document.getElementById("growth")!;
@@ -239,32 +235,11 @@ buttons.forEach((button) =>
 const ranges = document.querySelectorAll<HTMLButtonElement>("[data-range]");
 ranges.forEach((button) =>
   button.addEventListener("click", () => {
-    range = { months: button.dataset.range === "all" ? "all" : Number(button.dataset.range) };
+    months = button.dataset.range === "all" ? "all" : Number(button.dataset.range);
     ranges.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
     drawGrowth(growth);
   }),
 );
-
-// The reader's own days: From and To show the days drawn, whichever range chose them.
-const from = document.querySelector<HTMLInputElement>("#range-from");
-const to = document.querySelector<HTMLInputElement>("#range-to");
-function showSpan(start: number, end: number): void {
-  if (!from || !to) return;
-  from.value = isoDay(Math.max(start, Date.parse(data.dates[0])));
-  to.value = isoDay(end);
-  from.max = isoDay(end - DAY);
-  to.min = isoDay(Math.max(start, Date.parse(data.dates[0])) + DAY);
-}
-function chooseSpan(): void {
-  const [start, end] = [Date.parse(from!.value), Date.parse(to!.value)];
-  // A day out of the data, or a From after To, puts back the days drawn.
-  if (!(start >= Date.parse(data.dates[0]) && end <= lastDay && start < end)) return drawGrowth(growth);
-  range = { from: start, to: end };
-  ranges.forEach((b) => b.setAttribute("aria-pressed", "false"));
-  drawGrowth(growth);
-}
-from?.addEventListener("change", chooseSpan);
-to?.addEventListener("change", chooseSpan);
 
 const eventsButton = document.getElementById("events-switch");
 eventsButton?.addEventListener("click", () => {

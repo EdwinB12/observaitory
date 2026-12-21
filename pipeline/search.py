@@ -116,8 +116,10 @@ def index(
     records: Iterable[Record],
     entities: Iterable[crossmatch.Entity],
     end: date,
+    by_area: areas.Built | None = None,
 ) -> Files:
-    """Build the search files for the active records published up to `end`."""
+    """Build the search files for the active records published up to `end`, with a file for
+    each arXiv area of `by_area` (spec.md §9)."""
     docs = sorted(
         (r for r in records if r.status == "active" and _published(r) <= end),
         key=crossmatch.posted,
@@ -210,6 +212,12 @@ def index(
     for name, content in keyed.items():
         files[f"keys/{name}.json"] = content
 
+    # Each area's records, from the step that counts them on the pages by area.
+    area_names = by_area.names if by_area else {}
+    for code, members in (by_area.members if by_area else {}).items():
+        ids = sorted(number[rid] for rid in members if rid in number)
+        files[f"areas/{code.lower()}.json"] = _deltas(ids)
+
     for start in range(0, len(docs), CHUNK):
         files[f"records/{start // CHUNK}.json"] = [
             [
@@ -244,6 +252,8 @@ def index(
             {"key": k, "name": sources[k].name, "steps": sources[k].steps} for k in source_keys
         ],
         "fields": [{"key": k, "name": FIELD_NAMES.get(k, k)} for k in field_keys],
+        # arXiv areas with at least one contribution, by code.
+        "areas": [{"key": code, "name": name} for code, name in sorted(area_names.items())],
         "namespaces": sorted({key.split(":", 1)[0] for key in key_ids}),
         "split": split,
         "stopWords": STOP_WORDS,
@@ -269,7 +279,8 @@ def build_search(
     records = [r for key in runs for r in load_state(root, key).values()]
     overrides = crossmatch.load_overrides(root / "overrides.yaml")
     entities = crossmatch.match([r for r in records if _published(r) <= end], overrides)
-    files = index(sources, records, entities, end)
+    by_area = areas.build(sources, records, entities, end, areas.default())
+    files = index(sources, records, entities, end, by_area)
     files.write(out)
     pages = page_files(root, sources, runs, records, entities, end, kind)
     Files(pages).write(out.parent / "pages")
@@ -281,7 +292,7 @@ def build_search(
         sources, records, end, catalogue
     )
     Files(ai).write(out.parent / "ai")
-    Files(areas.files(sources, records, entities, end, areas.default())).write(out.parent / "areas")
+    Files(by_area.files).write(out.parent / "areas")
     return files.files["meta.json"]["count"]
 
 

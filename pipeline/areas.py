@@ -119,7 +119,8 @@ def _field_file(
     end: date,
     field: Field,
     areas: Areas,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], dict[str, list[str]]]:
+    """The field's file, and the records counted in each of its areas."""
     by_id = {r.record_id: r for r in docs}
     uncategorised = elsewhere = 0
     unmatched: Counter[str] = Counter()
@@ -161,18 +162,21 @@ def _field_file(
 
     count: Counter[str] = Counter()
     per_source: Counter[str] = Counter()
+    members: dict[str, list[str]] = {}
     for record_id, mine in found.items():
         if record_id in skip:
             continue
         per_source[by_id[record_id].source] += 1
         count.update(mine)
+        for area in mine:
+            members.setdefault(area, []).append(record_id)
     order = sorted(count, key=lambda a: (-count[a], a))
 
     def named(counter: Counter[str]) -> list[list[Any]]:
         ranked = sorted(counter.items(), key=lambda i: (-i[1], i[0]))
         return [[sources[k].name if k in sources else k, n] for k, n in ranked]
 
-    return {
+    data = {
         "until": end.isoformat(),
         "total": sum(per_source.values()),
         "known": len(field.names),
@@ -186,6 +190,38 @@ def _field_file(
         "unmatched": sorted(unmatched),
         "list": [[s, a, field.names[a]] for s, a in sorted(field.lefttosolve.items())],
     }
+    return data, members
+
+
+@dataclass(frozen=True)
+class Built:
+    """The files of the pages, and for the search each area's name and counted records."""
+
+    files: dict[str, Any]
+    names: dict[str, str]
+    members: dict[str, list[str]]
+
+
+def build(
+    sources: Mapping[str, Source],
+    records: Iterable[Record],
+    entities: Iterable[crossmatch.Entity],
+    end: date,
+    areas: Areas,
+) -> Built:
+    """Each field's file, for the active records up to `end`, and what the search needs."""
+    docs = [r for r in records if r.status == "active" and _published(r) <= end]
+    works = [e for e in entities if e.kind == "work"]
+    out: dict[str, Any] = {}
+    names: dict[str, str] = {}
+    members: dict[str, list[str]] = {}
+    for key, field in areas.fields.items():
+        if key not in FILES:
+            continue
+        out[FILES[key]], mine = _field_file(sources, docs, works, end, field, areas)
+        members |= mine
+        names |= {code: field.names[code] for code in mine}
+    return Built(out, names, members)
 
 
 def files(
@@ -196,10 +232,4 @@ def files(
     areas: Areas,
 ) -> dict[str, Any]:
     """`mathematics.json` and `computer-science.json`, for the active records up to `end`."""
-    docs = [r for r in records if r.status == "active" and _published(r) <= end]
-    works = [e for e in entities if e.kind == "work"]
-    return {
-        FILES[key]: _field_file(sources, docs, works, end, field, areas)
-        for key, field in areas.fields.items()
-        if key in FILES
-    }
+    return build(sources, records, entities, end, areas).files

@@ -91,7 +91,11 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </div>
   </section>
 
-  <div class="plate">
+  <section aria-labelledby="t-largest">
+    <div class="read">
+      <h2 id="t-largest">Largest platforms</h2>
+    </div>
+    <div class="plate">
     <dl class="ledger">
       {largest.map(({ key, name, field, cumulative, contributors, imports }) => (
         <div>
@@ -113,7 +117,8 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
         <a href="/platforms/">See all platforms →</a>
       </p>
     )}
-  </div>
+    </div>
+  </section>
 
   <script is:inline type="application/json" id="overview-data" set:html={embed(data)} />
 </Page>
@@ -146,7 +151,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   #find button { padding: 6px 18px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--wash); color: var(--ink); font-family: var(--f-ui); font-size: 1.05rem; cursor: pointer; }
   #find button:hover { border-color: var(--gold); }
 
-  .ledger { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-block: 2.5rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .ledger { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-block: 1.4rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
   .ledger div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px 0; }
   .ledger div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
   .ledger dt { display: flex; align-items: center; gap: 8px; }

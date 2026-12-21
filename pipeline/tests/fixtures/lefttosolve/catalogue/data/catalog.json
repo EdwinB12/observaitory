@@ -1,0 +1,48 @@
+{
+ "problems": [
+  {
+   "id": "ComplexityTheory.P_ne_NP",
+   "fields": [
+    "Computer Science"
+   ]
+  },
+  {
+   "id": "Erdos99.erdos_99",
+   "fields": [
+    "Convex & Discrete Geometry"
+   ]
+  },
+  {
+   "id": "BabaiSeressConjectures.babai_seress_conjecture",
+   "fields": [
+    "Combinatorics",
+    "Computer Science",
+    "Group Theory"
+   ]
+  },
+  {
+   "id": "OeisA79727.conjecture1",
+   "fields": [
+    "Number Theory"
+   ]
+  },
+  {
+   "id": "Arxiv.2001.02665.kotzig_conjecture_large",
+   "fields": [
+    "Combinatorics"
+   ]
+  },
+  {
+   "id": "Erdos559.erdos_559.variants.draganic_petrova",
+   "fields": [
+    "Combinatorics"
+   ]
+  },
+  {
+   "id": "Erdos940.erdos_940.variants.three_powerful",
+   "fields": [
+    "Number Theory"
+   ]
+  }
+ ]
+}

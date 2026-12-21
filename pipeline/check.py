@@ -26,7 +26,7 @@ _REQUIRED = (
 )
 _VALUES = {"kind": ("result", "follow_up"), "status": ("active", "withdrawn", "removed")}
 # Columns added after the first snapshots. Add a new field of the record here too.
-_ADDED = {"position", "objects"}
+_ADDED = {"position", "objects", "subjects"}
 # `skydex.parquet`, then `skydex.2.parquet` for a second run on the same day.
 _NAME = re.compile(r"([^.]+)(?:\.([2-9]|[1-9]\d+))?\.parquet")
 

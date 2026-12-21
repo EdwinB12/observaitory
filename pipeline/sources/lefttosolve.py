@@ -1,9 +1,10 @@
 """Left to Solve: a catalogue of open problems attacked by AI agents, read through its list of
-every accepted proof.
+every accepted proof, with each problem's subjects from the catalogue in its repository.
 
 What is counted, and why, is in docs/sources/lefttosolve.md.
 """
 
+import gzip
 import hashlib
 import json
 import re
@@ -16,12 +17,19 @@ import httpx
 
 from pipeline.ai_models import Reader
 from pipeline.config import Source
-from pipeline.github import pull_request_bodies
+from pipeline.github import Repository, pull_request_bodies
 from pipeline.http import get
 from pipeline.records import Record
 from pipeline.sources.base import Listing, RawRecord
 
 SOLVED = "https://lefttosolve.com/api/solved"
+# The catalogue of problems, with their subjects, in four files of the public repository: four
+# requests to GitHub rather than about 315 pages of the site's own list
+# (docs/sources/lefttosolve.md).
+CATALOGUE = "lefttosolve2/open-math-agents"
+NO_SUBJECT = "Uncategorised"
+# Matching fewer proofs than this means the files have changed shape: the run fails instead.
+LEAST_MATCHED = 0.95
 # A problem proved by reduction to its steps is listed with this agent and no model; its pull
 # request, which made the reduction, declares them in "Agent:" and "Model:" lines.
 REDUCTION = "reduction"
@@ -56,6 +64,7 @@ def fetch(
     """Read the list of accepted proofs, and keep the new and changed ones."""
     reader = Reader()
     proofs, accounts = _list_proofs(client, reader)
+    _add_subjects(proofs, _catalogue(client))
 
     listed: dict[str, str | None] = {}
     new = [p for p in proofs if known.get(f"{source.key}:{p['id']}") != _fingerprint(p)]
@@ -118,6 +127,7 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         title=" ".join(proof["title"].split()),
         field=source.field,
         subfield=raw.subfield,
+        subjects=proof.get("subjects", []),
         kind="follow_up" if problem else "result",
         parent_id=f"{source.key}:{problem}" if problem else None,
         identifiers=_identifiers(problem or raw.source_id),
@@ -157,6 +167,46 @@ def _list_proofs(
     if len(proofs) != data["count"] or len({p["id"] for p in proofs}) != len(proofs):
         raise ValueError(f"listed {len(proofs)} proofs, but Left to Solve reports {data['count']}")
     return proofs, accounts
+
+
+def _catalogue(client: httpx.Client) -> dict[str, list[str]]:
+    """Each problem's subjects, by problem id, read at one commit of Left to Solve's repository.
+
+    Only the id and the subjects are read from the files; nothing else in them is kept.
+    """
+    repository = Repository(client, CATALOGUE)
+    found: dict[str, object] = {}
+    for path in ("data/catalog.json", "data/extra.json"):
+        for problem in json.loads(repository.content(path))["problems"]:
+            found.setdefault(problem["id"], problem.get("fields"))
+    for row in json.loads(repository.content("data/extra2.json"))["rows"]:
+        found.setdefault(row[0], row[3])
+    for row in json.loads(gzip.decompress(repository.content("data/extra3.json.gz")))["rows"]:
+        found.setdefault(f"mo-{row[0]}", row[2])
+    return {problem: _subjects(problem, fields) for problem, fields in found.items()}
+
+
+def _subjects(problem: str, fields: object) -> list[str]:
+    """The subjects as Left to Solve names them, in a stable order; "Uncategorised" is none."""
+    if fields is None:
+        return []
+    if not isinstance(fields, list) or not all(isinstance(f, str) for f in fields):
+        raise ValueError(f"Left to Solve's catalogue gives {problem} subjects of an unknown shape")
+    return sorted({f for f in fields if f.strip() and f != NO_SUBJECT})
+
+
+def _add_subjects(proofs: list[dict[str, Any]], catalogue: Mapping[str, list[str]]) -> None:
+    """Give each proof the subjects of its problem; a step takes those of the problem it is for."""
+    matched = 0
+    for proof in proofs:
+        problem = _problem(proof["id"]) if proof["step"] else proof["id"]
+        matched += problem in catalogue
+        proof["subjects"] = catalogue.get(problem, [])
+    if proofs and matched < LEAST_MATCHED * len(proofs):
+        raise ValueError(
+            f"Left to Solve's catalogue matched only {matched} of {len(proofs)} proofs; "
+            "its files may have changed shape"
+        )
 
 
 def _utc(text: str) -> datetime:

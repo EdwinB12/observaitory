@@ -63,8 +63,12 @@ class Repository:
 
     def read(self, path: str, commit: str | None = None) -> str:
         """Return the text of a file."""
+        return self.content(path, commit).decode("utf-8", errors="replace")
+
+    def content(self, path: str, commit: str | None = None) -> bytes:
+        """Return the bytes of a file, such as a compressed one."""
         url = f"{RAW}/{self.name}/{commit or self.commit}/{quote(path)}"
-        return get(self._client, url).content.decode("utf-8", errors="replace")
+        return get(self._client, url).content
 
     def added_by(self, folder: str) -> dict[str, str]:
         """Return, for each file ever added under a folder, the trailer lines of the oldest commit

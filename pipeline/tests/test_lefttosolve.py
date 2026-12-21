@@ -1,5 +1,6 @@
 """Tests against real Left to Solve answers; see fixtures/lefttosolve/README.md."""
 
+import gzip
 import json
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -26,6 +27,7 @@ SOURCE = Source(
 REDUCTION = "Erdos940.erdos_940.variants.three_powerful"
 STEP = "Erdos559.erdos_559.variants.draganic_petrova.R2.H2.R2.H2"
 OPEN_STEP = "Erdos99.erdos_99.R3.H3.R1.H2.R2.H1"
+COMMIT = "0" * 40
 
 
 class FakeLeftToSolve:
@@ -34,10 +36,25 @@ class FakeLeftToSolve:
     def __init__(self) -> None:
         self.data = json.loads((FIXTURES / "solved.json").read_text())
         self.github = (FIXTURES / "pull_requests.json").read_text()
+        # The catalogue's files, by path in Left to Solve's repository.
+        self.catalogue = {
+            path.relative_to(FIXTURES / "catalogue").as_posix(): path.read_bytes()
+            for path in (FIXTURES / "catalogue").rglob("*.json*")
+        }
         self.requests: list[httpx.Request] = []
+        self.catalogue_requests: list[httpx.Request] = []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
     def answer(self, request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        repository = f"{github.API}/repos/{lefttosolve.CATALOGUE}/commits/HEAD"
+        raw = f"{github.RAW}/{lefttosolve.CATALOGUE}/{COMMIT}/"
+        if url == repository or url.startswith(raw):
+            self.catalogue_requests.append(request)
+            if url == repository:
+                return httpx.Response(200, json={"sha": COMMIT})
+            assert "Authorization" not in request.headers
+            return httpx.Response(200, content=self.catalogue[url.removeprefix(raw)])
         self.requests.append(request)
         if str(request.url) == github.GRAPHQL:
             assert request.headers["Authorization"] == "Bearer test-token"
@@ -131,7 +148,8 @@ def test_a_proof_ending_like_a_step_stays_itself() -> None:
 def test_nothing_about_people_or_reviews_is_kept(site: FakeLeftToSolve) -> None:
     for raw in site.fetch().changed:
         # A reduction also keeps the link to its pull request, to read the AI from it.
-        assert set(json.loads(raw.text)) - {"pull"} == {"id", "title", "accepted", "step", "ai"}
+        kept = {"id", "title", "accepted", "step", "ai", "subjects"}
+        assert set(json.loads(raw.text)) - {"pull"} == kept
         assert "account-" not in raw.text
 
 
@@ -236,3 +254,60 @@ def test_declared_lines_are_read_with_markdown() -> None:
     reader = lefttosolve.Reader()
     body = "**Agent:** `claude-code`\n- Model: claude-opus-5-5\nModel: gpt-6\n"
     assert lefttosolve._declared_in(body, reader) == ["claude-opus-5-5", "claude-code"]
+
+
+def test_each_proof_has_the_subjects_of_its_problem(site: FakeLeftToSolve) -> None:
+    found = records(site.fetch())
+    assert found["oeis-a068780"].subjects == ["Number Theory"]  # from data/extra2.json
+    assert found["mo-38179"].subjects == ["General Algebra"]  # from data/extra3.json.gz
+    assert found["opg-unions-of-triangle-free-graphs"].subjects == ["Combinatorics"]
+    assert found[REDUCTION].subjects == ["Number Theory"]  # from data/catalog.json
+
+
+def test_a_step_has_the_subjects_of_its_problem(site: FakeLeftToSolve) -> None:
+    found = records(site.fetch())
+    assert found[STEP].subjects == ["Combinatorics"]
+    assert found[OPEN_STEP].subjects == ["Convex & Discrete Geometry"]
+
+
+def test_the_catalogue_is_read_in_five_requests_at_one_commit(site: FakeLeftToSolve) -> None:
+    site.fetch()
+    paths = [
+        r.url.path.removeprefix(f"/{lefttosolve.CATALOGUE}/{COMMIT}/")
+        for r in site.catalogue_requests
+    ]
+    assert paths[0].endswith("/commits/HEAD")
+    assert sorted(paths[1:]) == sorted(site.catalogue)
+
+
+def test_subjects_are_sorted_and_uncategorised_is_none(site: FakeLeftToSolve) -> None:
+    catalogue = lefttosolve._catalogue(site.client)
+    assert catalogue["BabaiSeressConjectures.babai_seress_conjecture"] == [
+        "Combinatorics",
+        "Computer Science",
+        "Group Theory",
+    ]
+    assert catalogue["opg-rendezvous-on-a-line"] == []
+    assert catalogue["mo-363120"] == []
+
+
+def test_a_change_of_subjects_is_a_change(site: FakeLeftToSolve) -> None:
+    first = site.fetch()
+    rows = json.loads(gzip.decompress(site.catalogue["data/extra3.json.gz"]))
+    rows["rows"][1][2] = ["Number Theory", "General Algebra"]
+    site.catalogue["data/extra3.json.gz"] = gzip.compress(json.dumps(rows).encode())
+    again = site.fetch(dict(first.listed))
+    assert [raw.source_id for raw in again.changed] == ["mo-38179"]
+    assert records(again)["mo-38179"].subjects == ["General Algebra", "Number Theory"]
+
+
+def test_a_catalogue_that_matches_too_few_proofs_is_refused(site: FakeLeftToSolve) -> None:
+    site.catalogue["data/catalog.json"] = b'{"problems": []}'
+    with pytest.raises(ValueError, match="matched only 3 of 9 proofs"):
+        site.fetch()
+
+
+def test_subjects_of_an_unknown_shape_are_refused(site: FakeLeftToSolve) -> None:
+    site.catalogue["data/extra.json"] = b'{"problems": [{"id": "x", "fields": "Combinatorics"}]}'
+    with pytest.raises(ValueError, match="subjects of an unknown shape"):
+        site.fetch()

@@ -53,30 +53,6 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </form>
   </div>
 
-  <div class="plate">
-    <dl class="ledger">
-      {largest.map(({ key, name, field, cumulative, contributors, imports }) => (
-        <div>
-          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/platforms/${key}/`}>{name}</a></dt>
-          <dd class="detail">{field}</dd>
-          <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
-          <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
-          <dd class="detail">{formatChange(growth(cumulative, 7))} in 7 days</dd>
-          {contributors !== undefined && <dd class="detail facts">{formatCount(contributors)} submitters{imports && " of its own papers"}</dd>}
-        </div>
-      ))}
-    </dl>
-    {data.sources.length > 1 && (
-      <p class="ledger-note">
-        {largest.length < data.sources.length
-          ? `The ${largest.length} largest of ${data.sources.length} platforms, by number of contributions.`
-          : "All platforms, by number of contributions."}{" "}
-        Contributions vary in size between platforms.{" "}
-        <a href="/platforms/">See all platforms →</a>
-      </p>
-    )}
-  </div>
-
   <section aria-labelledby="t-growth">
     <div class="read">
       <h2 id="t-growth">Contributions over time</h2>
@@ -115,6 +91,30 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </div>
   </section>
 
+  <div class="plate">
+    <dl class="ledger">
+      {largest.map(({ key, name, field, cumulative, contributors, imports }) => (
+        <div>
+          <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/platforms/${key}/`}>{name}</a></dt>
+          <dd class="detail">{field}</dd>
+          <dd class="value">{formatCount(cumulative.at(-1)!)}</dd>
+          <dd class="detail">{formatChange(growth(cumulative, 1))} since yesterday</dd>
+          <dd class="detail">{formatChange(growth(cumulative, 7))} in 7 days</dd>
+          {contributors !== undefined && <dd class="detail facts">{formatCount(contributors)} submitters{imports && " of its own papers"}</dd>}
+        </div>
+      ))}
+    </dl>
+    {data.sources.length > 1 && (
+      <p class="ledger-note">
+        {largest.length < data.sources.length
+          ? `The ${largest.length} largest of ${data.sources.length} platforms, by number of contributions.`
+          : "All platforms, by number of contributions."}{" "}
+        Contributions vary in size between platforms.{" "}
+        <a href="/platforms/">See all platforms →</a>
+      </p>
+    )}
+  </div>
+
   <script is:inline type="application/json" id="overview-data" set:html={embed(data)} />
 </Page>
 
@@ -133,6 +133,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
 <style>
 
   .title { padding-block: clamp(3rem, 8vh, 5rem) 2rem; }
+  .title + section { padding-top: 1rem; }
   .meta { margin-bottom: 22px; font-family: var(--f-ui); font-size: 0.98rem; color: var(--muted); }
   h1 { font-size: clamp(2.4rem, 6vw, 3.5rem); }
   .keep { white-space: nowrap; }

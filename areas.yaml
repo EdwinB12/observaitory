@@ -1,0 +1,131 @@
+# arXiv's areas, and how Left to Solve's subjects are sorted into them, for the "Mathematics,
+# by area" and "Computer science, by area" observations (spec.md §8.4). Kept by hand.
+#
+# For each field: the field's key in records; the prefix of arXiv codes in it; arXiv's areas,
+# by code, with arXiv's names (https://arxiv.org/category_taxonomy); Left to Solve subjects
+# whose names are not those of an area (a subject with the same name as an area, case aside,
+# goes there without being listed); and Left to Solve subjects in the field that give no area.
+
+# Other names for arXiv codes.
+aliases:
+  math-ph: math.MP
+
+fields:
+  mathematics:
+    prefix: math
+    areas:
+      math.AC: Commutative algebra
+      math.AG: Algebraic geometry
+      math.AP: Analysis of PDEs
+      math.AT: Algebraic topology
+      math.CA: Classical analysis and ODEs
+      math.CO: Combinatorics
+      math.CT: Category theory
+      math.CV: Complex variables
+      math.DG: Differential geometry
+      math.DS: Dynamical systems
+      math.FA: Functional analysis
+      math.GM: General mathematics
+      math.GN: General topology
+      math.GR: Group theory
+      math.GT: Geometric topology
+      math.HO: History and overview
+      math.IT: Information theory
+      math.KT: K-theory and homology
+      math.LO: Logic
+      math.MG: Metric geometry
+      math.MP: Mathematical physics
+      math.NA: Numerical analysis
+      math.NT: Number theory
+      math.OA: Operator algebras
+      math.OC: Optimization and control
+      math.PR: Probability
+      math.QA: Quantum algebra
+      math.RA: Rings and algebras
+      math.RT: Representation theory
+      math.SG: Symplectic geometry
+      math.SP: Spectral theory
+      math.ST: Statistics theory
+    lefttosolve:
+      "Approximation": math.CA
+      "Associative Rings": math.RA
+      "Calculus of Variations": math.CA
+      "Complex Analysis": math.CV
+      "Convex & Discrete Geometry": math.MG
+      "Ergodic Theory": math.DS
+      "Field Theory": math.NT
+      "Game Theory & Economics": math.OC
+      "General Algebra": math.RA
+      "General Topology": math.GN
+      "Geometry": math.MG
+      "Geometry of Numbers": math.NT
+      "Global Analysis": math.DG
+      "Harmonic Analysis": math.CA
+      "Information & Communication": math.IT
+      "Iterative Methods": math.NA
+      "K-Theory": math.KT
+      "Linear Algebra": math.RA
+      "Logic & Foundations": math.LO
+      "Manifolds": math.GT
+      "Measure & Integration": math.FA
+      "Mechanics": math.MP
+      "Operator Theory": math.FA
+      "Optics": math.MP
+      "Order & Lattices": math.RA
+      "PDEs": math.AP
+      "Potential Theory": math.CA
+      "Quantum Theory": math.MP
+      "Real Functions": math.CA
+      "Sequences & Series": math.CA
+      "Several Complex Variables": math.CV
+      "Special Functions": math.CA
+      "Topological Entropy": math.DS
+      "Topological Groups": math.GR
+
+  computer_science:
+    prefix: cs
+    areas:
+      cs.AI: "Artificial intelligence"
+      cs.AR: "Hardware architecture"
+      cs.CC: "Computational complexity"
+      cs.CE: "Computational engineering, finance, and science"
+      cs.CG: "Computational geometry"
+      cs.CL: "Computation and language"
+      cs.CR: "Cryptography and security"
+      cs.CV: "Computer vision and pattern recognition"
+      cs.CY: "Computers and society"
+      cs.DB: "Databases"
+      cs.DC: "Distributed, parallel, and cluster computing"
+      cs.DL: "Digital libraries"
+      cs.DM: "Discrete mathematics"
+      cs.DS: "Data structures and algorithms"
+      cs.ET: "Emerging technologies"
+      cs.FL: "Formal languages and automata theory"
+      cs.GL: "General literature"
+      cs.GR: "Graphics"
+      cs.GT: "Computer science and game theory"
+      cs.HC: "Human-computer interaction"
+      cs.IR: "Information retrieval"
+      cs.IT: "Information theory"
+      cs.LG: "Machine learning"
+      cs.LO: "Logic in computer science"
+      cs.MA: "Multiagent systems"
+      cs.MM: "Multimedia"
+      cs.MS: "Mathematical software"
+      cs.NA: "Numerical analysis"
+      cs.NE: "Neural and evolutionary computing"
+      cs.NI: "Networking and internet architecture"
+      cs.OH: "Other computer science"
+      cs.OS: "Operating systems"
+      cs.PF: "Performance"
+      cs.PL: "Programming languages"
+      cs.RO: "Robotics"
+      cs.SC: "Symbolic computation"
+      cs.SD: "Sound"
+      cs.SE: "Software engineering"
+      cs.SI: "Social and information networks"
+      cs.SY: "Systems and control"
+    lefttosolve:
+      "Computational Complexity": cs.CC
+    no_area:
+      - Computer Science

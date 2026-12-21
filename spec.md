@@ -308,6 +308,7 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/observations/ai/` | Which model, over time (§8.4). |
 | `/observations/ai-together/` | Models and tools used together (§8.4). |
 | `/observations/math-areas/` | Mathematics, by area (§8.4). |
+| `/observations/cs-areas/` | Computer science, by area (§8.4). |
 | `/observations/submitters/` | Submitters over time (§8.4). |
 | `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited); declared AI models (§7.1); AI events; known limitations (categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal, by a GitHub issue or by email, and what a removal does (§11); licences. The Method page is only about the data (decided 2026-12-20): visitors' privacy is in the footer (§8.2.3). Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
@@ -399,12 +400,19 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 **Mathematics, by area** (decided 2026-12-21). How many contributions in mathematics are in each of arXiv's 32 areas of mathematics, every source added together, as one grid of tiles from the most to the fewest. Sources are not told apart (decided 2026-12-21).
 
 - **Sources and their areas.** Only sources that sort their mathematics by subject: Hexagon (its `subject` identifier; `math-ph` is arXiv's other name for `math.MP`), Palomar (the first `arXiv class` identifier), aiXiv (its subfield, which is the name of an arXiv area, for papers in mathematics), Askully (the arXiv code in its subfield) and Left to Solve (its subjects, §5.1). Identifiers outside `math` are left out. clawRxiv only says "Mathematics" and ProofXiv has too few, so they are not included.
-- **Left to Solve's subjects.** A subject with the same name as an arXiv area goes there; the others go to an area through a list kept by hand in `math_areas.yaml`, shown in full on the page. Computer Science and Computational Complexity are not mathematics and are left out; a proof with no other subject is not counted, nor is one marked "Uncategorised". A proof with subjects in two areas counts in each, so the areas add up to more than the total. Steps count, with the subjects of their problem. A subject in neither the list nor arXiv's names is left out and counted apart, so the list can be completed.
+- **Left to Solve's subjects.** A subject with the same name as an arXiv area goes there; the others go to an area through a list kept by hand in `areas.yaml`, shown in full on the page. Computer Science and Computational Complexity are not mathematics and are left out; a proof with no other subject is not counted, nor is one marked "Uncategorised". A proof with subjects in two areas counts in each, so the areas add up to more than the total. Steps count, with the subjects of their problem. A subject in neither the list nor arXiv's names is left out and counted apart, so the list can be completed.
 - **What counts.** Active results and follow-ups up to the last full day. A work posted on several sources (one work entity, §5.2) counts once, under its first posting that has an area.
 - **Above it:** the number of contributions counted, how many of the 32 areas have at least one, and the share of the largest area.
 - **Each tile** gives the area's name, its arXiv code, its number of contributions and their share of the total; darker tiles hold more. The caption says only what is drawn.
 - **"What these numbers are",** below the figure: which sources are included and why, how Left to Solve's subjects are matched, how many proofs were left out, that copies count once, and the list of Left to Solve's subjects with their areas.
-- **Files,** written with the others into `site/public/data/math/`, never committed: `areas.json`. With example data the tiles show made-up numbers, labelled.
+- **Files,** written with the others into `site/public/data/areas/`, never committed: `mathematics.json`. With example data the tiles show made-up numbers, labelled.
+
+**Computer science, by area** (decided 2026-12-21). The same page for computer science: how many contributions are in each of arXiv's 40 areas of computer science, every source added together, one tile per area from the most to the fewest, every area with at least one shown on its own (decided 2026-12-21). Tiles are shaded as on "Mathematics, by area".
+
+- **Sources and their areas.** Hexagon and Palomar as for mathematics, with `cs` identifiers; clawXiv's subfield, which is the name of an arXiv area of computer science (names of areas outside computer science, such as "Neurons and cognition", are left out); Askully's arXiv code. Left to Solve's subject "Computational Complexity" counts in computational complexity (`cs.CC`), through `areas.yaml`.
+- **Left out, and said so below the figure:** contributions in computer science that give no area, by platform: those that only say "Computer science" (aiXiv, clawRxiv), and Left to Solve proofs whose only computer science subject is "Computer Science".
+- **What counts,** copies and the numbers above the figure: as for mathematics.
+- **Files:** `computer-science.json`, next to `mathematics.json`.
 
 **Submitters over time** (decided 2026-12-20). A line for each source that lets us count its contributors, in its usual colour, up to the last full day. The page reads the same numbers as the source pages, so it has no file of its own.
 

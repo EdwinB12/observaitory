@@ -1,15 +1,16 @@
 ---
+import AreaTiles from "../../components/AreaTiles.astro";
 import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
 import { dataKind } from "../../lib/data";
-import { shade, share } from "../../lib/mathareas";
-import { loadMathAreas } from "../../lib/mathareas-data";
+import { share } from "../../lib/areas";
+import { loadAreas } from "../../lib/areas-data";
 import { formatCount, formatDate } from "../../lib/overview";
 
 // spec.md §8.4.
-const data = loadMathAreas();
+const data = loadAreas("mathematics");
 const example = dataKind === "example";
 const largest = data.areas[0];
 const facts = [
@@ -48,14 +49,7 @@ const platforms = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${nam
   <div class="plate">
     <Figure number={1} example={example}>
       <Fragment slot="content">
-        <ul class="tiles" aria-label="Contributions in mathematics by arXiv area, most first">
-          {data.areas.map(([code, name, count]) => (
-            <li style={`--shade: ${shade(count, largest?.[2] ?? 1)}%`}>
-              <span class="name">{name}<code>{code}</code></span>
-              <span class="n">{formatCount(count)}<small>{share(count, data.total)}</small></span>
-            </li>
-          ))}
-        </ul>
+        <AreaTiles areas={data.areas} total={data.total} label="Contributions in mathematics by arXiv area, most first" />
       </Fragment>
       Contributions in mathematics in each of arXiv's areas, from the most to the fewest. Data up to {formatDate(data.until)}.
     </Figure>
@@ -74,7 +68,7 @@ const platforms = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${nam
         goes there; the others go to the area in a short list kept internally, below. A proof with subjects in two areas counts
         in each. Its steps count too, with the subjects of their problem, as they do everywhere on the site. Left out:
         {" "}{formatCount(data.uncategorised)} proofs whose problem Left to Solve marks "Uncategorised", and
-        {" "}{formatCount(data.notMathematics)} in computer science only.
+        {" "}{formatCount(data.elsewhere)} in computer science only.
       </li>
       <li>
         A work posted on more than one platform counts once, under its first posting: {formatCount(data.copies)} later postings
@@ -82,7 +76,7 @@ const platforms = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${nam
       </li>
       <li>
         Mathematical physics includes Hexagon's <code>math-ph</code>, arXiv's other name for <code>math.MP</code>. Withdrawn
-        contributions are not counted.
+        contributions are not counted. See also <a href="/observations/cs-areas/">Computer science, by area</a>.
       </li>
     </ul>
     <details>
@@ -104,13 +98,6 @@ const platforms = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${nam
   .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 1.6rem 0 0; font-family: var(--f-ui); }
   .facts dd { margin: 0; font: 400 1.9rem/1 var(--f-head); color: var(--text); }
   .facts dt { max-width: 15rem; font-size: 0.9rem; color: var(--muted); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-  .tiles li { display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; padding: 10px 12px 11px; border-radius: var(--radius); background: color-mix(in srgb, var(--teal) var(--shade), transparent); color: var(--text); }
-  .name { font: 1rem/1.15 var(--f-ui); }
-  .name code, .n small { color: color-mix(in srgb, var(--text) 62%, transparent); }
-  .name code { display: block; margin-top: 2px; font: 0.68rem var(--f-mono); }
-  .n { margin-top: 8px; font: 1.25rem var(--f-mono); letter-spacing: -0.02em; }
-  .n small { margin-left: 6px; font-size: 0.72rem; letter-spacing: 0; }
   .notes { margin-top: 2.6rem; }
   .notes ul { padding-left: 1.2rem; }
   .notes li { margin-bottom: 0.6rem; }
@@ -119,9 +106,4 @@ const platforms = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${nam
   table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 0.95rem; }
   td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   td code { font: 0.75rem var(--f-mono); color: var(--muted); }
-  @media (max-width: 640px) {
-    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tiles li { min-height: 84px; padding: 9px 10px; }
-    .n { font-size: 1.1rem; }
-  }
 </style>

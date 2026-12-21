@@ -1,6 +1,6 @@
-/** The data of "Mathematics, by area" (spec.md §8.4). */
+/** The data of "Mathematics, by area" and "Computer science, by area" (spec.md §8.4). */
 
-export interface MathAreas {
+export interface Areas {
   until: string;
   /** Contributions counted, and how many areas arXiv has. */
   total: number;
@@ -11,9 +11,11 @@ export interface MathAreas {
   sources: [string, number][];
   /** Later postings of a work already counted. */
   copies: number;
-  /** Left to Solve proofs left out: marked "Uncategorised", or in computer science only. */
+  /** Contributions in the field that give no area, by platform, most first. */
+  noArea: [string, number][];
+  /** Left to Solve proofs left out: marked "Uncategorised", or with subjects only in other fields. */
   uncategorised: number;
-  notMathematics: number;
+  elsewhere: number;
   unmatched: string[];
   /** Left to Solve's subjects with another name than their area: subject, code, area. */
   list: [string, string, string][];
@@ -33,7 +35,7 @@ export function share(count: number, total: number): string {
 }
 
 /** Made-up areas, the same on every build. */
-export function exampleAreas(until: string): MathAreas {
+export function exampleAreas(until: string): Areas {
   const areas: [string, string, number][] = Array.from({ length: 12 }, (_, i) => [
     `math.E${String.fromCharCode(65 + i)}`,
     `Example area ${i + 1}`,
@@ -46,8 +48,9 @@ export function exampleAreas(until: string): MathAreas {
     areas,
     sources: [["Example platform", 5000]],
     copies: 12,
+    noArea: [["Example platform", 40]],
     uncategorised: 30,
-    notMathematics: 8,
+    elsewhere: 8,
     unmatched: [],
     list: [["Example subject", "math.EA", "Example area 1"]],
   };

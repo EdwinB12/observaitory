@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from pipeline import ai_models, ai_pairs, ai_weeks, crossmatch, erdos, math_areas, oeis, sky
+from pipeline import ai_models, ai_pairs, ai_weeks, areas, crossmatch, erdos, oeis, sky
 from pipeline.build import FIELD_NAMES, _published, last_full_day, page_files
 from pipeline.config import SOURCES_FILE, Source, load_sources
 from pipeline.records import Record
@@ -38,7 +38,7 @@ STOP_WORDS = sorted(
 # Letters that Unicode does not split into a plain letter and an accent.
 LETTERS = {"ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th"}
 # The folders written next to the search files.
-FOLDERS = ("pages", "erdos", "oeis", "sky", "ai", "math")
+FOLDERS = ("pages", "erdos", "oeis", "sky", "ai", "areas")
 CHUNK = 1000  # records in one records/<n>.json file
 SPLIT_OVER = 150_000  # bytes: a group of words larger than this is split by its third character
 KEY_FILES = 256
@@ -281,8 +281,7 @@ def build_search(
         sources, records, end, catalogue
     )
     Files(ai).write(out.parent / "ai")
-    areas = math_areas.files(sources, records, entities, end, math_areas.default())
-    Files(areas).write(out.parent / "math")
+    Files(areas.files(sources, records, entities, end, areas.default())).write(out.parent / "areas")
     return files.files["meta.json"]["count"]
 
 

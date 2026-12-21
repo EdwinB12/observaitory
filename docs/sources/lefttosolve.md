@@ -55,3 +55,19 @@ Problem ids name their source: `oeis-a068780`, `Erdos559…`, `mo-38179`, `arxiv
 ## Declared AI in reductions
 Added 2026-12-19. A problem proved by reduction to its steps is listed once all its steps are, with the agent `reduction` and no model: 2,093 of 69,638 proofs on 19 December, 426 of them results. The pull request that made the reduction declares its agent and model in "Agent:" and "Model:" lines (9 of a sample of 10), as Left to Solve asks of every pull request. We read those two lines only, through GitHub's query API, 50 pull requests to a query: about 45 queries for the first run, then only new reductions. The 3,239 proofs with no agent or model at all were left as they are: none of a sample of 10 pull requests declared one.
 
+
+## Subjects
+Added 2026-12-21. The list of proofs gives no subject, but Left to Solve's catalogue gives each problem one or more, such as Number Theory, Combinatorics or Computer Science. The catalogue is in four files of the public repository [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents/tree/main/data), together about 63,000 problems:
+
+| File | Problems | Each problem's id and subjects |
+|---|---|---|
+| `data/catalog.json` | 3,925 formalized problems | `problems[].id`, `problems[].fields` |
+| `data/extra.json` | 760 | `problems[].id`, `problems[].fields` |
+| `data/extra2.json` | 22,661 (OEIS, arXiv abstracts…) | `rows[][0]` and `rows[][3]` |
+| `data/extra3.json.gz` | 35,608 MathOverflow questions | `mo-` and `rows[][0]`, and `rows[][2]` |
+
+The site's own catalogue list, `/api/problems`, has the same subjects but takes about 315 requests; the research notes ask users not to poll the site, so we read the four files through GitHub instead: four requests a day, at one commit, so they are consistent. Only the id and the subjects are read; nothing else in them is stored.
+
+On 21 December they matched all but 8 of 71,217 stored proofs. 69,654 proofs get at least one subject, and 1,555 get none, as their problem is marked "Uncategorised" (stored as no subject). The most common subjects are Number Theory (34,088 proofs), Combinatorics (11,686) and General Algebra (6,989); Computational Complexity (465) and Computer Science (321) make 786 proofs in computer science, 428 of them results. A step takes the subjects of its problem.
+
+If a file cannot be read, or the files match fewer than 95% of the proofs, the day's run for Left to Solve fails rather than store proofs without their subjects; the next run catches up.

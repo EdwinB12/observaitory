@@ -19,6 +19,7 @@ SCHEMA = pl.Schema(
         "title": pl.String,
         "field": pl.String,
         "subfield": pl.String,
+        "subjects": pl.List(pl.String),
         "kind": pl.String,
         "parent_id": pl.String,
         "batch_size": pl.Int64,
@@ -49,6 +50,8 @@ class Record:
     published_at: datetime | None
     fetched_at: datetime
     subfield: str | None = None
+    # The source's own subjects, when it gives them apart from its areas (spec.md §5.1).
+    subjects: list[str] | None = None
     parent_id: str | None = None
     batch_size: int | None = None
     identifiers: list[str] = field(default_factory=list)

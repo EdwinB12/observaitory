@@ -55,13 +55,14 @@ def test_a_record_stored_twice_or_no_record_is_reported(tmp_path: Path) -> None:
 
 
 def test_a_column_may_be_missing_only_before_it_was_added(tmp_path: Path) -> None:
-    old = good().drop("position", "objects")
+    old = good().drop("position", "objects", "subjects")
     put(tmp_path, old, "2026-01-09/example.parquet")
     put(tmp_path, good())
     assert check_snapshots(tmp_path) == []
     put(tmp_path, old, "2026-01-10/example.2.parquet")
     put(tmp_path, old, "2026-01-11/example.parquet")
     assert [p.split(": ", 1)[1] for p in check_snapshots(tmp_path)] == [
+        "column `subjects` is missing",
         "column `position` is missing",
         "column `objects` is missing",
     ] * 2

@@ -30,14 +30,16 @@ def test_records_survive_a_round_trip() -> None:
         ),
         record("b", status="withdrawn", withdrawn_at=utc(5)),
         record("c", kind="follow_up", parent_id="example:a", published_at=None),
+        record("d", subjects=["Computer Science", "Number Theory"]),
+        record("e", subjects=[]),
     ]
     assert from_frame(to_frame(records)) == records
 
 
 def test_older_snapshots_read_later_fields_as_empty() -> None:
-    old = to_frame([record("a")]).drop("position", "objects")
+    old = to_frame([record("a")]).drop("position", "objects", "subjects")
     (read,) = from_frame(old)
-    assert read.position is None and read.objects == []
+    assert read.position is None and read.objects == [] and read.subjects is None
 
 
 @pytest.mark.parametrize(

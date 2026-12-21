@@ -86,7 +86,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
             aria-label={`Cumulative contributions per platform at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
           ></div>
         </Fragment>
-        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " The numbered dashed lines mark AI events, listed below; Events hides them."}{ranges.length > 0 && " All shows every day; the other ranges show the last months, with the vertical scale fitted to them."} Select a platform's name to turn its line off or on. Data up to {formatDate(data.snapshot)}.
+        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " The numbered dashed lines mark AI events, listed below; Events hides them."} Data up to {formatDate(data.snapshot)}.
       </Figure>
       <ol id="events">
         {data.events.map(({ date, title, url }, i) => (

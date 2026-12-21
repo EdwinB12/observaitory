@@ -6,6 +6,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { dataKind } from "../lib/data";
 import { companies, layout, type AiPairs } from "../lib/aipairs";
 import type { AiWeeks } from "../lib/aiweeks";
+import { shade, type MathAreas } from "../lib/mathareas";
 import type { Board } from "../lib/erdos";
 import {
   categoryColour,
@@ -305,6 +306,22 @@ export function aiPairsCard(data: AiPairs): string {
         : `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" ${paint(c)}/>`;
   }
   return observationCard(["Models and tools", "used together"], data.several, ["contributions name more", "than one model or tool"], data.until, figure);
+}
+
+/** The twelve largest areas as tiles, shaded as on the page, with their codes and numbers. */
+export function mathAreasCard(data: MathAreas): string {
+  const cols = 4, rows = 3, gap = 6; // prettier-ignore
+  const w = (FIGURE.w - gap * (cols - 1)) / cols;
+  const h = (FIGURE.h - gap * (rows - 1)) / rows;
+  const largest = data.areas[0]?.[2] ?? 1;
+  const tiles = data.areas.slice(0, cols * rows).map(([code, , count], i) => {
+    const x = FIGURE.x + (i % cols) * (w + gap);
+    const y = FIGURE.y + Math.floor(i / cols) * (h + gap);
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" ${paint(`color-mix(in srgb, var(--teal) ${shade(count, largest)}%, transparent)`)}/>
+    ${mono(x + 14, y + 32, code, tokens.text, "start", 18)}
+    <text x="${(x + 14).toFixed(1)}" y="${(y + h - 18).toFixed(1)}" font-family="${MONO}" font-size="26" fill="${tokens.text}">${formatCount(count)}</text>`;
+  });
+  return observationCard(["Mathematics,", "by area"], data.total, ["contributions in", "mathematics"], data.until, tiles.join(""));
 }
 
 export function submittersCard(platforms: Platform[], until: string): string {

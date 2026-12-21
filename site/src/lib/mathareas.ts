@@ -19,10 +19,11 @@ export interface MathAreas {
   list: [string, string, string][];
 }
 
-/** How strongly a tile is shaded, from 10% to 84%, on a log scale up to the largest area. */
+/** How strongly a tile is shaded, from 4% to 95%, in proportion to its count: the largest area is
+ * nearly solid and the smallest nearly blank. */
 export function shade(count: number, largest: number): number {
-  if (largest <= 1) return 84;
-  return Math.round(10 + (74 * Math.log(Math.max(1, count))) / Math.log(largest));
+  if (largest <= 0) return 95;
+  return Math.round(4 + (91 * Math.max(0, Math.min(count, largest))) / largest);
 }
 
 /** "43%", "6.1%", "<0.1%" */

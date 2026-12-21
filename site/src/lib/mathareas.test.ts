@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exampleAreas, shade, share } from "./mathareas.ts";
 
-test("tiles are shaded on a log scale up to the largest area", () => {
-  assert.equal(shade(1, 1000), 10);
-  assert.equal(shade(1000, 1000), 84);
-  assert.ok(shade(31, 1000) > 40);
-  assert.equal(shade(5, 1), 84);
+test("tiles are shaded in proportion to their count, up to the largest area", () => {
+  assert.equal(shade(0, 1000), 4);
+  assert.equal(shade(1000, 1000), 95);
+  assert.equal(shade(500, 1000), 50);
+  assert.equal(shade(5, 0), 95);
 });
 
 test("shares are written as the page shows them", () => {

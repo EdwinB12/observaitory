@@ -1,5 +1,6 @@
 ---
-/** One tile per area, from the most contributions to the fewest, shaded in proportion (spec.md §8.4). */
+/** One tile per area, from the most contributions to the fewest, shaded in proportion, each a link
+ * to the search with that area chosen (spec.md §8.4). */
 import { shade, share } from "../lib/areas";
 import { formatCount } from "../lib/overview";
 
@@ -15,15 +16,19 @@ const largest = areas[0]?.[2] ?? 1;
 <ul class="tiles" aria-label={label}>
   {areas.map(([code, name, count]) => (
     <li style={`--shade: ${shade(count, largest)}%`}>
-      <span class="name">{name}<code>{code}</code></span>
-      <span class="n">{formatCount(count)}<small>{share(count, total)}</small></span>
+      <a href={`/search/#area=${code}`} title={`See the ${formatCount(count)} contributions in the search`}>
+        <span class="name">{name}<code>{code}</code></span>
+        <span class="n">{formatCount(count)}<small>{share(count, total)}</small></span>
+      </a>
     </li>
   ))}
 </ul>
 
 <style>
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-  .tiles li { display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; padding: 10px 12px 11px; border-radius: var(--radius); background: color-mix(in srgb, var(--teal) var(--shade), transparent); color: var(--text); }
+  .tiles li { border-radius: var(--radius); background: color-mix(in srgb, var(--teal) var(--shade), transparent); }
+  .tiles a { display: flex; flex-direction: column; justify-content: space-between; height: 100%; box-sizing: border-box; min-height: 92px; padding: 10px 12px 11px; border-radius: var(--radius); color: var(--text); text-decoration: none; outline: 1px solid transparent; outline-offset: -1px; transition: outline-color 0.15s; }
+  .tiles a:hover, .tiles a:focus-visible { outline-color: var(--ink); }
   .name { font: 1rem/1.15 var(--f-ui); }
   .name code, .n small { color: color-mix(in srgb, var(--text) 62%, transparent); }
   .name code { display: block; margin-top: 2px; font: 0.68rem var(--f-mono); }
@@ -31,7 +36,7 @@ const largest = areas[0]?.[2] ?? 1;
   .n small { margin-left: 6px; font-size: 0.72rem; letter-spacing: 0; }
   @media (max-width: 640px) {
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tiles li { min-height: 84px; padding: 9px 10px; }
+    .tiles a { min-height: 84px; padding: 9px 10px; }
     .n { font-size: 1.1rem; }
   }
 </style>

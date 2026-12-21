@@ -23,6 +23,7 @@ import { dataKind } from "../lib/data";
       <div class="filters">
         <label>Platform <select id="source" disabled><option value="">All platforms</option></select></label>
         <label>Field <select id="field" disabled><option value="">All fields</option></select></label>
+        <label>Area <select id="area" disabled><option value="">All areas</option></select></label>
         <label>From <input id="from" type="date" disabled /></label>
         <label>To <input id="to" type="date" disabled /></label>
       </div>
@@ -53,6 +54,7 @@ import { dataKind } from "../lib/data";
   const q = $<HTMLInputElement>("q");
   const source = $<HTMLSelectElement>("source");
   const field = $<HTMLSelectElement>("field");
+  const area = $<HTMLSelectElement>("area");
   const from = $<HTMLInputElement>("from");
   const to = $<HTMLInputElement>("to");
   const status = $("status");
@@ -77,18 +79,19 @@ import { dataKind } from "../lib/data";
     q.value = params.get("q") ?? "";
     source.value = params.get("platform") ?? "";
     field.value = params.get("field") ?? "";
+    area.value = params.get("area") ?? "";
     from.value = params.get("from") ?? "";
     to.value = params.get("to") ?? "";
   }
 
   function filters(): Filters {
-    return { source: source.value, field: field.value, from: from.value, to: to.value };
+    return { source: source.value, field: field.value, area: area.value, from: from.value, to: to.value };
   }
 
   function writeHash(): void {
     const params = new URLSearchParams();
     const values: [string, string][] = [
-      ["q", q.value.trim()], ["platform", source.value], ["field", field.value],
+      ["q", q.value.trim()], ["platform", source.value], ["field", field.value], ["area", area.value],
       ["from", from.value], ["to", to.value],
     ];
     for (const [key, value] of values) if (value) params.set(key, value);
@@ -201,7 +204,7 @@ import { dataKind } from "../lib/data";
     const mine = ++run;
     const f = filters();
     const query = q.value.trim();
-    const filtered = Boolean(f.source || f.field || f.from || f.to);
+    const filtered = Boolean(f.source || f.field || f.area || f.from || f.to);
     const ignored = index.onlyIgnored(query);
     if ((!query || ignored) && !filtered) {
       hits = null;
@@ -219,7 +222,10 @@ import { dataKind } from "../lib/data";
     shown = 0;
     results.replaceChildren();
     if (!found) return failed();
-    const what = found.identifier ? ` with the identifier ${index.named(query) ? query : found.identifier}` : query && !ignored ? ` for “${query}”` : "";
+    const areaName = f.area ? index.areaName(f.area) : null;
+    const what =
+      (found.identifier ? ` with the identifier ${index.named(query) ? query : found.identifier}` : query && !ignored ? ` for “${query}”` : "") +
+      (areaName ? ` in ${areaName.toLowerCase()} (${f.area})` : "");
     const folded = { "follow-up": 0, step: 0 } as Record<string, number>;
     for (const [id, under] of found.folded) folded[index.followUpWord(id)] += under.length;
     const under = [
@@ -250,11 +256,18 @@ import { dataKind } from "../lib/data";
   } else {
     for (const s of index.meta.sources) source.add(new Option(s.name, s.key));
     for (const f of index.meta.fields) field.add(new Option(f.name, f.key));
-    for (const control of [q, source, field, from, to]) control.disabled = false;
+    // arXiv areas, by field (spec.md §9).
+    for (const [prefix, label] of [["math.", "Mathematics"], ["cs.", "Computer science"]]) {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const a of index.meta.areas ?? []) if (a.key.startsWith(prefix)) group.append(new Option(a.name, a.key));
+      if (group.children.length) area.append(group);
+    }
+    for (const control of [q, source, field, area, from, to]) control.disabled = false;
     readHash();
     let timer = 0;
     q.addEventListener("input", () => (clearTimeout(timer), (timer = window.setTimeout(update, 200))));
-    for (const control of [source, field, from, to]) control.addEventListener("change", update);
+    for (const control of [source, field, area, from, to]) control.addEventListener("change", update);
     $("search").addEventListener("submit", (event) => (event.preventDefault(), update()));
     // Without hits, the search itself failed.
     more.addEventListener("click", () => (hits ? showMore() : update()));
@@ -277,6 +290,7 @@ import { dataKind } from "../lib/data";
   .filters { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 6px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
   .filters label { display: flex; align-items: center; gap: 8px; }
   .filters select, .filters input { font-family: var(--f-ui); font-size: 0.95rem; padding: 4px 8px; }
+  @media (min-width: 761px) { #area { max-width: 15rem; } }
   .status { margin-top: 28px; font-family: var(--f-ui); color: var(--ink); }
   .status :global(.detail) { display: block; margin-top: 2px; font-size: 0.92rem; color: var(--muted); }
   .results { margin: 12px 0 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }

@@ -309,3 +309,29 @@ def test_no_records_leave_no_search_files(tmp_path: Path) -> None:
     Files({"meta.json": {"count": 1}}).write(out)
     assert build_search(tmp_path / "empty", sources(tmp_path), out) == 0
     assert not (out / "meta.json").exists()
+
+
+def test_each_area_has_a_file_with_the_records_its_tile_counts(tmp_path: Path) -> None:
+    from pipeline import areas
+
+    records = [
+        at("hexagon", "h1", identifiers=["subject: math.NT"], published_at=utc(1)),
+        at("lefttosolve", "l1", subjects=["Number Theory", "PDEs"], published_at=utc(2)),
+        at("hexagon", "h2", identifiers=["subject: cs.CC"], published_at=utc(3)),
+    ]
+    platforms = "".join(
+        f"{key}:\n  name: {key}\n  adapter: {key}\n  field: mathematics\n"
+        "  homepage: https://example.org\n  enabled: true\n"
+        for key in ("hexagon", "lefttosolve")
+    )
+    src = sources(tmp_path, platforms)
+    by_area = areas.build(src, records, [], utc(4).date(), areas.default())
+    files = index(src, records, [], utc(4).date(), by_area)
+    # Numbered newest first: h2 is 0, l1 is 1, h1 is 2.
+    assert files.files["areas/math.nt.json"] == [1, 1]
+    assert files.files["areas/math.ap.json"] == [1]
+    assert files.files["areas/cs.cc.json"] == [0]
+    assert {"key": "math.NT", "name": "Number theory"} in files.files["meta.json"]["areas"]
+    assert len(files.files["meta.json"]["areas"]) == 3
+    tiles = {code: n for code, _, n in by_area.files["mathematics.json"]["areas"]}
+    assert tiles == {"math.NT": 2, "math.AP": 1}

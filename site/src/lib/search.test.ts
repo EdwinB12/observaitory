@@ -6,7 +6,7 @@ import { LoadError, SearchIndex } from "./search.ts";
 const files: Record<string, unknown> = {
   "meta.json": {
     count: 2, until: "2026-01-02", chunk: 10, keyFiles: 1, sources: [{ key: "a", name: "A" }],
-    fields: [{ key: "m", name: "M" }], namespaces: ["oeis"], split: {}, stopWords: ["the", "of"], letters: {},
+    fields: [{ key: "m", name: "M" }], areas: [{ key: "math.NT", name: "Number theory" }], namespaces: ["oeis"], split: {}, stopWords: ["the", "of"], letters: {},
   },
   "facets.json": {
     source: "00", field: "00", kind: "rr", foldUnder: {}, copyOf: {},
@@ -15,6 +15,7 @@ const files: Record<string, unknown> = {
   "words/gr.json": { graph: [0, 1] },
   "words/su.json": { sum: [1] },
   "records/0.json": [["One", "u1", "2026-01-02", []], ["Two", "u2", "2026-01-01", []]],
+  "areas/math.nt.json": [1],
 };
 let broken = new Map<string, number | "offline">();
 let asked: string[] = [];
@@ -114,4 +115,19 @@ test("the matching contributions are those listed, folded and posted again", asy
   } finally {
     Object.assign(files, before);
   }
+});
+
+test("an area lists the contributions its tile counts, alone or with words", async () => {
+  const index = await open();
+  const all = await index.search("", { area: "math.NT" });
+  assert.deepEqual(all.ids, [1]);
+  assert.equal(all.matches, 1);
+  assert.deepEqual((await index.search("graph", { area: "math.NT" })).ids, [1]);
+  assert.equal(index.areaName("math.NT"), "Number theory");
+});
+
+test("an area with no file finds nothing", async () => {
+  const index = await open();
+  assert.deepEqual((await index.search("", { area: "cs.XX" })).ids, []);
+  assert.equal(index.areaName("cs.XX"), null);
 });

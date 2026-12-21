@@ -15,6 +15,8 @@ export interface Meta {
   /** `steps`: its follow-ups are the steps of a proof. */
   sources: { key: string; name: string; steps?: boolean }[];
   fields: { key: string; name: string }[];
+  /** arXiv areas with at least one contribution, by code (spec.md §9). */
+  areas?: { key: string; name: string }[];
   namespaces: string[];
   split: Record<string, string[]>;
   stopWords: string[];
@@ -41,6 +43,8 @@ export type Row = [string, string, string, [number, string][]];
 export interface Filters {
   source?: string;
   field?: string;
+  /** An arXiv area's code, such as "math.NT". */
+  area?: string;
   from?: string;
   to?: string;
 }
@@ -214,6 +218,17 @@ export class SearchIndex {
     return [...ids].sort((a, b) => a - b);
   }
 
+  /** The records an area's tile counts. */
+  private async inArea(code: string): Promise<number[]> {
+    const deltas = await this.file(`areas/${code.toLowerCase()}.json`);
+    return Array.isArray(deltas) ? undelta(deltas) : [];
+  }
+
+  /** An area's name, or null if it has no contributions. */
+  areaName(code: string): string | null {
+    return this.meta.areas?.find((a) => a.key === code)?.name ?? null;
+  }
+
   private async withKey(key: string): Promise<number[]> {
     const group = await this.file(`keys/${keyFile(key, this.meta.keyFiles)}.json`);
     return group[key] ? undelta(group[key]) : [];
@@ -245,6 +260,10 @@ export class SearchIndex {
       for (const list of await Promise.all(this.words(query).map((w) => this.withWord(w)))) {
         ids = ids === null ? list : intersect(ids, list);
       }
+    }
+    if (filters.area) {
+      const area = await this.inArea(filters.area);
+      ids = ids === null ? area : intersect(ids, area);
     }
     const [lo, hi] = this.range(filters.from, filters.to);
     if (ids === null) ids = Array.from({ length: Math.max(0, hi - lo) }, (_, i) => lo + i);
